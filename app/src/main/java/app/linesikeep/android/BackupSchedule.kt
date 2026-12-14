@@ -1,0 +1,244 @@
+package app.linesikeep.android
+
+import android.content.Context
+import android.net.Uri
+import androidx.core.net.toUri
+import androidx.work.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.util.Base64
+import java.util.UUID
+import java.util.concurrent.TimeUnit
+
+/** The latest attempt and the last usable copy are different facts. Never put credentials here. */
+internal data class BackupStatus(
+    val last: Long = 0, val failed: Boolean = false, val web: Boolean = false,
+    val destination: String = "", val skipped: Int = 0, val linked: Int = 0, val unavailable: Boolean = false,
+) {
+    fun after(receipt: BackupReceipt?, now: Long) = when {
+        receipt == null -> copy(failed = true, skipped = 0, linked = 0)
+        receipt.complete -> BackupStatus(now, false, receipt.web, receipt.destination)
+        else -> copy(failed = false, skipped = receipt.report!!.skipped, linked = receipt.report.linked)
+    }
+
+    fun json() = JSONObject().put("last", last).put("failed", failed).put("web", web)
+        .put("destination", destination).put("skipped", skipped).put("linked", linked)
+
+    companion object {
+        fun read(data: JSONObject) = BackupStatus(data.optLong("last"), data.optBoolean("failed"),
+            data.optBoolean("web", data.has("dav")), data.optString("destination"),
+            data.optInt("skipped"), data.optInt("linked"))
+    }
+}
+
+internal fun JSONObject.appliesTo(server: Boolean, owner: String?): Boolean =
+    if (server) owner != null && owner.isNotBlank() && owner == textOrNull("owner")
+    else !has("owner") && !has("journals")
+
+internal fun JSONObject.sourceSelection(server: Boolean): JournivSelection? {
+    require(appliesTo(server, textOrNull("owner")))
+    if (!server) return null
+    require(!getBoolean("drafts"))
+    val ids = getJSONArray("journals")
+    val journals = List(ids.length()) { ids.getString(it) }.toSet()
+    require(journals.isNotEmpty() && journals.none(String::isBlank))
+    return JournivSelection(getString("owner"), journals, getBoolean("media"))
+}
+
+internal data class BackupOverview(
+    val device: BackupStatus, val account: BackupStatus?,
+    val devicePlan: String?, val accountPlan: String?, val pausedPlan: String?, val pending: Boolean,
+    val deviceUnavailable: Boolean, val accountUnavailable: Boolean,
+)
+
+internal object BackupPlan {
+    private val changes = MutableStateFlow(0L)
+    val revision: StateFlow<Long> = changes
+    private fun work(server: Boolean) = if (server) "weekly-journiv-backup" else "weekly-device-backup"
+    private fun config(context: Context, server: Boolean) =
+        EncryptedFile(File(context.filesDir, work(server)), "lines-i-keep-backup-plan")
+
+    private fun history(context: Context, owner: String?): EncryptedFile {
+        val id = owner?.let { UUID.nameUUIDFromBytes(it.encodeToByteArray()).toString() } ?: "device"
+        return EncryptedFile(File(context.filesDir, "backup-history-$id"), "lines-i-keep-backup-history")
+    }
+
+    @Synchronized fun read(context: Context, server: Boolean = false) = config(context, server).read()
+
+    private fun lastStatus(context: Context, owner: String?, plan: JSONObject?): BackupStatus {
+        val fallback = plan?.takeIf { it.appliesTo(owner != null, owner) }?.let(BackupStatus::read) ?: BackupStatus()
+        return try { history(context, owner).read()?.let(BackupStatus::read) ?: fallback }
+        catch (_: Exception) { fallback.copy(unavailable = true) }
+    }
+
+    @Synchronized fun overview(context: Context, owner: String?): BackupOverview {
+        // An unreadable plan must not prevent the user stopping the other one.
+        fun inspect(server: Boolean) = runCatching {
+            read(context, server)?.also { require(it.getString("id").isNotBlank()) }
+        }
+        val localPlan = inspect(false)
+        val remotePlan = inspect(true)
+        val device = localPlan.getOrNull()
+        val server = remotePlan.getOrNull()
+        val active = server?.appliesTo(true, owner) == true
+        return BackupOverview(lastStatus(context, null, device), owner?.let { lastStatus(context, it, server) },
+            device?.getString("id"), server?.takeIf { active }?.getString("id"),
+            server?.takeUnless { active }?.getString("id"),
+            device?.optBoolean("pending") == true || server?.optBoolean("pending") == true,
+            localPlan.isFailure, remotePlan.isFailure)
+    }
+
+    /** Persist the intent before replacing a job. A stopped process can finish registration at startup. */
+    @Synchronized fun save(context: Context, plan: JSONObject, server: Boolean): Boolean {
+        val previous = read(context, server)
+        val selected = plan.sourceSelection(server)
+        if (server && previous != null) require(previous.appliesTo(true, selected?.owner))
+        val file = config(context, server)
+        file.write(plan.put("pending", true).put("oldTree", previous?.textOrNull("tree")))
+        try {
+            register(context, server, plan)
+        } catch (e: Exception) {
+            if (previous == null) file.clear() else file.write(previous)
+            throw e
+        }
+        return finishRegistration(context, server, plan)
+    }
+
+    private fun register(context: Context, server: Boolean, plan: JSONObject) {
+        val network = plan.has("dav") || server
+        val constraints = Constraints.Builder().setRequiresBatteryNotLow(true)
+            .setRequiredNetworkType(if (network) NetworkType.CONNECTED else NetworkType.NOT_REQUIRED).build()
+        val request = PeriodicWorkRequestBuilder<DiaryBackupWorker>(7, TimeUnit.DAYS)
+            .setInitialDelay(7, TimeUnit.DAYS).setConstraints(constraints)
+            .setInputData(workDataOf("id" to plan.getString("id"), "server" to server)).build()
+        WorkManager.getInstance(context)
+            .enqueueUniquePeriodicWork(work(server), ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE, request).result.get()
+    }
+
+    private fun finishRegistration(context: Context, server: Boolean, plan: JSONObject): Boolean {
+        // WorkManager has already accepted the job. Keep the pending flag on disk if storage fails.
+        return try {
+            plan.textOrNull("oldTree")?.let { releaseUnused(context, it.toUri()) }
+            plan.remove("oldTree")
+            plan.remove("pending")
+            config(context, server).write(plan)
+            true
+        } catch (_: Exception) { false }
+        finally { changes.value++ }
+    }
+
+    @Synchronized fun resumeRegistration(context: Context, server: Boolean) {
+        val plan = read(context, server) ?: return
+        if (!plan.optBoolean("pending")) return
+        plan.sourceSelection(server)
+        register(context, server, plan)
+        finishRegistration(context, server, plan)
+    }
+
+    @Synchronized fun stop(context: Context, server: Boolean, expected: String) {
+        val plan = read(context, server) ?: return
+        check(plan.getString("id") == expected)
+        val owner = plan.textOrNull("owner")
+        // A missing history file on an older install must never block disabling a job.
+        try { history(context, owner).write(lastStatus(context, owner, plan).json()) }
+        catch (_: Exception) { /* Stopping the schedule takes priority. */ }
+        config(context, server).clear()
+        check(read(context, server) == null)
+        changes.value++
+        try { WorkManager.getInstance(context).cancelUniqueWork(work(server)).result.get() }
+        finally {
+            plan.textOrNull("tree")?.let { releaseUnused(context, it.toUri()) }
+            plan.textOrNull("oldTree")?.let { releaseUnused(context, it.toUri()) }
+        }
+    }
+
+    const val GRANT = android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+
+    @Synchronized fun releaseUnused(context: Context, uri: Uri) {
+        try {
+            for (server in listOf(false, true)) {
+                if (read(context, server)?.textOrNull("tree") == uri.toString()) return
+            }
+            context.contentResolver.releasePersistableUriPermission(uri, GRANT)
+        } catch (_: Exception) { /* Retain the grant if we cannot rule out another user of this folder. */ }
+    }
+
+    fun create(key: ArchiveKey, drafts: Boolean, tree: Uri?, dav: BackupDav?, selection: JournivSelection? = null): JSONObject {
+        require((tree == null) != (dav == null))
+        val plan = JSONObject().put("id", UUID.randomUUID().toString()).put("drafts", drafts)
+            .put("salt", Base64.getEncoder().encodeToString(key.salt))
+            .put("secret", Base64.getEncoder().encodeToString(key.secret))
+            .put("tree", tree?.toString()).put("dav", dav?.settings()).put("last", System.currentTimeMillis())
+        if (selection != null) {
+            plan.put("owner", selection.owner).put("journals", JSONArray(selection.journals.toList())).put("media", selection.media)
+            plan.sourceSelection(true)
+        }
+        return plan
+    }
+
+    @Synchronized fun recordManual(context: Context, owner: String?, receipt: BackupReceipt?): Boolean {
+        return try {
+            val plan = try { read(context, owner != null) } catch (_: Exception) { null }
+            val prior = lastStatus(context, owner, plan)
+            history(context, owner).write(prior.after(receipt, System.currentTimeMillis()).json())
+            true
+        } catch (_: Exception) { false }
+        finally { changes.value++ }
+    }
+
+    @Synchronized fun record(
+        context: Context, plan: JSONObject, success: Boolean, receipt: BackupReceipt? = null,
+    ) {
+        try {
+            val owner = plan.textOrNull("owner")
+            val current = read(context, owner != null) ?: return
+            if (current.getString("id") != plan.getString("id")) return
+            val completed = if (success) receipt ?: BackupReceipt("", current.has("dav"), "", null) else receipt
+            val status = lastStatus(context, owner, current).after(completed, System.currentTimeMillis())
+            history(context, owner).write(status.json())
+            // Retain the legacy status fields for older installations and recovery without history.
+            if (success) current.put("last", status.last).put("destination", status.destination)
+            config(context, owner != null).write(current.put("failed", !success))
+        } catch (_: Exception) {
+            // Status is best effort. A transfer that already succeeded must never be resubmitted for this.
+        } finally { changes.value++ }
+    }
+}
+
+class DiaryBackupWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
+        val context = applicationContext
+        initWorkerResources(context)
+        val server = inputData.getBoolean("server", false)
+        val plan = try { BackupPlan.read(context, server) } catch (_: Exception) {
+            return@withContext if (runAttemptCount < 3) Result.retry() else Result.failure()
+        } ?: return@withContext Result.success()
+        val id = plan.textOrNull("id") ?: return@withContext Result.failure()
+        if (inputData.getString("id") != id) return@withContext Result.success()
+        val receipt = try {
+            val repo = Outbox.repository(context)
+            if (server) repo.restoreIdentity()
+            if (!plan.appliesTo(server, repo.owner.takeIf { repo.server != null })) return@withContext Result.success()
+            val selection = plan.sourceSelection(server)
+            val key = ArchiveKey(Base64.getDecoder().decode(plan.getString("salt")),
+                Base64.getDecoder().decode(plan.getString("secret")))
+            try {
+                context.copyBackup(repo, key, plan.getBoolean("drafts"),
+                    tree = plan.textOrNull("tree")?.toUri(), dav = plan.optJSONObject("dav")?.let(BackupDav::from),
+                    selection = selection) { BackupPlan.read(context, server)?.getString("id") == id }
+            } finally { key.secret.fill(0) }
+        } catch (e: CancellationException) { throw e }
+        catch (_: Exception) {
+            BackupPlan.record(context, plan, false)
+            return@withContext if (runAttemptCount < 3) Result.retry() else Result.failure()
+        }
+        BackupPlan.record(context, plan, receipt.complete, receipt)
+        Result.success()
+    }
+}

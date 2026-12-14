@@ -1,6 +1,6 @@
 # Library and settings
 
-In device mode, **Settings → Backup and restore** opens [encrypted backups and readable exports](backups.md). A connected account keeps the separate server import and export tools. Its weekly device backup is paused and can be disabled.
+**Settings → Backup and restore** keeps [encrypted backups and local recovery](backups.md) available in both workspaces. Device mode also offers readable collection exports. A connected account adds [selected Journiv journals](journiv-backup.md) and keeps the separate server import and export tools. A cached session disables new account backups. The device schedule remains independent of sign-in.
 
 On first launch, [DiaryWelcome](../../app/src/main/java/app/linesikeep/android/DiaryWelcome.kt) offers a device diary and optional Journiv sign-in. [JournalModel](../../app/src/main/java/app/linesikeep/android/JournalModel.kt) remembers setup only after a local choice, successful sign-in or registration, or recovery of an existing workspace. Cancelling login returns to the two choices. The first successful connection opens Entries. When connecting later, Settings shows the copy offer if there are saved local entries. Signing out returns to the local workspace. The home widget waits for the choice and the device lock before starting an entry.
 

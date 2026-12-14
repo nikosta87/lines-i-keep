@@ -543,6 +543,13 @@ class JournalModel(application: Application) : AndroidViewModel(application) {
     }
 
     init {
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            for (serverPlan in listOf(false, true)) {
+                try { BackupPlan.resumeRegistration(getApplication(), serverPlan) }
+                catch (e: CancellationException) { throw e }
+                catch (_: Exception) { /* Settings reports unfinished registration. */ }
+            }
+        }
         viewModelScope.launch {
             Outbox.updates.collect { event ->
                 if (repo.owner == event.owner && repo.server != null) {
@@ -1271,6 +1278,20 @@ class JournalModel(application: Application) : AndroidViewModel(application) {
         announce(tr(R.string.text_text_deleted))
     }
 
+    internal val backupOwner: String? get() = if (server == null) null else repo.owner
+
+    internal fun inspectBackup(
+        source: BackupInput, password: String, ready: (RestorePreview?) -> Unit,
+    ) = perform(Operation.ExportPdf) {
+        val preview = try {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                source.read(getApplication()) { repo.previewBackup(it, password) }
+            }
+        } catch (e: CancellationException) { throw e }
+        catch (_: Exception) { null }
+        ready(preview)
+    }
+
     internal fun diaryFile(
         restoring: Boolean = false, action: suspend (Application, JournalData) -> String,
     ) = perform(Operation.ExportPdf) {
@@ -1283,7 +1304,11 @@ class JournalModel(application: Application) : AndroidViewModel(application) {
             announce(tr(if (restoring) R.string.backup_restore_error else R.string.backup_error))
             return@perform
         }
-        if (restoring) reload()
+        // A connected workspace must not refresh the server or retry its outbox on a local restore.
+        if (restoring && server == null) {
+            snapshot = repo.load()
+            readDraft(retryWaiting = false)
+        }
         announce(message)
     }
 

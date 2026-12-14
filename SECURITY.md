@@ -13,7 +13,8 @@ Lines I Keep starts with a device diary or an optional connection to a Journiv s
 ## Data leaving the device
 
 - The Android file picker writes to the storage provider you choose. Its account, availability and synchronization rules apply. Backup names and file sizes remain visible to the provider.
-- Direct WebDAV requires HTTPS and a trusted certificate. Use a separate app password and a dedicated folder. Weekly backups keep encrypted configuration on this device until disabled. No old remote files are deleted.
+- Direct WebDAV requires HTTPS and a trusted certificate. Use a separate app password and a dedicated folder. Weekly backups keep encrypted configuration on this device until disabled. A device schedule continues across sign-in. A separate Journiv schedule pauses after sign-out and keeps its key and destination until disabled. Encrypted history retains the last complete date and provider name or host for each source. No old remote files are deleted.
+- Restore adds local records to the device diary even while signed in. Anyone with access to that diary can read the restored contents. A Journiv ZIP can contain server drafts and account details even when only some journals are selected.
 - A readable export is **unencrypted**. Only open backups you trust. Keep your backup password separate and test recovery. See the [backup guide](docs/using-lines-i-keep.md#back-up-and-restore).
 - Journiv is optional. Signing in makes the configured server responsible for server entries. Copying the device diary requires confirmation. Use HTTPS. Optional HTTP on a trusted LAN exposes session data and content to anyone able to observe that traffic.
 - Features such as voice input, location, camera capture and storage providers may use external apps or system services. Review their permissions and data handling.

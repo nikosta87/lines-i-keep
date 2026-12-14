@@ -25,6 +25,7 @@ import java.io.File
 import java.io.IOException
 import java.net.URI
 import java.net.URLEncoder
+import java.security.DigestInputStream
 import java.security.KeyStore
 import java.security.MessageDigest
 import java.time.Instant
@@ -151,6 +152,11 @@ internal inline fun <T> ifServerResourcePresent(request: () -> T): T? = try {
 
 
 private const val DEMO_PHOTO_ID = "73f0f23c-c26c-4e8b-80fa-75632f184bd9"
+// Preserve the original storage identifier of the device workspace.
+private const val DEVICE_OWNER = "demo"
+// All instances share the same files. Invalidate their draft reads on restore under photoStorageLock.
+private var restoreRevision = 0L
+private val activeRestores = mutableSetOf<File>()
 // A second ViewModel can share the directory with a live editor in the same process.
 private var checkedColdStartPhotos = false
 private val readCacheLock = Any()
@@ -166,6 +172,7 @@ class JournalData(context: Context) {
     internal val wifi = WifiRouting(context)
     private val localAccess = { hasLocalNetworkAccess(context) }
     private val transport = JournalTransport(localAccess, route = { wifi.target(it, account.addresses) })
+    internal val backupTransport get() = transport
     private fun signInTransport(addresses: ServerAddresses) =
         JournalTransport(localAccess, route = { wifi.target(it, addresses) })
     private val diary = EncryptedFile(File(context.filesDir, "device-diary"), "journiv-device-diary")
@@ -175,9 +182,10 @@ class JournalData(context: Context) {
     private val files = context.filesDir
     private val resolver = context.contentResolver
     private val cache = context.cacheDir
+    internal val backupCache get() = cache
     private val photoFiles = PhotoFiles(File(files, "photos"), context.contentResolver)
-    private fun draftFile(recovery: Boolean = false) = EncryptedFile(
-        File(files, (if (recovery) "recovery-" else "draft-") + account.owner),
+    private fun draftFile(recovery: Boolean = false, owner: String = account.owner) = EncryptedFile(
+        File(files, (if (recovery) "recovery-" else "draft-") + owner),
         "journiv-local-drafts",
     )
     private val accounts = AccountSessions()
@@ -248,33 +256,48 @@ class JournalData(context: Context) {
         }
     }
 
-    internal suspend fun backup(key: ArchiveKey, drafts: Boolean, output: java.io.OutputStream) = sessionIO {
+    internal suspend fun backup(key: ArchiveKey, drafts: Boolean, output: java.io.OutputStream) = withContext(Dispatchers.IO) {
         synchronized(photoStorageLock) {
-            check(server == null)
-            finishRestore()
+            val shelf = if (drafts) archiveShelf(loadShelf(DEVICE_OWNER)) else DraftShelf(emptyList(), null).json()
             val value = readDiary()
-            val shelf = if (drafts) archiveShelf(loadShelf()) else DraftShelf(emptyList(), null).json()
             val payload = JSONObject().put("journals", value.getJSONArray("journals"))
                 .put("moments", value.getJSONArray("moments")).put("shelf", shelf)
             DiaryArchive.write(output, key, payload) { PrivateMedia.open(File(File(files, "photos"), it)) }
         }
     }
 
-    internal suspend fun restoreBackup(input: java.io.InputStream, password: String): RestoreCount = sessionIO {
-        check(server == null)
+    internal suspend fun previewBackup(input: java.io.InputStream, password: String): RestorePreview =
+        readBackup(input, password, null)
+
+    internal suspend fun restoreBackup(input: java.io.InputStream, password: String, preview: RestorePreview): RestoreCount =
+        readBackup(input, password, preview).count
+
+    // Reopen and authenticate on confirmation. No password, diary or temporary media lives in the preview.
+    private suspend fun readBackup(
+        input: java.io.InputStream, password: String, confirmed: RestorePreview?,
+    ): RestorePreview = withContext(Dispatchers.IO) {
         val staging = File(files, "restore-" + UUID.randomUUID())
-        check(staging.mkdir())
+        synchronized(photoStorageLock) {
+            check(staging.mkdir())
+            activeRestores.add(staging)
+        }
         try {
-            val archive = DiaryArchive.read(input, password, staging)
-            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            val hash = MessageDigest.getInstance("SHA-256")
+            val archive = DiaryArchive.read(DigestInputStream(input, hash), password, staging)
+            val context = kotlinx.coroutines.currentCoroutineContext()
+            context.ensureActive()
             synchronized(photoStorageLock) {
-                val shelf = loadShelf()
-                mergeArchive(readDiary(), shelf, archive, staging, File(files, "photos")) { data ->
+                val shelf = loadShelf(DEVICE_OWNER)
+                mergeArchive(readDiary(), shelf, archive, staging, File(files, "photos"), hash.digest(), confirmed) { data ->
+                    context.ensureActive()
                     diary.write(data)
-                    checkRestoredShelf = true
+                    restoreRevision++
                 }
             }
-        } finally { staging.deleteRecursively() }
+        } finally {
+            synchronized(photoStorageLock) { activeRestores.remove(staging) }
+            staging.deleteRecursively()
+        }
     }
 
     internal suspend fun deviceDiary(): Snapshot = sessionIO {
@@ -293,33 +316,32 @@ class JournalData(context: Context) {
     internal suspend fun transferHistory(): JSONObject = sessionIO { transferFile().read() ?: JSONObject() }
     internal suspend fun storeTransfer(history: JSONObject) = sessionIO { transferFile().write(history) }
 
-    private fun saveLocal(moments: List<Moment>) {
-        val array = JSONArray()
-        moments.forEach { moment ->
-            array.put(JSONObject().apply {
-                put("id", moment.id)
-                put("logged_date_tz", moment.date.toString())
-                put("logged_at_utc", moment.time)
-                put("logged_timezone", moment.zone)
-                put("primary_mood_id", moment.moodId)
-                put("note", if (moment.entryId == null) moment.body else moment.note)
-                put("is_pinned", moment.pinned)
-                put("location_json", moment.placeJson?.let(::JSONObject))
-                put("media_count", moment.photos.size)
-                putSearchSubjects(moment)
-                put("media", JSONArray().apply { moment.photos.mapNotNull { it.local }.forEach {
-                    put(JSONObject().put("id", it.id).put("original_filename", it.name).put("local", it.json()))
-                } })
-                if (moment.entryId != null) put("entry", JSONObject().apply {
-                    put("id", moment.entryId)
-                    put("title", moment.title)
-                    put("content_plain_text", moment.body)
-                    put("content_delta", moment.rich?.toDelta())
-                    put("journal_id", moment.journalId)
-                })
-            })
+    // An editor can predate a restore in another window. Patch only its row in the latest diary.
+    private fun updateLocal(id: String?, change: (JSONObject) -> JSONObject?): Moment? = synchronized(photoStorageLock) {
+        val value = readDiary()
+        val rows = value.getJSONArray("moments").objects().toMutableList()
+        val index = if (id == null) -1 else rows.indexOfFirst { it.getString("id") == id }
+        val row = if (id == null) JSONObject().put("id", UUID.randomUUID().toString())
+            else rows.getOrNull(index) ?: throw IOException("Device moment no longer exists")
+        val changed = change(row)
+        when {
+            id == null -> rows.add(0, checkNotNull(changed))
+            changed == null -> rows.removeAt(index)
+            else -> rows[index] = changed
         }
-        synchronized(photoStorageLock) { diary.write(readDiary().put("moments", array)) }
+        val result = changed?.toMoment()
+        diary.write(value.put("moments", JSONArray(rows)))
+        result
+    }
+
+    private fun JSONObject.putLocalPhotos(photos: List<JournalPhoto>): JSONObject {
+        val existing = optJSONArray("media")?.objects().orEmpty().associateBy { it.getString("id") }
+        val media = photos.map { photo ->
+            existing[photo.id] ?: requireNotNull(photo.local).let {
+                JSONObject().put("id", it.id).put("original_filename", it.name).put("local", it.json())
+            }
+        }
+        return put("media", JSONArray(media)).put("media_count", media.size)
     }
 
     // Inspect every owner, including legacy recovery files, before touching the shared photo directory.
@@ -352,8 +374,9 @@ class JournalData(context: Context) {
         File(cache, "capture").listFiles().orEmpty().filter {
             it.isFile && it.name.startsWith("Lines-I-Keep-") && it.lastModified() < cutoff
         }.forEach { it.delete() }
+        // A killed process cannot finish its finally block. Leave any new, concurrent restore alone.
         files.listFiles().orEmpty().filter {
-            it.isDirectory && it.name.matches(Regex("restore-[a-f0-9-]{36}")) && it.lastModified() < cutoff
+            it.isDirectory && it.name.matches(Regex("restore-[a-f0-9-]{36}")) && it !in activeRestores
         }.forEach { it.deleteRecursively() }
         cache.listFiles().orEmpty().filter {
             it.isFile && it.name.startsWith("journal-photo-") && it.name.endsWith(".tmp")
@@ -385,28 +408,28 @@ class JournalData(context: Context) {
         if (checkedColdStartPhotos) runCatching { migrated.createNewFile() }
     }
 
-    private var checkRestoredShelf = true
+    private var checkedRestoreRevision = -1L
 
-    private fun finishRestore() {
-        if (server != null || !checkRestoredShelf) return
+    private fun finishRestore(owner: String) {
+        if (owner != DEVICE_OWNER || checkedRestoreRevision == restoreRevision) return
         val data = readDiary()
         data.optJSONObject(RESTORED_SHELF)?.let { pending ->
-            draftFile().write(pending)
-            draftFile(true).clear()
+            draftFile(owner = DEVICE_OWNER).write(pending)
+            draftFile(true, DEVICE_OWNER).clear()
             data.remove(RESTORED_SHELF)
             diary.write(data)
         }
-        checkRestoredShelf = false
+        checkedRestoreRevision = restoreRevision
     }
 
-    private fun loadShelf(): DraftShelf {
-        finishRestore()
-        val stored = draftFile().read()
-        return DraftShelf.decode(stored, if (stored?.optInt("draft_schema") == 2) null else draftFile(true).read())
+    private fun loadShelf(owner: String = account.owner): DraftShelf {
+        finishRestore(owner)
+        val stored = draftFile(owner = owner).read()
+        return DraftShelf.decode(stored, if (stored?.optInt("draft_schema") == 2) null else draftFile(true, owner).read())
     }
 
     private fun writeShelf(shelf: DraftShelf) {
-        finishRestore()
+        finishRestore(account.owner)
         // Once the new envelope exists a legacy recovery file can never supersede it.
         draftFile().write(shelf.json())
         draftFile(true).clear()
@@ -673,7 +696,7 @@ class JournalData(context: Context) {
 
     suspend fun disconnect() = accountTransition.withLock {
         withContext(Dispatchers.IO) {
-            accounts.activate(AccountSession(null, "demo")) {
+            accounts.activate(AccountSession(null, DEVICE_OWNER)) {
                 if (server != null) synchronized(readCacheLock) { cacheFile().clear() }
                 vault.clear()
             }
@@ -790,21 +813,21 @@ class JournalData(context: Context) {
         val hasEntry = journalId != null
         val place = placeChange?.takeUnless { it.remove }?.data?.let(::JSONObject)
         if (server == null) {
-            val id = existing?.id ?: UUID.randomUUID().toString()
-            val time = loggedAtOverride ?: existing?.time?.takeIf(String::isNotBlank) ?: postTime(date, null, zone.id)
-            val note = when {
-                !hasEntry -> body
-                existing?.entryId == null -> existing?.body.orEmpty()
-                else -> existing.note
-            }
-            val photos = devicePhotos ?: existing?.photos.orEmpty()
-            val moment = Moment(id, date, title, body, moodId, journalId, id.takeIf { hasEntry },
-                time = time, zone = zone.id, note = note, rich = rich, photos = photos, pinned = existing?.pinned ?: false,
-                mediaCount = photos.size, tagNames = existing?.tagNames.orEmpty(),
-                place = if (placeChange == null) existing?.place.orEmpty() else place?.textOrNull("name").orEmpty(),
-                placeJson = if (placeChange == null) existing?.placeJson else place?.toString())
-            saveLocal(listOf(moment) + snapshot.moments.filterNot { it.id == id })
-            return@sessionIO moment
+            return@sessionIO checkNotNull(updateLocal(existing?.id) { row ->
+                val time = loggedAtOverride ?: row.optString("logged_at_utc").takeIf(String::isNotBlank) ?: postTime(date, null, zone.id)
+                row.put("logged_date_tz", date.toString()).put("logged_at_utc", time)
+                    .put("logged_timezone", zone.id).put("primary_mood_id", moodId)
+                if (placeChange != null) row.put("location_json", place)
+                if (devicePhotos != null) row.putLocalPhotos(devicePhotos)
+                if (hasEntry) {
+                    val entry = row.optJSONObject("entry") ?: JSONObject().put("id", row.getString("id"))
+                    row.put("entry", entry.put("title", title).put("content_plain_text", body)
+                        .put("content_delta", rich?.toDelta()).put("journal_id", journalId))
+                } else {
+                    row.remove("entry")
+                    row.put("note", body)
+                }
+            })
         }
         val momentChanges = JSONObject()
         if (placeChange != null) {
@@ -891,9 +914,7 @@ class JournalData(context: Context) {
 
     suspend fun setPinned(snapshot: Snapshot, moment: Moment, pinned: Boolean): Moment = sessionIO {
         if (server == null) {
-            val updated = moment.copy(pinned = pinned)
-            saveLocal(snapshot.moments.map { if (it.id == moment.id) updated else it })
-            updated
+            checkNotNull(updateLocal(moment.id) { it.put("is_pinned", pinned) })
         } else {
             val result = authorized("/moments/${moment.id}", "PUT", JSONObject().put("is_pinned", pinned)) as JSONObject
             require(result.getString("id") == moment.id && result.getBoolean("is_pinned") == pinned) {
@@ -1005,8 +1026,9 @@ class JournalData(context: Context) {
         val url = server
         if (url == null) {
             val local = JournalPhoto.local(photo)
-            val updated = moment.copy(photos = (moment.photos + local).distinctBy(JournalPhoto::id))
-            saveLocal(listOf(updated) + snapshot.moments.filterNot { it.id == moment.id })
+            updateLocal(moment.id) { row ->
+                row.putLocalPhotos((row.toMoment().photos + local).distinctBy(JournalPhoto::id))
+            }
             return@sessionIO local
         }
         val file = photoFiles.file(photo)
@@ -1025,8 +1047,7 @@ class JournalData(context: Context) {
 
     suspend fun removePhoto(snapshot: Snapshot, moment: Moment, photo: JournalPhoto) = sessionIO {
         if (server == null) {
-            val updated = moment.copy(photos = moment.photos.filterNot { it.id == photo.id })
-            saveLocal(listOf(updated) + snapshot.moments.filterNot { it.id == moment.id })
+            updateLocal(moment.id) { row -> row.putLocalPhotos(row.toMoment().photos.filterNot { it.id == photo.id }) }
             photo.local?.let { forgetPhoto(it) }
         } else {
             try {
@@ -1091,8 +1112,12 @@ class JournalData(context: Context) {
 
     suspend fun delete(snapshot: Snapshot, moment: Moment) = sessionIO {
         if (server == null) {
-            saveLocal(snapshot.moments.filterNot { it.id == moment.id })
-            moment.photos.mapNotNull { it.local }.forEach { forgetPhoto(it) }
+            var photos = emptyList<JournalPhoto>()
+            updateLocal(moment.id) { row ->
+                photos = row.toMoment().photos
+                null
+            }
+            photos.mapNotNull { it.local }.forEach { forgetPhoto(it) }
         } else {
             ifServerResourcePresent { authorized("/moments/${moment.id}", "DELETE") }
             removeCachedMoment(moment.id)
@@ -1255,10 +1280,11 @@ class JournalData(context: Context) {
 
     suspend fun removeWriting(snapshot: Snapshot, moment: Moment): Moment? = sessionIO {
         if (server == null) {
-            val keep = moment.copy(entryId = null, journalId = null, body = moment.note, title = "", rich = null)
-                .takeIf { it.pinned || it.photos.isNotEmpty() || it.moodId != null || it.note.isNotBlank() }
-            saveLocal(snapshot.moments.filterNot { it.id == moment.id } + listOfNotNull(keep))
-            return@sessionIO keep
+            return@sessionIO updateLocal(moment.id) { row ->
+                row.remove("entry")
+                val current = row.toMoment()
+                row.takeIf { current.pinned || current.photos.isNotEmpty() || current.moodId != null || current.note.isNotBlank() }
+            }
         }
         ifServerResourcePresent { authorized("/entries/${checkNotNull(moment.entryId)}", "DELETE") }
         removeCachedMoment(moment.id)

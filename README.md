@@ -49,7 +49,9 @@
 > [!IMPORTANT]
 > **Keep your backup and its password somewhere safe.** Uninstalling the app, clearing its storage or losing your phone can erase your device diary. A lost backup password cannot be reset.
 
-In device mode, open **Settings → Backup and restore**. Back up all your journals and media, optionally including private drafts. Choose a file or enable weekly backups to a writable folder. Android may offer Google Drive or Nextcloud when the corresponding app is installed. You can also use Nextcloud or another WebDAV service directly over HTTPS. [Backup and restore guide](docs/using-lines-i-keep.md#back-up-and-restore)
+In the upcoming version, **Settings → Backup and restore** stays available while signed in. Save the device diary with optional private drafts, or choose Journiv journals for a separate encrypted copy. Both kinds of `.lik` files restore to the device diary after a preview. The [2.1.2 release](https://github.com/nikosta87/lines-i-keep/releases/tag/v2.1.2) offers encrypted backup in device mode only.
+
+Choose a file or enable weekly backups to a writable folder. Android may offer Google Drive or Nextcloud when the corresponding app is installed. You can also use Nextcloud or another WebDAV service directly over HTTPS. [Backup and restore guide](docs/using-lines-i-keep.md#back-up-and-restore)
 
 Android Keystore protects the keys for diary text, drafts, saved media and cached reading data. You can enable **Journal lock** to require device authentication when you return. Files you explicitly export for reading are unencrypted. [What stays on your device](SECURITY.md)
 
