@@ -31,6 +31,8 @@ Check the installed version, source revision and release tag before diagnosing a
 
 The maintainer usually writes in German. Answer directly, explain trade-offs in plain language and recommend one option. Show the real screen or a reproducible example when it clarifies a decision. A question about why something works a certain way calls for an explanation first.
 
+Keep each feature or milestone on its own branch. For a requested sequence of dependent features, branch from the verified predecessor. When publication is authorized, push only the intended branches and target each draft pull request at its immediate parent. Review and merge from the bottom of the stack upward. A merge commit preserves the shared history. After each merge, retarget the next pull request to `main`, check its diff and rerun verification before removing its old base branch. Merging and releasing require separate instructions.
+
 | Request | Expected result |
 | --- | --- |
 | Evaluate or discuss | Trace the current behavior. Explain the friction, options, recommendation and uncertainty. Leave implementation unchanged. |

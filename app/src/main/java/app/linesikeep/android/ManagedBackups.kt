@@ -55,7 +55,9 @@ internal suspend fun Context.runPlan(repo: JournalData, expected: PlanSummary): 
     val server = expected.selection != null
     val plan = checkNotNull(BackupPlan.read(this, server))
     check(plan.getString("id") == expected.id && plan.appliesTo(server, repo.owner))
-    return manualReceipt(expected.selection?.owner) {
+    val source = plan.sourceSelection(server)
+    check(source == expected.selection && plan.getBoolean("drafts") == expected.drafts)
+    return manualReceipt(source?.owner) {
         copyPlan(repo, plan, server, expected.target)
     }.message()
 }

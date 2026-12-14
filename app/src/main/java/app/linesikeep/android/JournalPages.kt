@@ -87,6 +87,7 @@ fun JournalPage(
                         Text(tr(R.string.text_record_mood))
                     }
                 }
+                BackupReminderRow(model)
                 if (LocalReadingPrefs.current.showPrompt && daily.text.isNotBlank()) TextButton(onClick = usePrompt, enabled = !busy) {
                     Mark(Glyph.Spark, description = tr(R.string.home_use_prompt), size = 17)
                     Spacer(Modifier.width(6.dp))

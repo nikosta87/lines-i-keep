@@ -316,8 +316,11 @@ private fun SettingsOption(name: String, selected: Boolean, click: () -> Unit) {
 }
 
 @Composable
-private fun SettingsSwitch(icon: Glyph, title: String, checked: Boolean, hint: String? = null, change: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().toggleable(checked, role = Role.Switch, onValueChange = change)
+internal fun SettingsSwitch(
+    icon: Glyph, title: String, checked: Boolean, hint: String? = null,
+    enabled: Boolean = true, change: (Boolean) -> Unit,
+) {
+    Row(Modifier.fillMaxWidth().toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = change)
         .padding(horizontal = 14.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Mark(icon, size = 20)
@@ -325,6 +328,6 @@ private fun SettingsSwitch(icon: Glyph, title: String, checked: Boolean, hint: S
             Text(title, style = MaterialTheme.typography.bodyLarge)
             hint?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
-        Switch(checked, null)
+        Switch(checked, null, enabled = enabled)
     }
 }

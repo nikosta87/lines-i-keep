@@ -16,6 +16,7 @@ Read the [project instructions](../AGENTS.md), then use the table to find the gu
 | Licensing, original prompts, icons, fonts or third-party software | [Source and distribution notices](licenses/README.md) |
 | Builds, regression tests, device testing or APKs | [Testing and building](verification.md) |
 | Backups, private media, recovery and exports | [Device data](features/backups.md) |
+| Optional reminders in Entries and which copies count | [Backup reminders](features/backup-reminders.md) |
 | GitHub Actions, retention and public release checks | [Repository maintenance](releases/maintenance.md) |
 | Release signing, certificate rotation and upgrades | [Release checks](releases/signing.md) |
 | Feature gaps, upstream comparisons or previous verification results | [Roadmap](../ROADMAP.md) |

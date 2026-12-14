@@ -26,6 +26,8 @@ Inside the authenticated stream, integers are big-endian. A four-byte length pre
 
 Encrypted history tracks a complete copy’s date and destination per device or account, separately from the latest outcome. A partial copy reports omissions and leaves the last success and schedule unchanged. A failure to update status after delivery must never trigger another upload. A damaged schedule must leave the other schedule accessible.
 
+[Backup reminders](backup-reminders.md) use the latest complete copy’s selection when enabled. A later backup resets the reminder only if it covers that selection. The reminder reads encrypted history independently of the plan and never schedules a backup.
+
 ## Restore transaction
 
 [DiaryRestore](../../app/src/main/java/app/linesikeep/android/DiaryRestore.kt) authenticates the entire file and previews the source, new records, duplicates, attachment totals and omissions. Confirmation reopens the input and compares a SHA-256 fingerprint of the archive and each conflict decision. Reject a replacement file or changed conflict set. The preview holds no diary contents, attachment bytes or password.

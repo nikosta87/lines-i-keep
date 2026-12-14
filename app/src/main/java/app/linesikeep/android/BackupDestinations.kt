@@ -90,6 +90,7 @@ internal fun Context.writeDocument(uri: Uri, write: (java.io.OutputStream) -> Un
 
 internal data class BackupReceipt(
     val name: String, val web: Boolean, val destination: String, val report: JournivReport?, val recorded: Boolean = true,
+    val scope: BackupScope? = null,
 ) {
     val complete get() = report == null || (report.skipped == 0 && report.linked == 0)
 }
@@ -108,6 +109,7 @@ internal suspend fun Context.copyBackup(
 ): BackupReceipt = withContext(Dispatchers.IO) {
     require(listOfNotNull(document, target, dav).size == 1)
     require(!drafts || selection == null)
+    val scope = BackupScope(drafts, selection?.journals?.toSet().orEmpty(), selection?.media ?: true)
     val name = backupName()
     // Never hold the media lock while waiting for a network or document provider.
     PlaybackFile(cacheDir).use { staged ->
@@ -147,7 +149,7 @@ internal suspend fun Context.copyBackup(
                 writeDocument(uri) { out -> staged.path.copyBackupTo(out, ::checkActive) }
                 BackupReceipt(name, false, providerName(uri), report)
             }
-        }
+        }.copy(scope = scope)
     }
 }
 

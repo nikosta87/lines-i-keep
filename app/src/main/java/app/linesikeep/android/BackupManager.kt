@@ -92,11 +92,21 @@ private fun BackupHome(model: JournalModel, data: BackupDashboard) {
             if (status.pausedPlan != null) {
                 Text(tr(R.string.plan_paused), Modifier.padding(16.dp))
                 RemovePlan(model, true, status.pausedPlan)
+                // One-time account copies still have their own history while another plan is paused.
+                status.account?.let { active ->
+                    if (active.failed || active.skipped > 0 || active.linked > 0) {
+                        Column(Modifier.padding(horizontal = 16.dp)) {
+                            Text(tr(R.string.plan_account), style = MaterialTheme.typography.titleSmall)
+                            BackupAttemptWarning(active, server = true)
+                        }
+                    }
+                }
             } else if (status.account != null) {
                 PlanRow(model, true, status.account, data.account, status.accountUnavailable)
             }
             if (status.pending) Text(tr(R.string.backup_pending), Modifier.padding(16.dp))
         }
+        BackupReminderSettings(model, status)
         SettingsGroup(tr(R.string.archive_list)) {
             if (data.targets.any { BackupCapability.LIST in it.capabilities }) {
                 SettingsLink(Glyph.Search, tr(R.string.archive_open), tr(R.string.archive_hint), !model.busy) {
@@ -131,7 +141,14 @@ private fun OneTimeActions(model: JournalModel, targets: List<BackupTarget>, ext
     }
 }
 
-private fun dateText(time: Long) = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(time))
+internal fun dateText(time: Long) = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, appLocale()).format(Date(time))
+
+@Composable
+private fun BackupAttemptWarning(status: BackupStatus, server: Boolean) {
+    if (status.failed) BackupWarning(if (server) R.string.backup_server_failed else R.string.backup_bad)
+    if (status.skipped > 0 || status.linked > 0) Text(tr(R.string.backup_incomplete, status.skipped, status.linked),
+        color = MaterialTheme.colorScheme.error)
+}
 
 @Composable
 private fun PlanRow(model: JournalModel, server: Boolean, status: BackupStatus, plan: PlanSummary?, unavailable: Boolean) {
@@ -150,9 +167,7 @@ private fun PlanRow(model: JournalModel, server: Boolean, status: BackupStatus, 
                 Text(tr(R.string.backup_last, dateText(status.last), target))
                 Text(tr(if (status.web) R.string.backup_dav_received else R.string.backup_provider_note))
             }
-            if (status.failed) BackupWarning(if (server) R.string.backup_server_failed else R.string.backup_bad)
-            if (status.skipped > 0 || status.linked > 0) Text(tr(R.string.backup_incomplete, status.skipped, status.linked),
-                color = MaterialTheme.colorScheme.error)
+            BackupAttemptWarning(status, server)
             plan?.next?.let { Text(tr(R.string.plan_next, dateText(it))) }
             if (!available) Text(tr(R.string.backup_need_connection))
         }

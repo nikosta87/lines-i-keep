@@ -1356,6 +1356,38 @@ class JournalModel(application: Application) : AndroidViewModel(application) {
 
     internal val backupOwner: String? get() = if (server == null) null else repo.owner
 
+    internal fun reminderAction(expected: BackupStatus, action: ReminderAction) = perform(Operation.ExportPdf) {
+        val workspace = workspaceVersion
+        val account = backupOwner
+        val owner = expected.reminderOwner
+        val app = getApplication<Application>()
+        try {
+            repo.accountRead {
+                check(account == repo.owner.takeIf { repo.server != null })
+                check(owner == null || owner == account)
+                when (action) {
+                    ReminderAction.Enable, ReminderAction.Disable ->
+                        BackupPlan.setReminder(app, owner, expected, action == ReminderAction.Enable)
+                    ReminderAction.Snooze -> {
+                        check(owner == account)
+                        BackupPlan.snoozeReminder(app, owner, expected)
+                    }
+                    ReminderAction.Open -> {
+                        check(owner == account && BackupPlan.reminderStatus(app, owner) == expected)
+                        check(expected.reminderDue(System.currentTimeMillis()))
+                    }
+                }
+            }
+        } catch (e: CancellationException) { throw e }
+        catch (_: Exception) {
+            if (workspace == workspaceVersion) announce(tr(R.string.backup_reminder_changed))
+            return@perform
+        }
+        if (workspace != workspaceVersion || account != backupOwner) return@perform
+        if (action == ReminderAction.Open && overlay == null && tab == Tab.Journal) overlay = Overlay.Backups()
+        if (action == ReminderAction.Snooze) announce(tr(R.string.backup_reminder_snoozed))
+    }
+
     internal fun inspectBackup(
         source: BackupInput, password: String, ready: (RestorePreview?) -> Unit,
     ) = perform(Operation.ExportPdf) {

@@ -20,20 +20,27 @@ import java.util.concurrent.TimeUnit
 internal data class BackupStatus(
     val last: Long = 0, val failed: Boolean = false, val web: Boolean = false,
     val destination: String = "", val skipped: Int = 0, val linked: Int = 0, val unavailable: Boolean = false,
+    val lastScope: BackupScope? = null, val reminder: BackupReminder? = null,
+    // Bind controls to the history they displayed, even for two otherwise identical account copies.
+    val reminderOwner: String? = null,
 ) {
     fun after(receipt: BackupReceipt?, now: Long) = when {
         receipt == null -> copy(failed = true, skipped = 0, linked = 0)
-        receipt.complete -> BackupStatus(now, false, receipt.web, receipt.destination)
+        receipt.complete -> BackupStatus(now, false, receipt.web, receipt.destination,
+            lastScope = receipt.scope, reminder = reminder?.after(receipt.scope, now))
         else -> copy(failed = false, skipped = receipt.report!!.skipped, linked = receipt.report.linked)
     }
 
     fun json() = JSONObject().put("last", last).put("failed", failed).put("web", web)
         .put("destination", destination).put("skipped", skipped).put("linked", linked)
+        .put("lastScope", lastScope?.json()).put("reminder", reminder?.json())
 
     companion object {
         fun read(data: JSONObject) = BackupStatus(data.optLong("last"), data.optBoolean("failed"),
             data.optBoolean("web", data.has("dav")), data.optString("destination"),
-            data.optInt("skipped"), data.optInt("linked"))
+            data.optInt("skipped"), data.optInt("linked"),
+            lastScope = if (data.has("lastScope")) BackupScope.read(data.getJSONObject("lastScope")) else null,
+            reminder = if (data.has("reminder")) BackupReminder.read(data.getJSONObject("reminder")) else null)
     }
 }
 
@@ -115,8 +122,34 @@ internal object BackupPlan {
 
     private fun lastStatus(context: Context, owner: String?, plan: JSONObject?): BackupStatus {
         val fallback = plan?.takeIf { it.appliesTo(owner != null, owner) }?.let(BackupStatus::read) ?: BackupStatus()
-        return try { history(context, owner).read()?.let(BackupStatus::read) ?: fallback }
-        catch (_: Exception) { fallback.copy(unavailable = true) }
+        return try {
+            val status = history(context, owner).read()?.let(BackupStatus::read) ?: return fallback
+            val scopes = listOfNotNull(status.lastScope, status.reminder?.scope)
+            require(scopes.all { it.journals.isEmpty() == (owner == null) })
+            status.copy(reminderOwner = owner?.takeIf { scopes.isNotEmpty() })
+        } catch (_: Exception) { fallback.copy(unavailable = true) }
+    }
+
+    /** The Entries screen needs neither plan credentials nor a WorkManager or destination lookup. */
+    @Synchronized fun reminderStatus(context: Context, owner: String?): BackupStatus = lastStatus(context, owner, null)
+
+    @Synchronized fun setReminder(context: Context, owner: String?, expected: BackupStatus, enabled: Boolean) {
+        updateReminder(context, owner, expected) { it.withReminder(enabled, System.currentTimeMillis()) }
+    }
+
+    @Synchronized fun snoozeReminder(context: Context, owner: String?, expected: BackupStatus) {
+        updateReminder(context, owner, expected) { it.snoozed(System.currentTimeMillis()) }
+    }
+
+    private fun updateReminder(
+        context: Context, owner: String?, expected: BackupStatus, change: (BackupStatus) -> BackupStatus,
+    ) {
+        val current = reminderStatus(context, owner)
+        check(!current.unavailable && current == expected)
+        val updated = change(current)
+        history(context, owner).write(updated.json())
+        check(reminderStatus(context, owner) == updated)
+        changed()
     }
 
     @Synchronized fun overview(context: Context, owner: String?): BackupOverview {
@@ -195,8 +228,10 @@ internal object BackupPlan {
         check(plan.getString("id") == expected)
         val owner = plan.textOrNull("owner")
         // A missing history file on an older install must never block disabling a job.
-        try { history(context, owner).write(lastStatus(context, owner, plan).json()) }
-        catch (_: Exception) { /* Stopping the schedule takes priority. */ }
+        try {
+            val status = lastStatus(context, owner, plan)
+            if (!status.unavailable) history(context, owner).write(status.json())
+        } catch (_: Exception) { /* Stopping the schedule takes priority. */ }
         config(context, server).clear()
         check(read(context, server) == null)
         changes.value++
@@ -247,11 +282,21 @@ internal object BackupPlan {
         return save(context, plan, server)
     }
 
+    private fun recordHistory(
+        context: Context, owner: String?, plan: JSONObject?, receipt: BackupReceipt?,
+    ): BackupStatus {
+        val prior = lastStatus(context, owner, plan)
+        check(!prior.unavailable)
+        receipt?.scope?.let { require(it.journals.isEmpty() == (owner == null)) }
+        val status = prior.after(receipt, System.currentTimeMillis())
+        history(context, owner).write(status.json())
+        return status
+    }
+
     @Synchronized fun recordManual(context: Context, owner: String?, receipt: BackupReceipt?): Boolean {
         return try {
             val plan = try { read(context, owner != null) } catch (_: Exception) { null }
-            val prior = lastStatus(context, owner, plan)
-            history(context, owner).write(prior.after(receipt, System.currentTimeMillis()).json())
+            recordHistory(context, owner, plan, receipt)
             true
         } catch (_: Exception) { false }
         finally { changes.value++ }
@@ -262,11 +307,16 @@ internal object BackupPlan {
     ) {
         try {
             val owner = plan.textOrNull("owner")
-            val current = read(context, owner != null) ?: return
-            if (current.getString("id") != plan.getString("id")) return
-            val completed = if (success) receipt ?: BackupReceipt("", current.has("dav"), "", null) else receipt
-            val status = lastStatus(context, owner, current).after(completed, System.currentTimeMillis())
-            history(context, owner).write(status.json())
+            val current = read(context, owner != null)
+            if (current == null) {
+                // A user may stop a plan just after a completed transfer. Do not recreate the plan.
+                if (receipt != null && (success || !receipt.complete)) recordHistory(context, owner, null, receipt)
+                return
+            }
+            if (current.getString("id") != plan.getString("id") || !current.appliesTo(owner != null, owner)) return
+            val completed = if (success) receipt ?: BackupReceipt("", current.has("dav"), "", null)
+                else receipt?.takeUnless { it.complete }
+            val status = recordHistory(context, owner, current, completed)
             // Retain the legacy status fields for older installations and recovery without history.
             if (success) current.put("last", status.last).put("destination", status.destination).put("web", status.web)
             config(context, owner != null).write(current.put("failed", !success))
