@@ -80,6 +80,7 @@ The app uses Kotlin, Jetpack Compose and Material 3. With JDK 17 and Android SDK
 The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. It installs separately and has its own diary.
 
 - [Development guide](docs/README.md) · [Project instructions](AGENTS.md) · [Tests](docs/verification.md) · [Roadmap](ROADMAP.md)
+- Starting a new chat or switching coding assistants? Use the [AI development guide and starter prompt](docs/ai-workflow.md#start-a-new-conversation) to pick up the project's design decisions, coding practices and review process.
 - [Report an issue](https://github.com/nikosta87/lines-i-keep/issues) with your app version, Android version and steps to reproduce it. Remove personal text, photos, server addresses and credentials before sharing.
 - [Contributing](CONTRIBUTING.md) · [Release notes](docs/releases/2.1.2.md)
 

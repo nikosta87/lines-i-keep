@@ -6,6 +6,7 @@ Read the [project instructions](../AGENTS.md), then use the table to find the gu
 
 | Task | Start here |
 | --- | --- |
+| Start a new AI session, resume work or switch coding assistants | [AI development guide and starter prompt](ai-workflow.md) · [Roadmap](../ROADMAP.md) |
 | Components, navigation, editing with the keyboard open, large text or TalkBack | [Design and interaction](design.md) |
 | ViewModel, accounts, networking, HTTP on a LAN or persistent storage | [Android architecture](architecture/android.md) |
 | Moments, entries, quick entries, dates and times, timeline, calendar or search filters | [Moments and search](domain/moments.md) |
