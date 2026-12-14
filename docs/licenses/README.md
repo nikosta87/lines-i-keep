@@ -29,9 +29,12 @@ The [Apache 2.0 text](../../app/src/main/assets/licenses/Apache-2.0.txt) applies
 | Package | Additional material |
 | --- | --- |
 | Tink Android | [Repackaged Protocol Buffers](https://github.com/tink-crypto/tink-java/blob/v1.24.0/MODULE.bazel) · [BSD-3-Clause notice](../../app/src/main/assets/licenses/Protobuf-33.6.txt) |
+| ZXing Core | [Barcode4J notice](../../app/src/main/assets/licenses/ZXing-Barcode4J.txt) from [ZXing 3.5.4](https://github.com/zxing/zxing/blob/f651b0a0375676e47144f73397dddff8868b0e4c/NOTICE#L1-L11) |
 | OkHttp | [Compiled Public Suffix List source](public_suffix_list.dat) · [Version and source URL](../../app/src/main/assets/licenses/OkHttp-PSL.txt) · [Mozilla Public License 2.0](../../app/src/main/assets/licenses/MPL-2.0.txt) |
 | OkHttp | [IDNA mapping data](https://github.com/lysine-dev/okhttp/blob/be5151ac3b63d3db405b9dbb62632c36cc6a657e/okhttp-idna-mapping-table/src/main/resources/okhttp3/internal/idna/IdnaMappingTable.txt) · [Unicode license](../../app/src/main/assets/licenses/Unicode-3.0.txt) |
 | Kotlin | [Kotlin license inventory](https://github.com/JetBrains/kotlin/blob/v2.3.21/license/README.md) · [ThreeTenBP](../../app/src/main/assets/licenses/Kotlin-ThreeTenBP.txt) · [Boost](../../app/src/main/assets/licenses/Kotlin-Boost.txt) |
+
+The QR scanner uses [ZXing Core](https://github.com/zxing/zxing/blob/f651b0a0375676e47144f73397dddff8868b0e4c/core/pom.xml) under Apache 2.0. Its JAR includes Barcode4J code in the encoders. Keep the applicable section of the upstream NOTICE even though the Maven JAR omits it. JCommander and jai-imageio belong to the separate [Java SE module](https://github.com/zxing/zxing/blob/f651b0a0375676e47144f73397dddff8868b0e4c/javase/pom.xml), which the app does not ship.
 
 Tink uses JSR 305 for annotation metadata. The build declares JSR 305 as compile-only and excludes its classes from the app. Four concurrency annotations in the [3.0.2 source](https://repo.maven.apache.org/maven2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2-sources.jar) carry a separate [Brian Goetz attribution](JCIP.txt) under CC BY 2.5. Review the terms before packaging this dependency.
 

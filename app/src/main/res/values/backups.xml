@@ -1,6 +1,5 @@
 <resources>
     <string name="backup_title">Backup and restore</string>
-    <string name="backup_intro">Device diary · All local journals and attachments, even while signed in</string>
     <string name="backup_create">Create backup</string>
     <string name="backup_restore">Restore backup</string>
     <string name="backup_info">Includes all device journals and attachments. Keep the password separately. A lost password cannot be recovered.</string>
@@ -17,13 +16,8 @@
     <string name="backup_dav_password">App password</string>
     <string name="backup_filename">File name including .lik</string>
     <string name="backup_dav_note">Use the full WebDAV URL of an existing folder. Use a separate app password for Nextcloud.</string>
-    <string name="backup_weekly">Repeat weekly</string>
-    <string name="backup_weekly_info">Creates a new file each week and replaces any schedule for this source. Older files remain. The app keeps the derived key and any WebDAV credentials encrypted until you turn this off.</string>
     <string name="backup_last">Last successful copy · %1$s · %2$s</string>
-    <string name="backup_paused">Journiv schedule paused. Sign in to the original account to resume, or stop this schedule before creating another.</string>
     <string name="backup_bad">Backup failed. Check folder access and free space, then try again.</string>
-    <string name="backup_stop">Turn off weekly backups</string>
-    <string name="backup_stopped">Weekly backups turned off</string>
     <string name="backup_saved">Encrypted backup saved</string>
     <string name="backup_saved_named">Backup saved as %1$s</string>
     <string name="backup_done">Restored · Entries %1$d · Drafts %2$d · Skipped %3$d</string>
@@ -57,18 +51,13 @@
     <string name="backup_text_only">Attachments were excluded when creating this backup.</string>
     <string name="backup_omissions">Unavailable attachments · %1$d\nLinked media without a local copy · %2$d</string>
     <string name="backup_restore_local">Restore to device</string>
-    <string name="backup_repeat_account">Back up this selection weekly for this account</string>
-    <string name="backup_device_weekly">Device diary · Runs even while signed in</string>
-    <string name="backup_account_weekly">Journiv · Only while signed in to this account</string>
     <string name="backup_status_unavailable">Backup history unavailable. Reopen Settings to retry.</string>
     <string name="backup_server_failed">Account backup failed. Check your connection, selected journals and destination, then retry.</string>
     <string name="backup_incomplete">Incomplete copy. Skipped files · %1$d. Links without a copy · %2$d. Check the originals and retry. The schedule is unchanged.</string>
     <string name="backup_dav_received">WebDAV accepted the file.</string>
     <string name="backup_provider_note">File written. Check cloud sync in the storage app.</string>
-    <string name="backup_schedule_failed">File saved. Weekly setup failed. Choose a writable folder and try again.</string>
     <string name="backup_history_failed">The file was saved, but its status could not be recorded. Check the destination.</string>
-    <string name="backup_plan_unavailable">A weekly schedule could not be read. Reopen Settings and check your backup destination.</string>
-    <string name="backup_pending">Weekly setup is incomplete. The schedule may already run. Reopen the app to finish setup or turn it off.</string>
-    <string name="backup_stop_info">Existing backups stay in their folder. This removes the saved key and destination for this schedule.</string>
+    <string name="backup_plan_unavailable">A backup plan could not be read. Reopen Settings and check your backup destination.</string>
+    <string name="backup_pending">Backup setup is incomplete. The schedule may already run. Reopen the app to finish setup or turn it off.</string>
     <string name="backup_picker_expired">The file request expired. Enter your details and choose a file or folder again. A new empty file may remain at the previous destination.</string>
 </resources>

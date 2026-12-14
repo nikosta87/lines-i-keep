@@ -47,27 +47,52 @@ If another device changes an entry while you are editing, the app lets you resol
 
 ## Back up and restore
 
-Open **Settings → Backup and restore**. Save current edits first. On the released 2.1.2 app, these controls are available in **On this device** mode only. The upcoming version also keeps them available when signed in.
+Save current edits and open **Settings → Backup and restore**. These instructions cover the upcoming version. Release 2.1.2 offers backups in **On this device** mode only.
 
-- **Create backup** saves all journals on this device, including hidden journals, notes without a journal, formatted writing and attachments. Turn on **Include private drafts** to add device drafts. Account drafts, cached entries, queued submissions, passwords, system settings and unfinished recordings are excluded.
-- **Back up Journiv journals** requires a connection. Select one or more active journals. Leave **Include attachments** on for an offline copy of available originals. Only saved entries in the selected journals are included. Server drafts and notes without a journal are excluded. Check any missing or linked file counts and retry after checking the originals. See [what a Journiv backup can recover](features/journiv-backup.md#offline-contents). The Journiv ZIP under **Data transfer** serves a separate purpose.
+### Choose what to save
 
-1. Choose a unique password of at least 12 characters. Store it separately. The app cannot reset this password.
-2. Select **Files** for a local file or a destination offered by Android. Google Drive and Nextcloud depend on the installed provider, account and supported file operations. A file in local storage alone will not help if you lose the device.
-3. Alternatively, select **WebDAV**. Enter the full HTTPS URL of an existing folder, username and app password. For [Nextcloud](https://docs.nextcloud.com/server/latest/user_manual/en/files/access_webdav.html), append the folder name to the WebDAV address shown in Files settings. Keep the final slash. Use a trusted certificate and a direct URL without a sign-in redirect. For a LAN server, grant local network access on Android 17 or later.
-4. Save the resulting `.lik` file. Wait for any storage provider to finish syncing. Verify it by restoring on another device before deleting the original diary.
+- **Device diary** includes all local journals, even hidden ones, notes without a journal, formatted writing and attachments. Turn on **Include private drafts** to add device drafts. Account drafts, cached entries, queued submissions, passwords, system settings and unfinished recordings are excluded.
+- **Journiv journals** requires a connection. Select active journals and leave **Include attachments** on for available originals. Only saved entries in those journals are included. Check missing or linked file counts before relying on the copy. See [what a Journiv backup can recover](features/journiv-backup.md#offline-contents).
 
-**Weekly copies.** Choose the weekly option when creating a backup. A complete first copy starts a schedule for that source. The device schedule continues when you sign in. A separate Journiv schedule uses the selected journals and attachment choice only while signed in to that account. Signing out or changing accounts pauses it. Sign back in to resume, or turn off the paused schedule before setting up another account. New journals require a new selection.
+Choose a unique **Backup password** of at least 12 characters. Store it separately from the file. The app cannot reset it.
 
-Android schedules later copies in the background. Timing depends on available battery and connectivity. Some providers only allow individual files. Choose a writable folder or use WebDAV if folder selection is unavailable. Android Keystore protects the saved encryption key and WebDAV credentials. Turning off a schedule removes its configuration. Existing files stay in place.
+For a single copy, choose **Create a one-time backup** or **One-time Journiv backup**. Use **Files**, **WebDAV** or a **Saved destination**. This leaves any plan unchanged. Keep a copy off the phone in case you lose it.
 
-**Checking a backup.** Settings shows the time and destination of the last complete copy for each source. A failed or incomplete attempt leaves that result in place. WebDAV confirms acceptance by the server. For **Files**, check synchronization in the provider app. Keep an older verified copy and check available space periodically.
+### Save a destination
 
-**Restoring.** Choose **Restore backup**, enter the original password and select a trusted `.lik` file. For direct WebDAV, supply the folder credentials and the exact file name including `.lik`. Allow free space for staged attachments. Review the source, new journals, entries, drafts, skipped duplicates and any missing files. Choose **Restore to device** to confirm. The app reads the file again, so keep it accessible until the operation finishes. A downloaded copy works offline without a server account.
+Choose **Add destination** to reuse a folder for plans, one-time copies and recovery.
 
-Restoring always adds data to the device diary. It never signs in or starts an upload. If signed in, return to **On this device** to see your restored entries. Existing entries and drafts with the same IDs win, including locally edited versions. Restoring a second time skips duplicates. To recover an older version or add attachments missing from an earlier text-only restore, restore to a separate empty installation first.
+- **Android folder** → **Choose folder** opens Android’s folder picker. If your storage app only offers individual files, use **Files** for a one-time copy.
+- **Nextcloud** accepts manual login details. Alternatively, tap **Scan a Nextcloud app password** and scan the QR code from Nextcloud security settings. Check the server and username before applying it. Append your existing folder to the suggested WebDAV URL or paste its [full address](https://docs.nextcloud.com/server/latest/user_manual/en/files/access_webdav.html) from Nextcloud Files settings.
+- **WebDAV** needs the direct HTTPS URL of an existing folder, username and app password. Use a trusted certificate and avoid sign-in redirects. For a local server, allow local network access on Android 17 or later.
 
-**Readable copies.** Open an entry and choose **More → Export text** for PDF, Markdown or plain text. These include attachment names. In device mode, use **Settings → Backup and restore → Export readable files** to select journals and a date range. Choose ZIP for Markdown, structured JSON with formatting and optional media. Choose CSV for dates, mood identifiers and activities. These exports are readable by anyone with file access and cannot be restored as a backup.
+Use **Test connection** to check folder access, then **Check and save**. A successful backup confirms write access. If the server reports a read-only folder, you can still add it to browse files. Use a writable folder for a plan. The device keeps new destinations across account changes and encrypts saved login details.
+
+Tap a saved destination to edit it. Changing the address or username requires the app password again. Changes affect all linked plans. Earlier files stay in their original folder.
+
+### Set up a plan
+
+Under **Backup plans**, tap **Device diary** or **Journiv journals**. Choose a destination, content and frequency. Select **Manual only**, **Daily**, **Weekly** or **Every 30 days**. **Save plan and back up** makes the first copy. Check that it completed and the plan was saved. Earlier weekly schedules become weekly plans automatically. For a previous one-time copy, add the destination once to save its login.
+
+- **Back up now** reuses the saved settings and encrypted key. **Change backup password** applies to future copies. Keep the original passwords for earlier files.
+- Android can delay scheduled copies for battery or network reasons. The device plan continues while signed in. Signing out or changing accounts pauses the Journiv plan. Sign back in to resume. Select new journals explicitly.
+- **Switch to manual backups** stops automatic copies. **Remove plan** also removes the saved key. The destination and previous files remain. Before removing a destination, change or remove its plans.
+
+Check the last successful copy for each source. A failed or incomplete attempt leaves that result in place. For Android folders, check cloud sync in the storage app. Keep an older verified copy and monitor free space.
+
+### Find and restore a backup
+
+On another phone, add the same destination and choose **Browse backup files**. Select the folder to list its `.lik` files, including those created on other devices. **Filter by filename** checks names only. The app never searches inside the encrypted files.
+
+Open a file’s menu to **Verify backup**, **Restore backup** or **Download encrypted copy**. Verification checks the file with its original backup password and leaves your diary unchanged. Where supported, **Delete** removes the file from the shared folder after confirmation. To open a separate file, choose **Open another backup** and use Android’s file picker or enter the WebDAV folder details and exact filename.
+
+For recovery, enter the original backup password. Review the source, new entries, drafts, skipped duplicates and any missing files. Choose **Restore to device**. Allow space for attachments and keep the file accessible. A downloaded copy works offline without an account.
+
+Restoring adds data to the device diary without signing in or uploading. If signed in, return to **On this device** to see restored entries. Existing entries and drafts with the same IDs keep their current contents. To recover an older version or add attachments missing from a text-only restore, use a separate empty installation first.
+
+### Export readable copies
+
+Open an entry and choose **More → Export text** for PDF, Markdown or plain text. These include attachment names. In device mode, use **Settings → Backup and restore → Export readable files** to select journals and a date range. Choose ZIP for Markdown, structured JSON with formatting and optional media. Choose CSV for dates, mood identifiers and activities. These exports are readable by anyone with file access and cannot be restored as a backup.
 
 ## Photos, video and voice
 

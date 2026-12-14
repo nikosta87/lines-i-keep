@@ -6,6 +6,7 @@ The source ZIP beside the APK contains the Lines I Keep source, resources, Gradl
 
 - [AndroidX graphics-path 1.0.1, including native C++ and CMake](https://android.googlesource.com/platform/frameworks/support/+/8a05a22af450d589ef911d772a001a49dcb05b71/graphics/graphics-path/) · [AndroidX release history](https://developer.android.com/jetpack/androidx/releases/graphics)
 - [Tink Android 1.24.0 build](https://github.com/tink-crypto/tink-java/tree/v1.24.0) · [Protocol Buffers 33.6 sources and build scripts](https://github.com/protocolbuffers/protobuf/tree/v33.6) for the classes packaged within Tink
+- [ZXing 3.5.4 sources and Maven build](https://github.com/zxing/zxing/tree/f651b0a0375676e47144f73397dddff8868b0e4c) for the Core module, including its Barcode4J code
 - [OkHttp source and table generators](https://github.com/lysine-dev/okhttp/tree/be5151ac3b63d3db405b9dbb62632c36cc6a657e) · [Public Suffix List source](public_suffix_list.dat) · [IDNA, fonts, icons and other credits](README.md)
 - [Gradle 9.9.4 source distribution](https://services.gradle.org/distributions/gradle-9.9.4-src.zip)
 
@@ -103,6 +104,7 @@ Eight AndroidX compatibility artifacts have no class files. Their published sour
 | [com.google.crypto.tink:tink-android:1.24.0](https://repo.maven.apache.org/maven2/com/google/crypto/tink/tink-android/1.24.0/tink-android-1.24.0-sources.jar) | `2391f70aaf3ae470bde35101240a7f55ddeeb93844ab43da2ebce6c6661559d4` |
 | [com.google.errorprone:error_prone_annotations:2.41.0](https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.41.0/error_prone_annotations-2.41.0-sources.jar) | `8885bccb4277d4de785da8e5cd9b8610cc12fb3740776741555639afb92ec849` |
 | [com.google.guava:listenablefuture:1.0](https://repo.maven.apache.org/maven2/com/google/guava/listenablefuture/1.0/listenablefuture-1.0-sources.jar) | `3d1bd8d4a39b293612a40e547ec51d9ce34fa638d7adeae83871cdbe2923b161` |
+| [com.google.zxing:core:3.5.4](https://repo.maven.apache.org/maven2/com/google/zxing/core/3.5.4/core-3.5.4-sources.jar) | `a611e3b63b661aeb2a81b8b4f4bde2daace1e2976adbb37917a674a0019c8fac` |
 | [com.squareup.okhttp3:okhttp-android:5.5.1](https://repo.maven.apache.org/maven2/com/squareup/okhttp3/okhttp-android/5.5.1/okhttp-android-5.5.1-sources.jar) | `8d811457934e2f1aeeecae77d124abdd3aed9ca31829fc5d15cc70b1abd13c10` |
 | [com.squareup.okio:okio-jvm:3.18.1](https://repo.maven.apache.org/maven2/com/squareup/okio/okio-jvm/3.18.1/okio-jvm-3.18.1-sources.jar) | `967a2e30e8504e48c2de60acfc96d091d2fd44671def26875896a37a1624a0f4` |
 | [org.jetbrains.kotlin:kotlin-stdlib:2.3.21](https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.3.21/kotlin-stdlib-2.3.21-sources.jar) | `8693386ae174f7e4a91eb82c5c632d169d236704da24f78b9c8c84d87af2fd64` |

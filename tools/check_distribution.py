@@ -13,6 +13,7 @@ PSL = ROOT / "docs/licenses/public_suffix_list.dat"
 REQUIRED = {
     "NOTICE", "GPL-3.0", "Apache-2.0", "Components", "inter_OFL", "newsreader_OFL", "lucide", "Tailwind-MIT",
     "Kotlin-Boost", "Kotlin-ThreeTenBP", "MPL-2.0", "OkHttp-PSL", "Protobuf-33.6", "Unicode-3.0",
+    "ZXing-Barcode4J",
 }
 
 
@@ -36,6 +37,7 @@ def verify(apk):
     for filename, digest in (
         ("GPL-3.0.txt", "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"),
         ("Apache-2.0.txt", "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"),
+        ("ZXing-Barcode4J.txt", "51771c45e75552741f1d781a1663b5f144daaf2d4e0e052e4afc091b3c6a58cd"),
     ):
         require(hashlib.sha256((ASSETS / filename).read_bytes()).hexdigest() == digest, f"Unexpected {filename}")
     require("SPDX-License-Identifier: GPL-3.0-only" in (ROOT / "NOTICE").read_text(), "Missing project license")

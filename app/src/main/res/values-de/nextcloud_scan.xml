@@ -1,0 +1,8 @@
+<resources>
+    <string name="nextcloud_scanner_title">Nextcloud-App-Passwort scannen</string>
+    <string name="nextcloud_scanner_hint">Halte den QR-Code aus den Nextcloud-Sicherheitseinstellungen mittig in den Rahmen. Der Code wird auf diesem Gerät gelesen.</string>
+    <string name="nextcloud_scanner_denied">Erlaube den Kamerazugriff, um einen Code zu scannen. Du kannst die Daten auch manuell eingeben.</string>
+    <string name="nextcloud_scanner_unavailable">Kamera nicht verfügbar. Versuche es erneut oder gib die Daten manuell ein.</string>
+    <string name="nextcloud_scanner_invalid">Dieser QR-Code enthält keine vollständigen Nextcloud-Zugangsdaten mit App-Passwort, Benutzername und HTTPS-Server. Versuche einen anderen Code oder gib die Daten manuell ein.</string>
+    <string name="camera_capture_permission">Erlaube den Kamerazugriff, um Fotos oder Videos aufzunehmen.</string>
+</resources>

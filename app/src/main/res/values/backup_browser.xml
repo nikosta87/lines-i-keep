@@ -1,0 +1,21 @@
+<resources>
+    <string name="backup_browser_files">Backup files</string>
+    <string name="backup_browser_loading">Loading backup files</string>
+    <string name="backup_browser_empty">No .lik files in this folder. Backups from other devices appear here too if you save them in this folder.</string>
+    <string name="backup_browser_filter">Filter by filename</string>
+    <string name="backup_browser_no_match">No filenames match your filter.</string>
+    <string name="backup_browser_no_date">Date unknown</string>
+    <string name="backup_browser_no_size">Size unknown</string>
+    <string name="backup_browser_verify">Verify backup</string>
+    <string name="backup_browser_download">Download encrypted copy</string>
+    <string name="backup_browser_delete_title">Delete backup?</string>
+    <string name="backup_browser_delete_warning">This removes the file from “%1$s” for everyone using this folder. The app cannot undo this. Your diary entries are unaffected.</string>
+    <string name="backup_browser_deleted">Backup deleted</string>
+    <string name="backup_browser_network_error">Could not list the backups. Check your connection, the folder address and your sign-in details.</string>
+    <string name="backup_browser_folder_error">Could not open this folder. Check that it is available and grant folder access again if needed.</string>
+    <string name="backup_browser_expired">The download request expired. Start the download again. An empty file may remain at the previous destination.</string>
+    <string name="backup_browser_same_file">Choose a different file to keep the original backup safe.</string>
+    <string name="backup_browser_picker_error">Could not open the file picker. Check that a files app is available.</string>
+    <string name="backup_browser_copy_error">Could not save the copy. Check file access and free space. The new file may be incomplete.</string>
+    <string name="backup_browser_delete_error">Could not confirm deletion. Refresh the list and check file permissions.</string>
+</resources>

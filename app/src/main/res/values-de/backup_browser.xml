@@ -1,0 +1,21 @@
+<resources>
+    <string name="backup_browser_files">Sicherungsdateien</string>
+    <string name="backup_browser_loading">Sicherungsdateien werden geladen</string>
+    <string name="backup_browser_empty">Dieser Ordner enthält keine .lik-Dateien. Auch Sicherungen von anderen Geräten werden hier angezeigt, wenn du sie in diesem Ordner speicherst.</string>
+    <string name="backup_browser_filter">Nach Dateiname filtern</string>
+    <string name="backup_browser_no_match">Kein Dateiname passt zum Filter.</string>
+    <string name="backup_browser_no_date">Datum unbekannt</string>
+    <string name="backup_browser_no_size">Größe unbekannt</string>
+    <string name="backup_browser_verify">Sicherung prüfen</string>
+    <string name="backup_browser_download">Verschlüsselte Kopie herunterladen</string>
+    <string name="backup_browser_delete_title">Sicherung löschen?</string>
+    <string name="backup_browser_delete_warning">Die Datei wird für alle, die diesen Ordner nutzen, aus „%1$s“ gelöscht. Die App kann das nicht rückgängig machen. Deine Tagebucheinträge bleiben erhalten.</string>
+    <string name="backup_browser_deleted">Sicherung gelöscht</string>
+    <string name="backup_browser_network_error">Sicherungen konnten nicht aufgelistet werden. Prüfe deine Verbindung, die Ordneradresse und deine Zugangsdaten.</string>
+    <string name="backup_browser_folder_error">Ordner konnte nicht geöffnet werden. Prüfe, ob er verfügbar ist, und erlaube bei Bedarf erneut den Zugriff.</string>
+    <string name="backup_browser_expired">Die Anfrage ist abgelaufen. Starte den Download erneut. Am vorherigen Speicherort kann eine leere Datei zurückbleiben.</string>
+    <string name="backup_browser_same_file">Wähle eine andere Datei, damit die ursprüngliche Sicherung erhalten bleibt.</string>
+    <string name="backup_browser_picker_error">Die Dateiauswahl konnte nicht geöffnet werden. Prüfe, ob eine Dateien-App verfügbar ist.</string>
+    <string name="backup_browser_copy_error">Kopie konnte nicht gespeichert werden. Prüfe Zugriff und freien Speicher. Die neue Datei ist möglicherweise unvollständig.</string>
+    <string name="backup_browser_delete_error">Löschen konnte nicht bestätigt werden. Aktualisiere die Liste und prüfe die Dateiberechtigungen.</string>
+</resources>

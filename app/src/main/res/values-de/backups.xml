@@ -1,6 +1,5 @@
 <resources>
     <string name="backup_title">Sichern und wiederherstellen</string>
-    <string name="backup_intro">Gerätetagebuch · Alle lokalen Tagebücher und Anhänge, auch bei aktiver Anmeldung</string>
     <string name="backup_create">Sicherung erstellen</string>
     <string name="backup_restore">Sicherung wiederherstellen</string>
     <string name="backup_info">Alle lokalen Tagebücher und Anhänge werden gesichert. Bewahre das Passwort separat auf. Ein verlorenes Passwort kann nicht wiederhergestellt werden.</string>
@@ -17,13 +16,8 @@
     <string name="backup_dav_password">App-Passwort</string>
     <string name="backup_filename">Dateiname inklusive .lik</string>
     <string name="backup_dav_note">Nutze die vollständige WebDAV-Adresse eines vorhandenen Ordners. Verwende bei Nextcloud ein eigenes App-Passwort.</string>
-    <string name="backup_weekly">Wöchentlich wiederholen</string>
-    <string name="backup_weekly_info">Legt jede Woche eine neue Datei an und ersetzt den bisherigen Zeitplan für diese Quelle. Ältere Dateien bleiben erhalten. Die App speichert den abgeleiteten Schlüssel und ggf. WebDAV-Zugangsdaten bis zum Abschalten verschlüsselt.</string>
     <string name="backup_last">Letzte erfolgreiche Sicherung · %1$s · %2$s</string>
-    <string name="backup_paused">Journiv-Zeitplan pausiert. Melde dich zum Fortsetzen beim ursprünglichen Konto an oder schalte den Zeitplan vor dem Einrichten eines neuen aus.</string>
     <string name="backup_bad">Sicherung fehlgeschlagen. Prüfe Ordnerzugriff und freien Speicher und versuche es erneut.</string>
-    <string name="backup_stop">Wöchentliche Sicherung ausschalten</string>
-    <string name="backup_stopped">Wöchentliche Sicherung ausgeschaltet</string>
     <string name="backup_saved">Verschlüsselte Sicherung gespeichert</string>
     <string name="backup_saved_named">Gesichert als %1$s</string>
     <string name="backup_done">Wiederhergestellt · Einträge %1$d · Entwürfe %2$d · Übersprungen %3$d</string>
@@ -57,18 +51,13 @@
     <string name="backup_text_only">Diese Sicherung wurde ohne Anhänge erstellt.</string>
     <string name="backup_omissions">Nicht verfügbare Anhänge · %1$d\nVerlinkte Medien ohne lokale Kopie · %2$d</string>
     <string name="backup_restore_local">Auf Gerät wiederherstellen</string>
-    <string name="backup_repeat_account">Diese Auswahl für dieses Konto wöchentlich sichern</string>
-    <string name="backup_device_weekly">Gerätetagebuch · Auch bei aktiver Anmeldung</string>
-    <string name="backup_account_weekly">Journiv · Nur bei Anmeldung an diesem Konto</string>
     <string name="backup_status_unavailable">Der Sicherungsverlauf ist nicht verfügbar. Öffne die Einstellungen erneut.</string>
     <string name="backup_server_failed">Kontosicherung fehlgeschlagen. Prüfe Verbindung, Tagebuchauswahl und Speicherziel und versuche es erneut.</string>
     <string name="backup_incomplete">Unvollständige Kopie. Übersprungene Dateien · %1$d. Verweise ohne Kopie · %2$d. Prüfe die Originale und versuche es erneut. Der Zeitplan bleibt unverändert.</string>
     <string name="backup_dav_received">WebDAV hat die Datei angenommen.</string>
     <string name="backup_provider_note">Datei geschrieben. Prüfe die Cloud-Synchronisierung in der Speicher-App.</string>
-    <string name="backup_schedule_failed">Datei gespeichert. Die wöchentliche Sicherung konnte nicht eingerichtet werden. Wähle einen beschreibbaren Ordner und versuche es erneut.</string>
     <string name="backup_history_failed">Die Datei wurde gespeichert, aber der Status konnte nicht aktualisiert werden. Prüfe das Speicherziel.</string>
-    <string name="backup_plan_unavailable">Ein Wochenplan konnte nicht gelesen werden. Öffne die Einstellungen erneut und prüfe dein Sicherungsziel.</string>
-    <string name="backup_pending">Der Wochenplan ist möglicherweise schon aktiv. Öffne die App erneut, um die Einrichtung abzuschließen, oder schalte den Plan aus.</string>
-    <string name="backup_stop_info">Vorhandene Sicherungen bleiben erhalten. Der gespeicherte Schlüssel und das Ziel dieses Zeitplans werden entfernt.</string>
+    <string name="backup_plan_unavailable">Ein Sicherungsplan konnte nicht gelesen werden. Öffne die Einstellungen erneut und prüfe dein Sicherungsziel.</string>
+    <string name="backup_pending">Der Sicherungsplan ist möglicherweise schon aktiv. Öffne die App erneut, um die Einrichtung abzuschließen, oder schalte den Plan aus.</string>
     <string name="backup_picker_expired">Die Dateianfrage ist abgelaufen. Gib die Daten erneut ein und wähle die Datei oder den Ordner noch einmal aus. Am vorherigen Ziel kann eine leere Datei liegen.</string>
 </resources>
