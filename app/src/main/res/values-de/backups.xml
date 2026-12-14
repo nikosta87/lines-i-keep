@@ -15,7 +15,7 @@
     <string name="backup_dav_user">Benutzername</string>
     <string name="backup_dav_password">App-Passwort</string>
     <string name="backup_filename">Dateiname inklusive .lik</string>
-    <string name="backup_dav_note">Nutze die vollständige WebDAV-Adresse eines vorhandenen Ordners. Verwende bei Nextcloud ein eigenes App-Passwort.</string>
+    <string name="backup_dav_note">Gib die HTTPS-Adresse deines WebDAV-Startordners und deine Zugangsdaten ein. Danach kannst du Unterordner auswählen.</string>
     <string name="backup_last">Letzte erfolgreiche Sicherung · %1$s · %2$s</string>
     <string name="backup_bad">Sicherung fehlgeschlagen. Prüfe Ordnerzugriff und freien Speicher und versuche es erneut.</string>
     <string name="backup_saved">Verschlüsselte Sicherung gespeichert</string>
@@ -35,7 +35,7 @@
     <string name="backup_text">Nur Text</string>
     <string name="backup_single_info">Enthält die Namen der Anhänge. Mediendateien sind im ZIP-Export verfügbar.</string>
     <string name="backup_confirm">Datei für Vorschau auswählen</string>
-    <string name="backup_choose_folder">Ordner wählen</string>
+    <string name="backup_choose_folder">Ordner auswählen</string>
     <string name="backup_dav_go">Auf WebDAV sichern</string>
     <string name="backup_lan">WebDAV im lokalen Netzwerk erlauben</string>
     <string name="backup_account">Journiv-Tagebücher sichern</string>

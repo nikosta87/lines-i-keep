@@ -42,6 +42,72 @@ class WebDavFilesTest {
         .addHeader("Content-Type", "application/xml; charset=utf-8").body(xml).build())
     private fun MockWebServer.next() = checkNotNull(takeRequest(5, TimeUnit.SECONDS))
 
+    @Test fun childFoldersRequestOnlyTypesAndReturnOneDecodedSegmentPerCollection() = fixture { server, dav ->
+        val encoded = "%C3%84%20+%23%3F%25"
+        val first = server.url(path + encoded + "/").toString()
+        server.respond(multi(row(path.dropLast(1), collection) +
+            row(first, collection + "<d:displayname>ignored</d:displayname>") +
+            row(path + "NoSlash", collection) + row(path + "folder.lik/", collection) +
+            row(path + ".lik", collection) + row(path + "archive.lik") + row(path + "file.txt", file) +
+            row(path + "NoSlash/Nested/", collection)))
+        val names = dav.childFolders()
+        assertEquals(listOf("Ä +#?%", "NoSlash", "folder.lik", ".lik"), names)
+        assertEquals(path + encoded, dav.root.newBuilder().addPathSegment(names.first()).build().encodedPath)
+        val request = server.next()
+        assertEquals("PROPFIND", request.method)
+        assertEquals(path, request.target)
+        assertEquals("1", request.headers["Depth"])
+        assertEquals(Credentials.basic("me", "fixture"), request.headers["Authorization"])
+        val props = checkNotNull(request.body).utf8().substringAfter("<d:prop>").substringBefore("</d:prop>")
+        assertEquals("<d:resourcetype/>", props.trim())
+        assertEquals(1, server.requestCount)
+    }
+
+    @Test fun folderPickerIgnoresUnsafeAndUnrelatedCollectionRows() = fixture { server, dav ->
+        val host = dav.root.host
+        val port = dav.root.port
+        val invalid = listOf(
+            "https://foreign.invalid" + path + "a", "http://$host:$port" + path + "b",
+            "https://$host:1" + path + "c", "//$host:$port" + path + "d",
+            "https://user:secret@$host:$port" + path + "e", "https://@$host:$port" + path + "f",
+            "https://%6Cocalhost:$port" + path + "g", path + "h?query", path + "i#fragment",
+            path.dropLast(1) + "-elsewhere/child", path + "../Diary%20folder/j",
+            path + "%2e%2e/Diary%20folder/k", path + "l%2fm", path + "n%5co", path + "p%252Fq",
+            path + "%FF", path + "%gg", path + "%20", path + "a%00b", path + "%E2%80%AEbad",
+        )
+        server.respond(listing(invalid.joinToString("") { row(it, collection) } +
+            row(path + "foreign/", "<d:resourcetype><x:collection/></d:resourcetype>") +
+            row(path + "denied/", collection, status = 403) +
+            row(path + "ambiguous/", collection, extra = "<d:href>/other/</d:href>") +
+            row(path + "valid/", collection)))
+        assertEquals(listOf("valid"), dav.childFolders())
+        assertEquals(1, server.requestCount)
+    }
+
+    @Test fun folderPickerRejectsAmbiguousResultsAndRedirects() = fixture { server, dav ->
+        val folder = row(path + "a/", collection)
+        for (invalid in listOf(
+            multi(folder), listing(folder + row(path + "%61", collection)),
+            listing(folder + row(path + "a", file)), listing(folder + row(path.dropLast(1), collection)),
+        )) {
+            server.respond(invalid)
+            assertThrows(IllegalStateException::class.java) { dav.childFolders() }
+        }
+        server.enqueue(MockResponse.Builder().code(307).addHeader("Location", "/elsewhere").build())
+        assertThrows(IllegalStateException::class.java) { dav.childFolders() }
+        assertEquals(5, server.requestCount)
+    }
+
+    @Test fun folderNamesCannotChangePathScopeOrHideControlCharacters() {
+        for (bad in listOf("", " ", ".", "..", "a/b", "a\\b", "a%2fb", "%2e.", "%25a", "x\r", "\uFFFD",
+            "a\u200Bb", "a\u2028b", "a\u2029b", "a\u2066b")) {
+            assertFalse(validDavFolderName(bad))
+        }
+        for (good in listOf(".lik", "Diary #2", "Ä +?%", "100% complete", "📚")) {
+            assertTrue(validDavFolderName(good))
+        }
+    }
+
     @Test fun probeRespectsExplicitCollectionPrivilegesWithoutRequiringAclSupport() = fixture { server, dav ->
         fun access(grant: String) = "<d:current-user-privilege-set><d:privilege>$grant</d:privilege></d:current-user-privilege-set>"
         for ((grant, expected) in listOf(

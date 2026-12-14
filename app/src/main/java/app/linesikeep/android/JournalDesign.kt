@@ -124,7 +124,7 @@ internal fun LinesIKeepTheme(palette: JournalPalette, content: @Composable () ->
     )
 }
 
-enum class Glyph { Book, Today, Journal, Calendar, Chart, Settings, Plus, Arrow, Back, Search, Filters, Info, Close, Refresh, Repair, Lock, Edit, Write, Delete, Spark, Check, Forward, Down, Up, Eye, EyeOff, Photo, Pin, More }
+enum class Glyph { Book, Folder, Today, Journal, Calendar, Chart, Settings, Plus, Arrow, Back, Search, Filters, Info, Close, Refresh, Repair, Lock, Edit, Write, Delete, Spark, Check, Forward, Down, Up, Eye, EyeOff, Photo, Pin, More }
 
 @Composable
 fun Mark(icon: Glyph, modifier: Modifier = Modifier, description: String? = null, size: Int = 24,
@@ -172,6 +172,12 @@ fun Mark(icon: Glyph, modifier: Modifier = Modifier, description: String? = null
                         lineTo(18f, 14f); lineTo(6f, 14f); lineTo(9f, 10f); lineTo(9f, 5f); close()
                     }
                     line(12f, 14f, 12f, 21f)
+                }
+                Glyph.Folder -> path {
+                    moveTo(4f, 4f); lineTo(9f, 4f); lineTo(11.5f, 7f); lineTo(20f, 7f)
+                    quadraticTo(22f, 7f, 22f, 9f); lineTo(22f, 18f); quadraticTo(22f, 20f, 20f, 20f)
+                    lineTo(4f, 20f); quadraticTo(2f, 20f, 2f, 18f); lineTo(2f, 6f); quadraticTo(2f, 4f, 4f, 4f)
+                    close()
                 }
                 Glyph.Book -> path {
                     moveTo(12f, 6f); cubicTo(9f, 3f, 5f, 3f, 3f, 4f); lineTo(3f, 18f)

@@ -31,6 +31,7 @@ internal enum class BackupSetup { Folder, WebDav, Nextcloud }
 internal class BackupProvider(
     val id: String, val label: Int, val hint: Int, val setup: BackupSetup, val network: Boolean,
     val capabilities: Set<BackupCapability>,
+    val directories: BackupDirectories? = null,
     val open: (Context, JSONObject) -> BackupStorage,
 ) {
     val isDav get() = setup == BackupSetup.WebDav || setup == BackupSetup.Nextcloud
@@ -42,7 +43,9 @@ internal object BackupProviders {
     val folder = BackupProvider("folder", R.string.dest_folder, R.string.dest_folder_info, BackupSetup.Folder,
         false, standard) { context, data -> SafBackupFiles(context, data.getString("tree").toUri()) }
     private fun dav(id: String, label: Int, hint: Int, setup: BackupSetup) =
-        BackupProvider(id, label, hint, setup, true, standard) { _, data -> DavStorage(BackupDav.from(data)) }
+        BackupProvider(id, label, hint, setup, true, standard, DavDirectories(setup == BackupSetup.Nextcloud)) {
+            _, data -> DavStorage(BackupDav.from(data))
+        }
     val webDav = dav("webdav", R.string.dest_dav, R.string.dest_dav_info, BackupSetup.WebDav)
     val nextcloud = dav("nextcloud", R.string.dest_nextcloud, R.string.dest_nc_info, BackupSetup.Nextcloud)
     val all = listOf(nextcloud, folder, webDav)

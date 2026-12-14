@@ -16,6 +16,7 @@ internal class BackupTarget(
     val id: String, val revision: String, val name: String, val provider: BackupProvider,
     val folder: String, val user: String, val owner: String?,
     access: FolderAccess = FolderAccess(),
+    val browseRoot: String? = null,
 ) {
     val capabilities = provider.capabilities.filter {
         when (it) {
@@ -34,20 +35,46 @@ internal class ReadOnlyDestination : IllegalStateException()
 internal class TargetInput(
     val provider: BackupProvider, val name: String, val folder: String, val user: String, val password: String,
     private val installation: String = "",
+    private val picked: FolderPath? = null,
 ) {
+    fun location(previous: BackupTarget?): FolderPath = picked ?: requireNotNull(provider.directories)
+        .locate(folder, previous?.takeIf { it.folder == folder && it.user == user }?.browseRoot)
+
+    fun canReuse(previous: BackupTarget?): Boolean {
+        if (previous == null || previous.provider != provider || previous.user != user) return false
+        val selected = picked ?: return previous.folder == folder
+        val directories = provider.directories ?: return false
+        return runCatching {
+            directories.address(selected) == folder &&
+                selected.base == directories.locate(previous.folder, previous.browseRoot).base
+        }.getOrDefault(false)
+    }
+
     fun settings(previous: JSONObject?): JSONObject {
         if (provider.setup == BackupSetup.Folder) {
             require(folder.toUri().scheme == "content" && android.provider.DocumentsContract.isTreeUri(folder.toUri()))
             return JSONObject().put("tree", folder)
         }
         if (provider.setup == BackupSetup.Nextcloud) require(nextcloudFolderMatches(installation, folder))
-        // Editing an address or user must never forward an old app password to the new endpoint.
+        val same = previous?.textOrNull("url") == folder && previous.textOrNull("user") == user
+        val directories = provider.directories
+        // A picker selection is a path under a fixed base, never a server-provided URL.
+        if (picked != null) {
+            requireNotNull(directories)
+            require(directories.address(picked) == folder)
+            require(directories.locate(folder, picked.base) == picked)
+        }
         val credential = password.ifEmpty {
             requireNotNull(previous)
-            require(previous.getString("url") == folder && previous.getString("user") == user)
+            require(previous.getString("user") == user)
+            if (picked == null) require(same) else {
+                val original = requireNotNull(directories).locate(previous.getString("url"), previous.textOrNull("browseRoot"))
+                require(original.base == picked.base)
+            }
             previous.getString("password")
         }
-        return BackupDav(folder, user, credential).settings()
+        val base = picked?.base ?: previous?.takeIf { same }?.textOrNull("browseRoot")
+        return BackupDav(folder, user, credential).settings().put("browseRoot", base)
     }
 }
 
@@ -77,7 +104,7 @@ internal object BackupTargets {
         val values = getJSONObject("settings")
         return BackupTarget(getString("id"), getString("revision"), getString("name"), provider,
             values.getString(if (provider.isDav) "url" else "tree"), values.optString("user"), textOrNull("owner"),
-            FolderAccess(optBoolean("canCreate", true), optBoolean("canDelete", true)))
+            FolderAccess(optBoolean("canCreate", true), optBoolean("canDelete", true)), values.textOrNull("browseRoot"))
     }
 
     private fun row(provider: BackupProvider, name: String, settings: JSONObject, owner: String?, id: String) =
@@ -112,11 +139,26 @@ internal object BackupTargets {
         records(context).any { it.getJSONObject("settings").textOrNull("tree") == uri.toString() }
     }
 
+    private fun previousSettings(context: Context, previous: BackupTarget?, input: TargetInput): JSONObject? {
+        check(previous == null || previous.provider == input.provider)
+        if (previous == null) return null
+        val row = synchronized(BackupPlan) { records(context).current(previous) }
+        val owner = row.textOrNull("owner")
+        if (owner != null) check(Outbox.repository(context).owner == owner)
+        return row.getJSONObject("settings")
+    }
+
+    fun folders(context: Context, previous: BackupTarget?, input: TargetInput, path: FolderPath): List<String> {
+        val values = input.settings(previousSettings(context, previous, input))
+        val names = requireNotNull(input.provider.directories).children(values, path)
+        if (previous != null) checkRevision(context, previous)
+        return names.sortedWith(String.CASE_INSENSITIVE_ORDER)
+    }
+
     /** Test first. Failed checks, cancelled screens and stale editors leave the old destination intact. */
     suspend fun submit(context: Context, previous: BackupTarget?, input: TargetInput, save: Boolean): BackupTarget? {
-        check(previous == null || previous.provider == input.provider)
-        val old = synchronized(BackupPlan) { previous?.let { records(context).current(it) } }
-        val values = input.settings(old?.getJSONObject("settings"))
+        val old = previousSettings(context, previous, input)
+        val values = input.settings(old)
         val tree = values.textOrNull("tree")?.toUri()
         try {
             if (tree != null) context.contentResolver.takePersistableUriPermission(tree, BackupPlan.GRANT)
@@ -146,7 +188,7 @@ internal object BackupTargets {
                 write(context, if (previous == null) rows + record else rows.map {
                     if (it.getString("id") == previous.id) record else it
                 })
-                old?.getJSONObject("settings")?.textOrNull("tree")?.let { BackupPlan.releaseUnused(context, it.toUri()) }
+                old?.textOrNull("tree")?.let { BackupPlan.releaseUnused(context, it.toUri()) }
                 target
             }
         } finally {

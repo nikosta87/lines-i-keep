@@ -19,13 +19,14 @@
     <string name="dest_nc_info">Scan an app password or enter your login details</string>
     <string name="dest_name">Display name (optional)</string>
     <string name="dest_server">Nextcloud server URL</string>
+    <string name="dest_edit_url">Edit WebDAV address</string>
     <string name="dest_suggest">Suggested WebDAV URL</string>
     <string name="dest_use">Use this URL</string>
-    <string name="dest_folder_help">Use an existing folder. Append its name to the suggested URL or paste the WebDAV address from Nextcloud Files settings.</string>
+    <string name="dest_folder_help">If your file user ID differs from your login, paste the WebDAV address from Nextcloud Files settings.</string>
     <string name="dest_confirm_qr">Use these Nextcloud credentials?</string>
     <string name="dest_scan_hint">Check the server and username before using the scanned app password. This replaces the login details in this form.</string>
     <string name="dest_qr_mismatch">The selected folder or username does not match the scan. Check the URL or enter the password manually.</string>
-    <string name="dest_credential_same">Leave the password empty to keep the saved one. Enter it again if you change the address or username.</string>
+    <string name="dest_credential_same">Leave the password blank to keep it when choosing a folder. Enter it again if you edit the address or username manually.</string>
     <string name="dest_storage">This device remembers the destination for backup and restore, even when you change accounts. Login details are stored encrypted.</string>
     <string name="dest_private">This destination belongs to the signed-in Journiv account.</string>
     <string name="dest_save">Check and save</string>
@@ -75,4 +76,11 @@
     <string name="archive_external_hint">Choose a file using Android or enter a WebDAV filename.</string>
     <string name="dest_origin_mismatch">The folder must belong to this Nextcloud server. Check both addresses before continuing.</string>
     <string name="dest_read_only">This folder does not allow new files. You can browse and open backups. Choose a writable folder for your plan.</string>
+    <string name="folder_my_files">My files</string>
+    <string name="folder_start">Starting folder</string>
+    <string name="folder_up">Open parent folder</string>
+    <string name="folder_use">Use this folder</string>
+    <string name="folder_loading">Loading folders</string>
+    <string name="folder_empty">No subfolders here. You can use this folder.</string>
+    <string name="folder_load_error">Could not list folders. Check the address, login and folder permissions. You can also enter the folder URL manually.</string>
 </resources>
