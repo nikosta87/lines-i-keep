@@ -1,0 +1,17 @@
+<resources>
+    <string name="local_badge">Lokal</string>
+    <string name="local_empty">Dein Tagebuch ist bereit. Tippe auf den Stift, um deinen ersten Eintrag zu schreiben.</string>
+    <string name="local_journal_exists">Ein Journal mit diesem Namen ist schon vorhanden.</string>
+    <string name="local_copy_title">Lokales Tagebuch übernehmen</string>
+    <string name="local_destination">%1$s auf %2$s</string>
+    <string name="local_copy_summary">Einträge und Schnelleinträge: %1$d · Anhänge: %2$d</string>
+    <string name="local_copy_detail">Journiv verwendet gleichnamige Journale oder legt neue an. Originale und private Entwürfe bleiben auf diesem Gerät. Melde dich ab, um sie zu öffnen. Spätere Änderungen an den lokalen Originalen bleiben auf dem Gerät.</string>
+    <string name="local_progress">%1$d von %2$d übernommen</string>
+    <string name="local_review">Für %1$s fehlt die Bestätigung. Prüfe zuerst in Journiv, ob der Eintrag oder Anhang schon da ist. Erneutes Senden kann ein Duplikat erzeugen.</string>
+    <string name="local_retry">Erneut senden</string>
+    <string name="local_later">Später</string>
+    <string name="local_copy">Alle übernehmen</string>
+    <string name="local_nothing_pending">Keine neuen lokalen Einträge für dieses Konto.</string>
+    <string name="local_copied">In Journiv übernommen: %1$d</string>
+    <string name="local_missing_mood">Aktiviere eine Stimmung mit passendem Wert in Journiv. Setze die Übernahme dann in den Einstellungen fort.</string>
+</resources>

@@ -1,0 +1,25 @@
+<resources>
+    <string name="media_repair_title">Vorschaubilder reparieren</string>
+    <string name="media_repair_pick">Moment auswählen</string>
+    <string name="media_repair_moment">Fehlende Vorschaubilder erzeugen</string>
+    <string name="media_repair_immich">Immich-Vorschaubilder reparieren</string>
+    <string name="media_repair_immich_scope">Journiv prüft alle Journale deines Kontos auf Immich-Anhänge ohne Vorschaubild und plant die Verarbeitung im Hintergrund.</string>
+    <string name="media_repair_moment_scope">Journiv versucht, fehlende Vorschaubilder für die auf deinem Server gespeicherten Fotos und Videos dieses Moments zu erzeugen.</string>
+    <string name="media_repair_start">Reparatur starten</string>
+    <string name="media_repair_connect_immich">Verbinde oder reaktiviere Immich in den Einstellungen und öffne die Mediathek erneut.</string>
+    <string name="media_repair_missing_moment">Der Moment ist nicht mehr verfügbar oder der Server unterstützt die Reparatur einzelner Momente nicht. Aktualisiere die Mediathek.</string>
+    <string name="media_repair_unavailable">Dieser Journiv-Server bietet diese Reparatur nicht an.</string>
+    <string name="media_repair_unknown">Das Ergebnis der Reparatur ist unklar. Aktualisiere die Mediathek, bevor du die Reparatur erneut startest.</string>
+    <string name="media_repair_processed">Journiv hat die Anfrage verarbeitet. Aktualisiere die Mediathek, um die verfügbaren Vorschaubilder zu sehen.</string>
+    <string name="media_repair_none">Journiv hat keine Immich-Anhänge mit ausstehendem Vorschaubild gefunden.</string>
+    <string name="media_repair_pick_error">Momente mit Fotos oder Videos konnten nicht geladen werden.</string>
+    <string name="media_repair_pick_empty">Keine passenden Momente mit Fotos oder Videos gefunden.</string>
+    <plurals name="media_repair_scheduled">
+        <item quantity="one">Journiv hat %d Immich-Anhang zur Verarbeitung eingeplant. Aktualisiere die Mediathek nach Abschluss des Hintergrundauftrags.</item>
+        <item quantity="other">Journiv hat %d Immich-Anhänge zur Verarbeitung eingeplant. Aktualisiere die Mediathek nach Abschluss des Hintergrundauftrags.</item>
+    </plurals>
+    <plurals name="media_repair_generated">
+        <item quantity="one">Journiv hat %d Vorschaubild für diesen Moment erzeugt.</item>
+        <item quantity="other">Journiv hat %d Vorschaubilder für diesen Moment erzeugt.</item>
+    </plurals>
+</resources>

@@ -1,0 +1,27 @@
+<resources>
+    <string name="server_prompts">Journiv</string>
+    <string name="local_prompts">Auf dem Gerät</string>
+    <string name="timeline_view">Ansicht</string>
+    <string name="timeline_text_only">Nur Text</string>
+    <string name="starter_awesome">Großartig</string>
+    <string name="starter_meh">Geht so</string>
+    <string name="starter_bad">Schlecht</string>
+    <string name="starter_awful">Sehr schlecht</string>
+    <string name="starter_mood_group">Tägliche Stimmungen</string>
+    <string name="starter_wellness">Wohlbefinden</string>
+    <string name="starter_life">Alltag</string>
+    <string name="starter_steps">Schritte</string>
+    <string name="starter_sleep">Schlaf</string>
+    <string name="starter_exercise">Sport</string>
+    <string name="starter_work">Arbeit</string>
+    <string name="starter_journaling">Tagebuch schreiben</string>
+    <string name="starter_goal">An fünf Tagen dieser Woche schreiben</string>
+    <string name="starter_anxious">Ängstlich</string>
+    <string name="starter_completed">Erreicht</string>
+    <string name="starter_skipped">Übersprungen</string>
+    <string name="starter_failed">Nicht erreicht</string>
+    <plurals name="timeline_attachments">
+        <item quantity="one">%1$d Anhang</item>
+        <item quantity="other">%1$d Anhänge</item>
+    </plurals>
+</resources>

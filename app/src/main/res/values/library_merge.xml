@@ -1,0 +1,17 @@
+<resources>
+    <string name="library_include_archived_people">Include archived people</string>
+    <string name="library_merge">Merge</string>
+    <string name="library_merge_choose">Merge “%1$s” into…</string>
+    <string name="library_merge_confirm_title">Confirm merge</string>
+    <string name="library_merge_person_confirm">Move the moments and group memberships from “%1$s” to “%2$s” and archive “%1$s”? Restoring the person later leaves these links with “%2$s”.</string>
+    <string name="library_merge_tag_confirm">Move the moments tagged “%1$s” to “%2$s” and permanently delete “%1$s”?</string>
+    <string name="library_merge_no_target">No matching merge targets.</string>
+    <string name="library_merge_load_error">Could not load merge targets.</string>
+    <string name="library_archive_person_title">Archive person?</string>
+    <string name="library_archive_person_confirm">Archive “%1$s”? Their moments stay linked. You can restore the person from the archived list.</string>
+    <string name="library_restore_name_conflict">An active person already uses the name “%1$s”. Rename the active person or merge the archived person into them.</string>
+    <string name="library_restore_missing">This person is no longer available. Refresh the people list.</string>
+    <string name="library_merge_missing">One of these records is no longer available. Refresh the list and choose again.</string>
+    <string name="library_merge_person_invalid">Choose another active person as the target. Refresh the list if the person was recently archived.</string>
+    <string name="library_merge_tag_invalid">These tags cannot be merged. Refresh the list and choose a tag with a different name.</string>
+</resources>

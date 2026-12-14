@@ -1,0 +1,52 @@
+<resources>
+    <plurals name="calendar_entries">
+        <item quantity="one">%d Eintrag</item>
+        <item quantity="other">%d Einträge</item>
+    </plurals>
+    <string name="calendar_options">Kalenderoptionen und Monatsrückblick</string>
+    <string name="calendar_mood_colors">Stimmungsfarben</string>
+    <plurals name="calendar_month_moments">
+        <item quantity="one">%d Moment</item>
+        <item quantity="other">%d Momente</item>
+    </plurals>
+    <plurals name="calendar_active_days">
+        <item quantity="one">%d aktiver Tag</item>
+        <item quantity="other">%d aktive Tage</item>
+    </plurals>
+    <plurals name="calendar_streak_days">
+        <item quantity="one">%d Tag Schreibserie</item>
+        <item quantity="other">%d Tage Schreibserie</item>
+    </plurals>
+    <string name="calendar_selected_date">EEEE, d. MMMM</string>
+    <string name="calendar_jump">Monat und Jahr wählen</string>
+    <string name="lock_title">Tagebuchsperre</string>
+    <string name="lock_unlock">Tagebuch entsperren</string>
+    <string name="lock_setup">Displaysperre einrichten</string>
+    <string name="lock_setup_detail">Richte in Android eine PIN, ein Muster oder ein Passwort ein. Danach kannst du die Tagebuchsperre aktivieren.</string>
+    <string name="lock_summary">Beim Zurückkehren mit der Android-Displaysperre entsperren.</string>
+    <string name="reminder_title">Tägliche Schreiberinnerung</string>
+    <string name="reminder_body">Nimm dir einen Moment für dein Tagebuch.</string>
+    <string name="reminder_time">Erinnerungszeit</string>
+    <string name="reminder_blocked">Benachrichtigungen deaktiviert</string>
+    <string name="reminder_permission">Erlaube Benachrichtigungen von Lines I Keep in Android, um Schreiberinnerungen zu erhalten.</string>
+    <string name="theme_system">Wie das System</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_dark">Dunkel</string>
+    <string name="type_compact">Kompakt</string>
+    <string name="type_standard">Mittel</string>
+    <string name="type_large">Groß</string>
+    <string name="type_sample">Ein stiller Moment in meinem Tag.</string>
+    <string name="settings_synced">Tagebuch vom Server geladen</string>
+    <string name="settings_syncing">Wird synchronisiert…</string>
+    <string name="settings_sync_problem">Synchronisation ausstehend</string>
+    <string name="device_diary_status">Du kannst ohne Konto schreiben. Wenn du die App deinstallierst, wird dieses Tagebuch gelöscht.</string>
+    <string name="settings_writing">Schreiben und Darstellung</string>
+    <string name="settings_font">Schriftart und Größe</string>
+    <string name="settings_daily_prompt">Schreibimpuls des Tages anzeigen</string>
+    <string name="settings_privacy">Datenschutz und Sicherheit</string>
+    <string name="settings_journal">Tagebuch und Integrationen</string>
+    <string name="settings_done">Fertig</string>
+    <string name="settings_android">Android-Einstellungen</string>
+    <string name="optional_sync">Optionale Synchronisierung</string>
+    <string name="optional_sync_detail">Nutze deinen eigenen Server. Du entscheidest, ob du deine gespeicherten Einträge kopierst.</string>
+</resources>

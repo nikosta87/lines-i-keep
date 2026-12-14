@@ -1,0 +1,16 @@
+<resources>
+    <string name="diagnostic_journiv_redirect">The Journiv address redirected the app (HTTP %1$d). Check the server URL. If you use a reverse proxy, check whether it requires a browser sign-in before the API can be reached.</string>
+    <string name="diagnostic_journiv_html">The Journiv address returned a web page instead of API data (HTTP %1$d). Check the server URL and whether a proxy is showing a sign-in page.</string>
+    <string name="diagnostic_immich_redirect">Journiv reports a redirect when contacting Immich (HTTP %1$d). Check the Immich address as seen by your Journiv server. A proxy may be asking Journiv to sign in through a browser.</string>
+    <string name="diagnostic_immich_access">Journiv reports that access to the Immich address was denied (HTTP %1$d). Check the Immich API key, its permissions and any proxy access rules.</string>
+    <string name="diagnostic_immich_missing">Journiv could not find the requested Immich API resource (HTTP %1$d). Check the Immich address and proxy route from your Journiv server.</string>
+    <string name="diagnostic_immich_http">Journiv reported an Immich error (HTTP %1$d). Check the Immich service and the connection from your Journiv server.</string>
+    <string name="diagnostic_immich_status">Journiv reported a problem with its Immich integration. Check the integration settings and the Journiv server log for details.</string>
+    <string name="diagnostic_upload_limit">Journiv rejected the upload (HTTP %1$d). Its configured file size limit is %2$d MB. Choose a smaller file or ask your administrator to increase the limit.</string>
+    <string name="diagnostic_gateway">The gateway at your Journiv address could not complete the request (HTTP %1$d). Check whether the reverse proxy can reach Journiv.</string>
+    <string name="diagnostic_service_unavailable">The Journiv address reports that the service is temporarily unavailable (HTTP %1$d). Check the server status and try again later.</string>
+    <string name="local_network_reason">Your Journiv server is on the local network. Allow access to nearby devices so the app can connect and sync over Wi-Fi.</string>
+    <string name="local_network_allow">Allow local network access</string>
+    <string name="local_network_settings_hint">To reconnect, open App settings, choose Permissions and allow Nearby devices.</string>
+    <string name="local_network_settings">Open app settings</string>
+</resources>

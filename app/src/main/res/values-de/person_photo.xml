@@ -1,0 +1,9 @@
+<resources>
+    <string name="person_photo_add">Profilbild hinzufügen</string>
+    <string name="person_photo_change">Profilbild ändern</string>
+    <string name="person_photo_choose">Foto auswählen</string>
+    <string name="person_photo_remove">Profilbild entfernen</string>
+    <string name="person_photo_confirm">Profilbild von %1$s entfernen?</string>
+    <string name="person_photo_size_limit">Wähle ein Profilbild mit höchstens 10 MB.</string>
+    <string name="person_photo_format">Wähle ein gültiges JPEG-, PNG-, WebP- oder HEIC-Foto.</string>
+</resources>

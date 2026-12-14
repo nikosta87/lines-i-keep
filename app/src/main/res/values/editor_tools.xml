@@ -1,0 +1,22 @@
+<resources>
+    <string name="editor_insert">Insert</string>
+    <string name="editor_plain">Normal text</string>
+    <string name="editor_heading_level">Heading %1$d</string>
+    <string name="editor_checklist">Checklist</string>
+    <string name="editor_check_item">Mark complete</string>
+    <string name="editor_uncheck_item">Mark incomplete</string>
+    <string name="editor_indent">Indent</string>
+    <string name="editor_outdent">Outdent</string>
+    <string name="editor_undo">Undo</string>
+    <string name="editor_redo">Redo</string>
+    <string name="editor_edit_link">Edit link</string>
+    <string name="editor_link_hint">Use https://, http:// or mailto:.</string>
+    <string name="editor_shortcuts">Typing shortcuts</string>
+    <string name="editor_shortcut_blocks">At the start of a line, type #, ## or ### for a heading, &gt; for a quote, - for a bullet or 1. for a numbered list, followed by a space. Use [ ] or [x] for a task.</string>
+    <string name="editor_shortcut_inline">Use **bold**, *italic*, ~~strikethrough~~ or [text](https://example.com) as you write.</string>
+    <plurals name="editor_word_count">
+        <item quantity="one">%1$d word</item>
+        <item quantity="other">%1$d words</item>
+    </plurals>
+    <string name="editor_read_time">%1$s · %2$d min read</string>
+</resources>

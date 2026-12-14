@@ -1,0 +1,8 @@
+<resources>
+    <string name="post_retry_pending">Serverbestätigung steht aus. Dein Entwurf ist auf diesem Gerät gesichert.</string>
+    <string name="post_retry_check">Serverstand prüfen</string>
+    <string name="post_retry_title">Erneut senden?</string>
+    <string name="post_retry_explain">Der Abgleich hat keinen eindeutigen Treffer ergeben. Prüfe zuerst den Eintrag und seine Anhänge auf deinem Server. Erneutes Senden kann ein Duplikat erzeugen.</string>
+    <string name="post_retry_send">Erneut senden</string>
+    <string name="post_retry_lookup_failed">Der Serverabgleich konnte nicht abgeschlossen werden. Versuche es erneut.</string>
+</resources>

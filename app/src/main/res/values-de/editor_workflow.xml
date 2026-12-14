@@ -1,0 +1,11 @@
+<resources>
+    <string name="editor_compact_details">Details</string>
+    <string name="editor_synced">Auf Server gespeichert</string>
+    <string name="editor_continue">Weiterschreiben</string>
+    <string name="editor_link_action">Link</string>
+    <string name="editor_no_local_draft">Auf diesem Gerät ungesichert</string>
+    <string name="editor_existing_draft_resumed">Dein lokaler Entwurf zu diesem Eintrag wurde geöffnet.</string>
+    <string name="editor_remaining_files">Noch verfügbare Plätze für Anhänge: %1$d.</string>
+    <string name="editor_all_drafts">Alle Entwürfe anzeigen (%1$d)</string>
+    <string name="editor_fewer_drafts">Weniger Entwürfe anzeigen</string>
+</resources>

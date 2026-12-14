@@ -1,0 +1,16 @@
+<resources>
+    <string name="diagnostic_journiv_redirect">Die Journiv-Adresse hat die App weitergeleitet (HTTP %1$d). Prüfe die Serveradresse. Falls du einen Reverse-Proxy nutzt, prüfe, ob er vor dem Zugriff auf die API eine Anmeldung im Browser verlangt.</string>
+    <string name="diagnostic_journiv_html">Die Journiv-Adresse lieferte eine Webseite anstelle von API-Daten (HTTP %1$d). Prüfe die Serveradresse und ob ein Proxy eine Anmeldeseite anzeigt.</string>
+    <string name="diagnostic_immich_redirect">Journiv meldet beim Zugriff auf Immich eine Weiterleitung (HTTP %1$d). Prüfe die Immich-Adresse aus Sicht deines Journiv-Servers. Möglicherweise verlangt ein Proxy eine Anmeldung im Browser.</string>
+    <string name="diagnostic_immich_access">Journiv meldet, dass der Zugriff auf die Immich-Adresse verweigert wurde (HTTP %1$d). Prüfe den Immich-API-Schlüssel, seine Berechtigungen und die Zugriffsregeln deines Proxys.</string>
+    <string name="diagnostic_immich_missing">Journiv konnte die angefragte Immich-API-Ressource nicht finden (HTTP %1$d). Prüfe die Immich-Adresse und die Proxy-Route aus Sicht deines Journiv-Servers.</string>
+    <string name="diagnostic_immich_http">Journiv meldet beim Zugriff auf Immich HTTP %1$d. Prüfe den Immich-Dienst und die Verbindung von deinem Journiv-Server aus.</string>
+    <string name="diagnostic_immich_status">Journiv meldet ein Problem mit der Immich-Integration. Weitere Hinweise findest du in den Integrationseinstellungen und im Journiv-Serverprotokoll.</string>
+    <string name="diagnostic_upload_limit">Journiv hat den Upload abgelehnt (HTTP %1$d). Die eingestellte Dateigröße beträgt maximal %2$d MB. Wähle eine kleinere Datei oder bitte die Administration, das Limit zu erhöhen.</string>
+    <string name="diagnostic_gateway">Das Gateway an deiner Journiv-Adresse konnte die Anfrage nicht abschließen (HTTP %1$d). Prüfe, ob dein Reverse-Proxy Journiv erreichen kann.</string>
+    <string name="diagnostic_service_unavailable">Die Journiv-Adresse meldet, dass der Dienst vorübergehend nicht verfügbar ist (HTTP %1$d). Prüfe den Serverstatus und versuche es später erneut.</string>
+    <string name="local_network_reason">Dein Journiv-Server ist im lokalen Netzwerk. Erlaube den Zugriff auf Geräte in der Nähe, damit die App sich über WLAN verbinden und synchronisieren kann.</string>
+    <string name="local_network_allow">Netzwerkzugriff erlauben</string>
+    <string name="local_network_settings_hint">Öffne in den App-Einstellungen die Berechtigungen und erlaube „Geräte in der Nähe“, um dich wieder zu verbinden.</string>
+    <string name="local_network_settings">App-Einstellungen öffnen</string>
+</resources>

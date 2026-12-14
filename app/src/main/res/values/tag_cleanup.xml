@@ -1,0 +1,11 @@
+<resources>
+    <string name="tag_cleanup_title">Delete unused tags</string>
+    <string name="tag_cleanup_scope">Permanently delete every tag in this account that is not linked to any moment? This applies across all journals, including tags outside the current search.</string>
+    <string name="tag_cleanup_empty">No unused tags to delete.</string>
+    <string name="tag_cleanup_unavailable">This server does not support deleting unused tags together.</string>
+    <plurals name="tag_cleanup_result">
+        <item quantity="one">%d unused tag deleted.</item>
+        <item quantity="other">%d unused tags deleted.</item>
+    </plurals>
+    <string name="tag_cleanup_unconfirmed">The server response did not arrive. Refresh the tag list to check the result before deleting again.</string>
+</resources>

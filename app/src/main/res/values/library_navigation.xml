@@ -1,0 +1,10 @@
+<resources>
+    <string name="library_browse">Browse entries</string>
+    <string name="library_organize">Organize your journals</string>
+    <string name="library_tracking">Activities, moods and goals</string>
+    <string name="settings_data_transfer">Data transfer</string>
+    <string name="library_actions_named">More actions for %1$s</string>
+    <string name="library_edit_named">Edit %1$s</string>
+    <string name="library_related_named">Related moments for %1$s</string>
+    <string name="library_move_down">Move down</string>
+</resources>

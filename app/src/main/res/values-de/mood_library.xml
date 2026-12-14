@@ -1,0 +1,42 @@
+<resources>
+    <string name="mood_title">Stimmung</string>
+    <string name="mood_group_title">Stimmungsgruppe</string>
+    <string name="mood_color">Farbe (Hex)</string>
+    <string name="mood_color_invalid">Gib eine sechsstellige RGB-Farbe ein, zum Beispiel #22C55E.</string>
+    <string name="mood_color_presets">Farbe auswählen</string>
+    <string name="mood_no_color">Keine Farbe</string>
+    <string name="mood_group_empty">Diese Gruppe enthält noch keine Stimmungen.</string>
+    <string name="mood_group_add">Stimmung hinzufügen</string>
+    <string name="mood_group_remove">%1$s aus Gruppe entfernen</string>
+    <string name="mood_move_up">%1$s nach oben verschieben</string>
+    <string name="mood_move_down">%1$s nach unten verschieben</string>
+    <string name="mood_delete_confirm">„%1$s“ aus der Liste aktiver Stimmungen ausblenden? Vorhandene Momente behalten ihre Stimmung.</string>
+    <string name="mood_group_delete_confirm">Die Gruppe „%1$s“ löschen? Ihre Stimmungen bleiben in deiner Bibliothek.</string>
+    <string name="mood_group_catalog_failed">Die verfügbaren Stimmungen konnten nicht geladen werden.</string>
+    <string name="mood_group_changed">Die Gruppe hat sich auf dem Server geändert. Schließe die Bearbeitung, aktualisiere die Liste und öffne die Gruppe erneut.</string>
+    <string-array name="mood_palette_names">
+        <item>Rot</item>
+        <item>Orange</item>
+        <item>Bernstein</item>
+        <item>Gelb</item>
+        <item>Limette</item>
+        <item>Grün</item>
+        <item>Smaragd</item>
+        <item>Blaugrün</item>
+        <item>Cyan</item>
+        <item>Himmelblau</item>
+        <item>Blau</item>
+        <item>Indigo</item>
+        <item>Violett</item>
+        <item>Lila</item>
+        <item>Fuchsia</item>
+        <item>Pink</item>
+        <item>Rosa</item>
+        <item>Schiefer</item>
+        <item>Grau</item>
+        <item>Zink</item>
+        <item>Neutralgrau</item>
+        <item>Stein</item>
+    </string-array>
+    <string name="mood_order_changed">Die Reihenfolge wurde auf dem Server geändert. Prüfe die aktualisierte Liste und verschiebe den Eintrag erneut.</string>
+</resources>

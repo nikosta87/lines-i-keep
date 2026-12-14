@@ -1,0 +1,19 @@
+plugins {
+    id 'com.android.application' version '9.2.0' apply false
+    id 'org.jetbrains.kotlin.plugin.compose' version '2.3.21' apply false
+}
+
+// Fail on dependency changes until the runtime notices have been reviewed.
+tasks.register('checkReleaseCredits') {
+    def credits = file('app/src/main/assets/licenses/Components.txt')
+    inputs.file(credits)
+    doLast {
+        def shipped = project(':app').configurations.releaseRuntimeClasspath.incoming.artifacts.artifacts
+            .collect { it.id.componentIdentifier.displayName }.toSet()
+        def documented = credits.readLines('UTF-8').dropWhile { it != 'Resolved release classpath' }
+            .drop(1).findAll { it.trim() }.toSet()
+        if (shipped != documented) {
+            throw new GradleException("Review licenses in Components.txt. Added ${shipped - documented}. Removed ${documented - shipped}.")
+        }
+    }
+}

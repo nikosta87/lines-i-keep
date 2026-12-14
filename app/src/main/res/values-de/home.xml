@@ -1,0 +1,23 @@
+<resources>
+    <string name="home_use_prompt">Mit Schreibimpuls beginnen</string>
+    <string name="home_all_journals">Alle Journale</string>
+    <string name="home_write">Schreiben</string>
+    <string name="home_yesterday">Gestern</string>
+    <string name="feed_entries">Einträge</string>
+    <string name="calendar_write_date">Eintrag für den %1$s schreiben</string>
+    <string name="calendar_no_cached_moments">Für diesen Tag sind offline keine Einträge verfügbar.</string>
+    <string name="about_privacy">Datenschutz</string>
+    <string name="about_feedback">Feedback</string>
+    <string name="about_privacy_detail">Lines I Keep verschlüsselt lokale Texte, Entwürfe und Lesekopien. Ausgewählte Dateien liegen im privaten App-Speicher. Wenn du Journiv verbindest, gehen neue Einträge und Uploads an deinen Server. Das Kopieren des lokalen Tagebuchs musst du bestätigen. Feedback öffnet GitHub im Browser.</string>
+    <string name="about_browser_missing">Öffne github.com/nikosta87/lines-i-keep/issues in deinem Browser, um Feedback zu geben.</string>
+    <string name="timeline_all">Alle</string>
+    <string name="timeline_visibility">Journale in der Übersicht</string>
+    <string name="timeline_visibility_hint">Blende hier Einträge und Entwürfe einzelner Journale aus. In Suche, Kalender und Bibliothek bleiben die Einträge sichtbar.</string>
+    <string name="timeline_show_all">Alle Journale einblenden</string>
+    <string name="timeline_no_visible">Für die eingeblendeten Journale gibt es hier keine Einträge.</string>
+    <string name="about_licenses">Open-Source-Lizenzen</string>
+    <string name="about_notice">Urheberhinweise</string>
+    <string name="about_libraries">Android-Bibliotheken</string>
+    <string name="about_license_error">Diese Lizenz konnte nicht geöffnet werden.</string>
+    <string name="about_project_license">© 2026 Mitwirkende von Lines I Keep. Du darfst diese App unter der GNU GPL, ausschließlich Version 3, weitergeben und ändern. Keine Gewährleistung, soweit gesetzlich zulässig. Unter GNU GPLv3 findest du die Lizenz. Den passenden Quellcode gibt es bei der jeweiligen Veröffentlichung.</string>
+</resources>

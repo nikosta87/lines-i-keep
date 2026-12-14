@@ -1,0 +1,7 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="56" android:viewportHeight="56">
+    <!-- Widgets use the ink color. The launcher and notifications use the alpha mask. -->
+    <path android:fillColor="@color/widget_ink" android:fillType="evenOdd"
+        android:pathData="M14,2 H31 V20 L36.5,16 L42,20 V2 Q50,2 50,10 V39 L35,54 H14 Q6,54 6,46 V10 Q6,2 14,2 Z M15,17 a2,2 0,0 1,0 -4 h10 a2,2 0,0 1,0 4 Z M15,28 a2,2 0,0 1,0 -4 h24 a2,2 0,0 1,0 4 Z M15,39 a2,2 0,0 1,0 -4 h15 a2,2 0,0 1,0 4 Z" />
+</vector>

@@ -1,0 +1,2 @@
+Coffee cup. Photograph by Rachel Michetti, courtesy of Pikolo Espresso Bar. CC0.
+Source: https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.coffee

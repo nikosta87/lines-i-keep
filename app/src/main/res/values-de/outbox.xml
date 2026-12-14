@@ -1,0 +1,13 @@
+<resources>
+    <string name="outbox_waiting">Auf diesem Gerät gespeichert · wartet auf Server</string>
+    <string name="outbox_conflict">Konflikt mit Server prüfen</string>
+    <string name="outbox_review">Ausstehende Übertragung prüfen</string>
+    <string name="outbox_delete_waiting">Der lokale Entwurf wird gelöscht. Weitere Sendeversuche entfallen. Was dein Server bereits empfangen hat, bleibt dort gespeichert.</string>
+    <string name="outbox_delete_conflict">Deine lokalen Änderungen werden verworfen. Die auf deinem Server gespeicherte Fassung bleibt erhalten.</string>
+    <string name="outbox_delete_review">Der lokale Entwurf und ausstehende Änderungen werden gelöscht. Teile des Eintrags können bereits auf deinem Server gespeichert sein.</string>
+    <string name="outbox_import_title">Immich-Import erneut senden?</string>
+    <string name="outbox_import_detail">Journiv hat diese Dateien möglicherweise schon angenommen. Prüfe den Eintrag auf deinem Server, bevor du den Import erneut sendest, damit keine doppelten Anhänge entstehen.</string>
+    <string name="outbox_incomplete_entry">Offline ist nur eine Vorschau verfügbar. Öffne den vollständigen Eintrag bei bestehender Verbindung, bevor du ihn bearbeitest.</string>
+    <string name="outbox_synced">Synchronisiert</string>
+    <string name="outbox_schedule_failed">Dein Eintrag ist auf diesem Gerät. Öffne ihn und speichere erneut, um die Übertragung einzuplanen.</string>
+</resources>

@@ -1,0 +1,21 @@
+<resources>
+    <string name="media_photos_and_videos">Fotos und Videos</string>
+    <string name="media_audio_file">Audiodatei</string>
+    <string name="media_local_size_policy">Auf diesem Gerät bis zu %1$d MiB pro Datei. Für deinen Server kann eine niedrigere Grenze gelten.</string>
+    <string name="media_attachment_too_large">Diese Datei überschreitet die Grenze der Android-App von %1$d MiB.</string>
+    <string name="media_cannot_open_file">Die ausgewählte Datei lässt sich nicht öffnen.</string>
+    <string name="media_file_empty">Die ausgewählte Datei ist leer.</string>
+    <string name="media_format_rejected">Dein Journiv-Server erlaubt das Dateiformat von „%1$s“ nicht.</string>
+    <string name="media_formats_title">Erlaubte Dateiformate</string>
+    <string name="media_format_group">%1$s · %2$s</string>
+    <string name="media_format_none">Keine</string>
+    <string name="timeline_track">%1$d · %2$s</string>
+    <plurals name="timeline_videos">
+        <item quantity="one">%d Video</item>
+        <item quantity="other">%d Videos</item>
+    </plurals>
+    <plurals name="timeline_audio">
+        <item quantity="one">%d Audiodatei</item>
+        <item quantity="other">%d Audiodateien</item>
+    </plurals>
+</resources>

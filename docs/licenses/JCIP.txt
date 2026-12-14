@@ -1,0 +1,12 @@
+Java Concurrency in Practice annotations
+
+GuardedBy, Immutable, NotThreadSafe and ThreadSafe in javax.annotation.concurrent.
+Copyright (c) 2005 Brian Goetz
+Released under the Creative Commons Attribution License 2.5
+https://creativecommons.org/licenses/by/2.5/
+Official home
+http://www.jcip.net/
+
+Included as compiled Android bytecode via com.google.code.findbugs:jsr305:3.0.2.
+Original source files
+https://repo.maven.apache.org/maven2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2-sources.jar

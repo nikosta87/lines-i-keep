@@ -1,0 +1,29 @@
+<resources>
+    <string name="search_activity">Aktivität</string>
+    <string name="search_filter_selection">%1$s · %2$s</string>
+    <string name="search_remove_filter">Filter entfernen</string>
+    <string name="search_no_options">Keine Treffer gefunden.</string>
+    <string name="search_no_cached_options">Keine Treffer in der Offline-Kopie.</string>
+    <string name="search_goal">Ziel</string>
+    <string name="search_dates_selected">%1$s – %2$s</string>
+    <string name="search_choose_dates">Zeitraum wählen</string>
+    <plurals name="search_all_people_count">
+        <item quantity="one">%1$d Person</item>
+        <item quantity="other">Alle %1$d Personen</item>
+    </plurals>
+    <plurals name="search_any_people_count">
+        <item quantity="one">%1$d Person</item>
+        <item quantity="other">%1$d Personen · mindestens eine</item>
+    </plurals>
+    <plurals name="search_activities_count">
+        <item quantity="one">%1$d Aktivität</item>
+        <item quantity="other">%1$d Aktivitäten</item>
+    </plurals>
+    <string name="search_people_any">Mindestens eine</string>
+    <string name="search_people_all">Alle Personen</string>
+    <plurals name="search_selected_count">
+        <item quantity="one">%1$d ausgewählt</item>
+        <item quantity="other">%1$d ausgewählt</item>
+    </plurals>
+    <string name="search_clear_selection">Auswahl leeren</string>
+</resources>

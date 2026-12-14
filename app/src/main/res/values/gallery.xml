@@ -1,0 +1,13 @@
+<resources>
+    <string name="gallery_previous">Previous media</string>
+    <string name="gallery_next">Next media</string>
+    <string name="gallery_position">%1$d of %2$d</string>
+    <string name="gallery_unavailable">Photo unavailable</string>
+    <string name="gallery_fit">Fit photo</string>
+    <string name="gallery_zoom">Zoom in</string>
+    <string name="gallery_play">Play</string>
+    <string name="gallery_pause">Pause</string>
+    <string name="gallery_seek">Playback position</string>
+    <string name="gallery_media">Media</string>
+    <string name="gallery_immich_preview_unavailable">Immich preview unavailable. Save the entry to play the imported video.</string>
+</resources>

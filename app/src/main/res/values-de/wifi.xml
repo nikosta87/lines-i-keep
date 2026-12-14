@@ -1,0 +1,25 @@
+<resources>
+    <string name="wifi_title">Serveradressen</string>
+    <string name="wifi_automatic">Im Heim-WLAN eine andere Adresse nutzen</string>
+    <string name="wifi_external">Externe Adresse</string>
+    <string name="wifi_internal">Interne Adresse</string>
+    <string name="wifi_https">Nutze für die externe Adresse HTTPS.</string>
+    <string name="wifi_elsewhere">Gilt außerhalb des gewählten WLANs und wenn der WLAN-Name unbekannt ist.</string>
+    <string name="wifi_same">Gib für dein Heimnetz eine andere Adresse ein.</string>
+    <string name="wifi_same_server">Beide Adressen müssen zum selben Journiv-Server gehören. Dein Konto wird für beide verwendet.</string>
+    <string name="wifi_single">Immer %1$s verwenden. Aktiviere die WLAN-Umschaltung, um eine zweite Adresse hinzuzufügen.</string>
+    <string name="wifi_network">Heim-WLAN</string>
+    <string name="wifi_permission">Android benötigt beim Verwenden der App den genauen Standort, um den WLAN-Namen freizugeben. Diese Funktion erfasst keine Koordinaten. Ohne Freigabe gilt die externe Adresse.</string>
+    <string name="wifi_choose">Aktuelles WLAN anzeigen</string>
+    <string name="wifi_location_required">Aktiviere die Standortdienste, damit Android den WLAN-Namen freigeben kann.</string>
+    <string name="wifi_location_settings">Standorteinstellungen</string>
+    <string name="wifi_current">Aktuelles WLAN · %1$s</string>
+    <string name="wifi_system">WLAN-Einstellungen öffnen</string>
+    <string name="wifi_other">Anderes WLAN auswählen</string>
+    <string name="wifi_ssid">WLAN-Name (SSID)</string>
+    <string name="wifi_invalid">Gib einen gültigen WLAN-Namen mit höchstens 32 Byte ein.</string>
+    <string name="wifi_select_hint">Wähle das aktuelle WLAN oder gib den genauen Namen ein.</string>
+    <string name="wifi_using_internal">Interne Adresse aktiv</string>
+    <string name="wifi_using_external">Externe Adresse aktiv</string>
+    <string name="wifi_save_error">Serveradressen konnten nicht gespeichert werden. Versuche es erneut.</string>
+</resources>

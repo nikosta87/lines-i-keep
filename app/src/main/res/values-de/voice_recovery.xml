@@ -1,0 +1,4 @@
+<resources>
+    <string name="voice_recovery_done">Unterbrochene Sprachaufnahme in den lokalen Entwürfen wiederhergestellt.</string>
+    <string name="voice_recovery_retry">Eine Sprachaufnahme konnte noch nicht wiederhergestellt werden. Sie bleibt für einen neuen Versuch erhalten.</string>
+</resources>

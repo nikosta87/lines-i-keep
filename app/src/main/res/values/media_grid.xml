@@ -1,0 +1,12 @@
+<resources>
+    <string name="media_grid_catalog_error">Could not load the journal list.</string>
+    <string name="media_grid_error">Could not load media from Journiv.</string>
+    <string name="media_grid_empty">Your media library is empty.</string>
+    <string name="media_grid_empty_journal">This journal has no media yet.</string>
+    <string name="media_grid_offline">Connect to Journiv to browse the media library.</string>
+    <string name="media_grid_video">Video</string>
+    <string name="media_grid_audio">Audio</string>
+    <string name="media_grid_date_label">%1$s · %2$s</string>
+    <string name="media_grid_no_preview">No preview</string>
+    <string name="media_grid_missing_journal">Journal unavailable</string>
+</resources>

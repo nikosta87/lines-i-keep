@@ -1,0 +1,13 @@
+<resources>
+    <string name="gallery_previous">Vorheriges Medium</string>
+    <string name="gallery_next">Nächstes Medium</string>
+    <string name="gallery_position">%1$d von %2$d</string>
+    <string name="gallery_unavailable">Foto nicht verfügbar</string>
+    <string name="gallery_fit">Einpassen</string>
+    <string name="gallery_zoom">Vergrößern</string>
+    <string name="gallery_play">Wiedergeben</string>
+    <string name="gallery_pause">Pausieren</string>
+    <string name="gallery_seek">Wiedergabeposition</string>
+    <string name="gallery_media">Medien</string>
+    <string name="gallery_immich_preview_unavailable">Immich-Vorschau nicht verfügbar. Speichere den Eintrag, um das importierte Video abzuspielen.</string>
+</resources>

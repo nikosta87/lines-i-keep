@@ -1,0 +1,7 @@
+<resources>
+    <string name="welcome_question">Wo möchtest du deine Einträge speichern?</string>
+    <string name="welcome_local">Auf diesem Gerät</string>
+    <string name="welcome_local_detail">Schreibe offline und ohne Konto. Wenn du die App deinstallierst, wird dieses Tagebuch gelöscht.</string>
+    <string name="welcome_server_detail">Melde dich bei deinem Server an, um dort Einträge zu lesen und neue zu speichern.</string>
+    <string name="welcome_later">Du kannst die Verbindung später in den Einstellungen einrichten oder trennen.</string>
+</resources>

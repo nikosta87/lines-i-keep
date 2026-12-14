@@ -1,0 +1,11 @@
+Note that public_suffix_list.dat is compiled from The Public Suffix List:
+https://publicsuffix.org/list/public_suffix_list.dat
+
+It is subject to the terms of the Mozilla Public License, v. 2.0:
+https://mozilla.org/MPL/2.0/
+
+The compiled list comes from the Public Suffix List version 2024-11-26_09-06-27_UTC,
+revision bf32ba1ae6228a185ebf297d636f1c6541149c45.
+Get the exact corresponding source from the Lines I Keep source distribution
+in docs/licenses/public_suffix_list.dat or download it from
+https://github.com/lysine-dev/okhttp/blob/be5151ac3b63d3db405b9dbb62632c36cc6a657e/okhttp/src/jvmTest/resources/okhttp3/internal/publicsuffix/public_suffix_list.dat

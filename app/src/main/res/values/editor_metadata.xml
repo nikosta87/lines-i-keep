@@ -1,0 +1,19 @@
+<resources>
+    <string name="metadata_heading">Tags, people, activities, place &amp; weather</string>
+    <string name="metadata_load_error">Could not load these details.</string>
+    <string name="metadata_add_tags">Add %1$s</string>
+    <string name="metadata_remove_place">Remove place</string>
+    <string name="metadata_coordinates">Coordinates</string>
+    <string name="metadata_weather">Weather</string>
+    <string name="metadata_remove_weather">Remove weather</string>
+    <string name="metadata_weather_requires_place">Choose a place to look up the weather for this entry.</string>
+    <string name="metadata_weather_manual">Weather description</string>
+    <string name="editor_local_time">Saved locally at %1$s</string>
+    <string name="editor_more_context">More details</string>
+    <string name="search_voice_empty">No speech detected. Try again or type your search.</string>
+    <string name="editor_change_date">Change date, %1$s</string>
+    <string name="editor_change_time">Change time, %1$s</string>
+    <string name="editor_yesterday">Yesterday</string>
+    <string name="editor_show_details">Show entry details</string>
+    <string name="editor_hide_details">Hide entry details</string>
+</resources>

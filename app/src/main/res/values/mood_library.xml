@@ -1,0 +1,42 @@
+<resources>
+    <string name="mood_title">Mood</string>
+    <string name="mood_group_title">Mood group</string>
+    <string name="mood_color">Color (hex)</string>
+    <string name="mood_color_invalid">Enter a six-digit RGB color, for example #22C55E.</string>
+    <string name="mood_color_presets">Choose a color</string>
+    <string name="mood_no_color">No color</string>
+    <string name="mood_group_empty">No moods in this group.</string>
+    <string name="mood_group_add">Add mood</string>
+    <string name="mood_group_remove">Remove %1$s from group</string>
+    <string name="mood_move_up">Move %1$s up</string>
+    <string name="mood_move_down">Move %1$s down</string>
+    <string name="mood_delete_confirm">Hide “%1$s” from the active mood list? Existing moments keep their mood.</string>
+    <string name="mood_group_delete_confirm">Delete the group “%1$s”? Its moods stay in your library.</string>
+    <string name="mood_group_catalog_failed">Could not load the available moods.</string>
+    <string name="mood_group_changed">This group changed on the server. Close the editor, refresh the list and open the group again.</string>
+    <string-array name="mood_palette_names">
+        <item>Red</item>
+        <item>Orange</item>
+        <item>Amber</item>
+        <item>Yellow</item>
+        <item>Lime</item>
+        <item>Green</item>
+        <item>Emerald</item>
+        <item>Teal</item>
+        <item>Cyan</item>
+        <item>Sky blue</item>
+        <item>Blue</item>
+        <item>Indigo</item>
+        <item>Violet</item>
+        <item>Purple</item>
+        <item>Fuchsia</item>
+        <item>Pink</item>
+        <item>Rose</item>
+        <item>Slate</item>
+        <item>Gray</item>
+        <item>Zinc</item>
+        <item>Neutral</item>
+        <item>Stone</item>
+    </string-array>
+    <string name="mood_order_changed">The order changed on the server. Review the refreshed list and move the item again.</string>
+</resources>

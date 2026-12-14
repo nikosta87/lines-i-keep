@@ -1,0 +1,12 @@
+<resources>
+    <string name="media_grid_catalog_error">Die Journalliste konnte nicht geladen werden.</string>
+    <string name="media_grid_error">Die Medien konnten nicht von Journiv geladen werden.</string>
+    <string name="media_grid_empty">Deine Mediathek ist leer.</string>
+    <string name="media_grid_empty_journal">Dieses Journal enthält noch keine Medien.</string>
+    <string name="media_grid_offline">Verbinde dich mit Journiv, um die Mediathek zu öffnen.</string>
+    <string name="media_grid_video">Video</string>
+    <string name="media_grid_audio">Audio</string>
+    <string name="media_grid_date_label">%1$s · %2$s</string>
+    <string name="media_grid_no_preview">Keine Vorschau</string>
+    <string name="media_grid_missing_journal">Journal nicht verfügbar</string>
+</resources>

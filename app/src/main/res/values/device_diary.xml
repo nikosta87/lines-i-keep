@@ -1,0 +1,17 @@
+<resources>
+    <string name="local_badge">Local</string>
+    <string name="local_empty">Your diary is ready. Tap the pencil to write your first entry.</string>
+    <string name="local_journal_exists">A journal with this name already exists.</string>
+    <string name="local_copy_title">Copy device diary to Journiv</string>
+    <string name="local_destination">%1$s on %2$s</string>
+    <string name="local_copy_summary">Entries and quick logs to copy: %1$d · Attachments: %2$d</string>
+    <string name="local_copy_detail">Journiv will use matching journals or create new ones. Originals and private drafts stay on this device. Sign out to open them. Later changes on this device to copied originals will stay local.</string>
+    <string name="local_progress">Copied %1$d of %2$d</string>
+    <string name="local_review">The server did not confirm the last save for %1$s. Check Journiv first. Sending again could create a duplicate.</string>
+    <string name="local_retry">Send again</string>
+    <string name="local_later">Later</string>
+    <string name="local_copy">Copy all</string>
+    <string name="local_nothing_pending">No new device entries to copy to this account.</string>
+    <string name="local_copied">Copied to Journiv: %1$d</string>
+    <string name="local_missing_mood">Enable a matching mood score in Journiv, then resume the transfer in Settings.</string>
+</resources>

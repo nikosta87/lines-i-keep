@@ -1,0 +1,4 @@
+<resources>
+    <string name="voice_recovery_done">Interrupted voice recording restored to your local drafts.</string>
+    <string name="voice_recovery_retry">Could not restore a voice recording. The recording is kept for another attempt.</string>
+</resources>

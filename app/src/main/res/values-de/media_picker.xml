@@ -1,0 +1,8 @@
+<resources>
+    <string name="picker_device">Gerät</string>
+    <string name="picker_open_device">Fotos und Videos auswählen</string>
+    <string name="picker_clear_device">Geräteauswahl aufheben (%1$d)</string>
+    <string name="picker_device_unavailable">Vom Gerät können keine weiteren Fotos oder Videos hinzugefügt werden.</string>
+    <string name="picker_already_added">Bereits angehängt</string>
+    <string name="picker_selection_position">Ausgewählt, Position %1$d</string>
+</resources>

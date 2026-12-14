@@ -1,0 +1,7 @@
+<resources>
+    <string name="welcome_question">Where would you like to keep your entries?</string>
+    <string name="welcome_local">On this device</string>
+    <string name="welcome_local_detail">Write offline without an account. Uninstalling the app deletes this diary.</string>
+    <string name="welcome_server_detail">Sign in to your own server to read your entries and save new ones there.</string>
+    <string name="welcome_later">You can connect or disconnect later in Settings.</string>
+</resources>

@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name" translatable="false">Lines I Keep</string>
+    <string name="home_use_prompt">Write with this prompt</string>
+    <string name="home_all_journals">All journals</string>
+    <string name="home_write">Write</string>
+    <string name="home_yesterday">Yesterday</string>
+    <string name="feed_entries">Entries</string>
+    <string name="calendar_write_date">Write an entry for %1$s</string>
+    <string name="calendar_no_cached_moments">No entries for this day are available offline.</string>
+    <string name="about_privacy">Privacy</string>
+    <string name="about_feedback">Feedback</string>
+    <string name="about_privacy_detail">Lines I Keep encrypts local text, drafts and reading data. Selected files are stored in private app storage. If you connect to Journiv, new entries and uploads go to your server. Copying the device diary requires your confirmation. Feedback opens GitHub in your browser.</string>
+    <string name="about_browser_missing">Open github.com/nikosta87/lines-i-keep/issues in a browser to send feedback.</string>
+    <string name="timeline_all">All</string>
+    <string name="timeline_visibility">Journals on the timeline</string>
+    <string name="timeline_visibility_hint">Switch off a journal to hide its entries and drafts here. You can still find its entries in Search, Calendar and the library.</string>
+    <string name="timeline_show_all">Show all journals</string>
+    <string name="timeline_no_visible">There are no entries here for the visible journals.</string>
+    <string name="about_licenses">Open-source licenses</string>
+    <string name="about_notice">Attributions</string>
+    <string name="about_libraries">Android libraries</string>
+    <string name="about_license_error">Could not open this license.</string>
+    <string name="about_project_license">© 2026 Lines I Keep contributors. You may share and modify this app under GNU GPL version 3 only. No warranty where permitted by law. Select GNU GPLv3 below to read the license. The matching source code is available with the release.</string>
+</resources>

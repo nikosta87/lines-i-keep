@@ -1,0 +1,8 @@
+<resources>
+    <string name="post_retry_pending">Pending server confirmation. Your draft is saved on this device.</string>
+    <string name="post_retry_check">Check server</string>
+    <string name="post_retry_title">Send again?</string>
+    <string name="post_retry_explain">The server check could not identify a unique match. Check the entry and its attachments on your server first. Sending again can create a duplicate.</string>
+    <string name="post_retry_send">Send again</string>
+    <string name="post_retry_lookup_failed">Could not finish checking the server. Try again.</string>
+</resources>

@@ -1,0 +1,19 @@
+<resources>
+    <string name="metadata_heading">Tags, Personen, Aktivitäten, Ort &amp; Wetter</string>
+    <string name="metadata_load_error">Die Angaben konnten nicht geladen werden.</string>
+    <string name="metadata_add_tags">%1$s hinzufügen</string>
+    <string name="metadata_remove_place">Ort entfernen</string>
+    <string name="metadata_coordinates">Koordinaten</string>
+    <string name="metadata_weather">Wetter</string>
+    <string name="metadata_remove_weather">Wetter entfernen</string>
+    <string name="metadata_weather_requires_place">Wähle einen Ort aus, um das Wetter für diesen Eintrag abzurufen.</string>
+    <string name="metadata_weather_manual">Wetterbeschreibung</string>
+    <string name="editor_local_time">Lokal gespeichert um %1$s</string>
+    <string name="editor_more_context">Weitere Details</string>
+    <string name="search_voice_empty">Keine Sprache erkannt. Versuche es erneut oder tippe deine Suche.</string>
+    <string name="editor_change_date">Datum ändern, %1$s</string>
+    <string name="editor_change_time">Uhrzeit ändern, %1$s</string>
+    <string name="editor_yesterday">Gestern</string>
+    <string name="editor_show_details">Eintragsdetails einblenden</string>
+    <string name="editor_hide_details">Eintragsdetails ausblenden</string>
+</resources>

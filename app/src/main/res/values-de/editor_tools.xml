@@ -1,0 +1,22 @@
+<resources>
+    <string name="editor_insert">Einfügen</string>
+    <string name="editor_plain">Fließtext</string>
+    <string name="editor_heading_level">Überschrift %1$d</string>
+    <string name="editor_checklist">Checkliste</string>
+    <string name="editor_check_item">Als erledigt markieren</string>
+    <string name="editor_uncheck_item">Als offen markieren</string>
+    <string name="editor_indent">Einrücken</string>
+    <string name="editor_outdent">Ausrücken</string>
+    <string name="editor_undo">Rückgängig</string>
+    <string name="editor_redo">Wiederholen</string>
+    <string name="editor_edit_link">Link bearbeiten</string>
+    <string name="editor_link_hint">Verwende https://, http:// oder mailto:.</string>
+    <string name="editor_shortcuts">Kürzel beim Schreiben</string>
+    <string name="editor_shortcut_blocks">Beginne eine Zeile mit #, ## oder ### für Überschriften, &gt; für Zitate, - für Aufzählungen oder 1. für nummerierte Listen. Tippe danach ein Leerzeichen. Mit [ ] oder [x] beginnst du eine Aufgabe.</string>
+    <string name="editor_shortcut_inline">Schreibe **fett**, *kursiv*, ~~durchgestrichen~~ oder [Text](https://beispiel.de), um direkt zu formatieren.</string>
+    <plurals name="editor_word_count">
+        <item quantity="one">%1$d Wort</item>
+        <item quantity="other">%1$d Wörter</item>
+    </plurals>
+    <string name="editor_read_time">%1$s · %2$d Min. Lesezeit</string>
+</resources>

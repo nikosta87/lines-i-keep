@@ -1,0 +1,36 @@
+Lines I Keep
+Copyright (C) 2026 Lines I Keep contributors
+SPDX-License-Identifier: GPL-3.0-only
+
+Lines I Keep is free software. You can redistribute it and modify it
+under the GNU General Public License as published by the Free Software
+Foundation, version 3 only. This applies to original project contributions,
+including the application, local writing prompts, translations, documentation,
+tests and tools, to the extent their authors hold the relevant rights.
+
+The program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY, including the implied warranties of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE, to the extent permitted by law.
+
+See LICENSE or Settings → Open-source licenses → GNU GPLv3 for the full
+license. Get the corresponding source from the same release as your APK.
+The source archive includes build scripts and a guide to dependency sources.
+https://github.com/nikosta87/lines-i-keep/releases
+
+Lines I Keep is an independent project. Journiv and Immich identify optional
+integrations. No endorsement or general trademark license is implied.
+
+This product includes AndroidX and other software developed by the Android
+Open Source Project, JetBrains, Google, Square and other contributors.
+The full component inventory, attributions and license texts are distributed
+in app/src/main/assets/licenses and can be read in Settings in the application.
+Third-party material retains its original terms. See docs/licenses/README.md
+for source references and the licenses for repository-only files.
+
+The Public Suffix List compiled into OkHttp is available under the Mozilla
+Public License 2.0. The corresponding source is in docs/licenses/public_suffix_list.dat
+and is also available from
+https://github.com/lysine-dev/okhttp/blob/be5151ac3b63d3db405b9dbb62632c36cc6a657e/okhttp/src/jvmTest/resources/okhttp3/internal/publicsuffix/public_suffix_list.dat
+
+This product includes software developed by The Apache Software Foundation
+(https://www.apache.org/) through the Gradle wrapper in the source distribution.

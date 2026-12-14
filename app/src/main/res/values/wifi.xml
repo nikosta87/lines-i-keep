@@ -1,0 +1,25 @@
+<resources>
+    <string name="wifi_title">Server addresses</string>
+    <string name="wifi_automatic">Use a different address on home Wi-Fi</string>
+    <string name="wifi_external">External address</string>
+    <string name="wifi_internal">Internal address</string>
+    <string name="wifi_https">Use HTTPS for the external address.</string>
+    <string name="wifi_elsewhere">Used outside your chosen Wi-Fi or when the network name is unavailable.</string>
+    <string name="wifi_same">Enter a different address for your home network.</string>
+    <string name="wifi_same_server">Both addresses must belong to the same Journiv server. Your account will be used at both.</string>
+    <string name="wifi_single">Always use %1$s. Turn on Wi-Fi switching to add a second address.</string>
+    <string name="wifi_network">Home Wi-Fi</string>
+    <string name="wifi_permission">Android requires precise location while using the app to read the Wi-Fi name. This feature does not collect coordinates. Without access, the external address is used.</string>
+    <string name="wifi_choose">Show current Wi-Fi</string>
+    <string name="wifi_location_required">Turn on location services so Android can share the Wi-Fi name.</string>
+    <string name="wifi_location_settings">Location settings</string>
+    <string name="wifi_current">Current Wi-Fi · %1$s</string>
+    <string name="wifi_system">Open Wi-Fi settings</string>
+    <string name="wifi_other">Choose another Wi-Fi network</string>
+    <string name="wifi_ssid">Wi-Fi name (SSID)</string>
+    <string name="wifi_invalid">Enter a valid Wi-Fi name of up to 32 bytes.</string>
+    <string name="wifi_select_hint">Select the current network or enter its exact name.</string>
+    <string name="wifi_using_internal">Using the internal address</string>
+    <string name="wifi_using_external">Using the external address</string>
+    <string name="wifi_save_error">Could not save your server addresses. Try again.</string>
+</resources>

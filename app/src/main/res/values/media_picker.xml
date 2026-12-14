@@ -1,0 +1,8 @@
+<resources>
+    <string name="picker_device">Device</string>
+    <string name="picker_open_device">Choose photos and videos</string>
+    <string name="picker_clear_device">Clear device selection (%1$d)</string>
+    <string name="picker_device_unavailable">No more photos or videos can be added from this device.</string>
+    <string name="picker_already_added">Already attached</string>
+    <string name="picker_selection_position">Selected, position %1$d</string>
+</resources>

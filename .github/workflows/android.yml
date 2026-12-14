@@ -1,0 +1,75 @@
+name: Android quality
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      test_apk:
+        description: Keep a disposable debug APK for seven days
+        required: false
+        default: false
+        type: boolean
+      release_tag:
+        description: Verify the assets for this release tag, or leave empty for a build
+        required: false
+        type: string
+
+# Supersede obsolete branch and pull request builds. Each release check runs independently.
+concurrency:
+  group: android-${{ github.event_name }}-${{ (github.event_name == 'release' || github.event_name == 'workflow_dispatch') && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Locate Android SDK packages
+        run: |
+          if [[ ! -f "$ANDROID_HOME/platforms/android-37.0/android.jar" || ! -x "$ANDROID_HOME/build-tools/36.1.0/apksigner" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;36.1.0"
+          fi
+          echo "$ANDROID_HOME/build-tools/36.1.0" >> "$GITHUB_PATH"
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Check published APK against the tag and the Lines I Keep certificate
+        if: github.event_name == 'release' || inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release download "$TAG" --pattern '*.apk' --pattern '*.sha256' --pattern '*-source.zip' --dir published
+          python3 tools/verify_release.py "published/Lines-I-Keep-${TAG#v}.apk" --tag "$TAG" --source "published/Lines-I-Keep-${TAG#v}-source.zip"
+      - name: Test and build without release keys
+        if: github.event_name != 'release' && !inputs.release_tag
+        run: |
+          ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease :app:lintDebug :app:lintRelease :checkReleaseCredits
+          python3 tools/check_lint.py
+          python3 tools/check_distribution.py app/build/outputs/apk/release/app-release-unsigned.apk
+      - name: Include corresponding source with the requested test APK
+        if: github.event_name == 'workflow_dispatch' && inputs.test_apk && !inputs.release_tag
+        run: git archive --prefix=lines-i-keep/ --format=zip -o app/build/outputs/apk/debug/test-source.zip HEAD
+      - name: Keep requested test APK for seven days
+        if: github.event_name == 'workflow_dispatch' && inputs.test_apk && !inputs.release_tag
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-apk-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/debug/test-source.zip
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0

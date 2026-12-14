@@ -1,0 +1,11 @@
+<resources>
+    <string name="tag_cleanup_title">Unbenutzte Tags löschen</string>
+    <string name="tag_cleanup_scope">Alle Tags dieses Kontos endgültig löschen, die mit keinem Moment verknüpft sind? Das gilt für alle Journale, auch für Tags außerhalb der aktuellen Suche.</string>
+    <string name="tag_cleanup_empty">Es gibt keine unbenutzten Tags.</string>
+    <string name="tag_cleanup_unavailable">Dieser Server unterstützt das gesammelte Löschen unbenutzter Tags nicht.</string>
+    <plurals name="tag_cleanup_result">
+        <item quantity="one">%d unbenutztes Tag gelöscht.</item>
+        <item quantity="other">%d unbenutzte Tags gelöscht.</item>
+    </plurals>
+    <string name="tag_cleanup_unconfirmed">Die Serverantwort ist ausgeblieben. Aktualisiere die Tagliste und prüfe das Ergebnis, bevor du erneut löschst.</string>
+</resources>

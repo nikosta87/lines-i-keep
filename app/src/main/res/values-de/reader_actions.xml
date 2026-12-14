@@ -1,0 +1,4 @@
+<resources>
+    <string name="reader_actions">Weitere Aktionen</string>
+    <string name="reader_delete_moment">Moment löschen</string>
+</resources>

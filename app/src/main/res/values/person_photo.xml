@@ -1,0 +1,9 @@
+<resources>
+    <string name="person_photo_add">Add profile photo</string>
+    <string name="person_photo_change">Change profile photo</string>
+    <string name="person_photo_choose">Choose photo</string>
+    <string name="person_photo_remove">Remove profile photo</string>
+    <string name="person_photo_confirm">Remove the profile photo for %1$s?</string>
+    <string name="person_photo_size_limit">Choose a profile photo of 10 MB or less.</string>
+    <string name="person_photo_format">Choose a valid JPEG, PNG, WebP or HEIC photo.</string>
+</resources>

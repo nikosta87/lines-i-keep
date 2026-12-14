@@ -1,0 +1,52 @@
+<resources>
+    <plurals name="calendar_entries">
+        <item quantity="one">%d entry</item>
+        <item quantity="other">%d entries</item>
+    </plurals>
+    <string name="calendar_options">Calendar options and monthly summary</string>
+    <string name="calendar_mood_colors">Mood colors</string>
+    <plurals name="calendar_month_moments">
+        <item quantity="one">%d moment</item>
+        <item quantity="other">%d moments</item>
+    </plurals>
+    <plurals name="calendar_active_days">
+        <item quantity="one">%d active day</item>
+        <item quantity="other">%d active days</item>
+    </plurals>
+    <plurals name="calendar_streak_days">
+        <item quantity="one">%d-day writing streak</item>
+        <item quantity="other">%d-day writing streak</item>
+    </plurals>
+    <string name="calendar_selected_date">EEEE, MMMM d</string>
+    <string name="calendar_jump">Choose month and year</string>
+    <string name="lock_title">Journal lock</string>
+    <string name="lock_unlock">Unlock journal</string>
+    <string name="lock_setup">Set up screen lock</string>
+    <string name="lock_setup_detail">Set up a PIN, pattern or password in Android, then enable journal lock.</string>
+    <string name="lock_summary">Require your Android screen lock when you return.</string>
+    <string name="reminder_title">Daily writing reminder</string>
+    <string name="reminder_body">Take a moment to write in your journal.</string>
+    <string name="reminder_time">Reminder time</string>
+    <string name="reminder_blocked">Notifications are turned off</string>
+    <string name="reminder_permission">Allow notifications from Lines I Keep in Android to receive writing reminders.</string>
+    <string name="theme_system">Follow system</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="type_compact">Compact</string>
+    <string name="type_standard">Medium</string>
+    <string name="type_large">Large</string>
+    <string name="type_sample">A quiet moment in my day.</string>
+    <string name="settings_synced">Journal loaded from server</string>
+    <string name="settings_syncing">Synchronizing…</string>
+    <string name="settings_sync_problem">Sync unavailable</string>
+    <string name="device_diary_status">You can write without an account. Uninstalling the app deletes this diary.</string>
+    <string name="settings_writing">Writing and appearance</string>
+    <string name="settings_font">Journal font and size</string>
+    <string name="settings_daily_prompt">Show daily writing prompt</string>
+    <string name="settings_privacy">Privacy and security</string>
+    <string name="settings_journal">Journal and integrations</string>
+    <string name="settings_done">Done</string>
+    <string name="settings_android">Android settings</string>
+    <string name="optional_sync">Optional sync</string>
+    <string name="optional_sync_detail">Use your own server. You decide whether to copy your saved entries.</string>
+</resources>

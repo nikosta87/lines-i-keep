@@ -1,0 +1,32 @@
+<resources>
+    <string name="search_date_range">Zeitraum</string>
+    <plurals name="search_tag_count">
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tags</item>
+    </plurals>
+    <string name="search_this_month">Dieser Monat</string>
+    <string name="search_last_year">Letztes Jahr</string>
+    <string name="search_show_filters">Filter anzeigen</string>
+    <string name="search_hide_filters">Filter ausblenden</string>
+    <plurals name="search_active_groups">
+        <item quantity="one">%1$d aktive Filtergruppe</item>
+        <item quantity="other">%1$d aktive Filtergruppen</item>
+    </plurals>
+    <string name="search_checklists">Checklisten</string>
+    <string name="search_tags">Häufige Schlagwörter</string>
+    <string name="search_clear_filters">Filter zurücksetzen</string>
+    <string name="search_more">Ältere Einträge durchsuchen</string>
+    <string name="search_failed">Die Suche konnte die Einträge nicht vollständig laden.</string>
+    <string name="search_cached_scope">Offline · Durchsucht werden die auf diesem Gerät verfügbaren Texte und Details.</string>
+    <plurals name="search_matches">
+        <item quantity="one">%1$d Treffer</item>
+        <item quantity="other">%1$d Treffer</item>
+    </plurals>
+    <plurals name="search_matches_loaded">
+        <item quantity="one">Bisher %1$d Treffer</item>
+        <item quantity="other">Bisher %1$d Treffer</item>
+    </plurals>
+    <string name="search_voice">Sprachsuche</string>
+    <string name="search_voice_unavailable">Auf diesem Gerät ist keine Sprachsuche verfügbar. Gib einen Suchbegriff ein.</string>
+    <string name="search_newest">Neueste zuerst</string>
+</resources>

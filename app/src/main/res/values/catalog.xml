@@ -1,0 +1,27 @@
+<resources>
+    <string name="server_prompts">Journiv</string>
+    <string name="local_prompts">On device</string>
+    <string name="timeline_view">View</string>
+    <string name="timeline_text_only">Text only</string>
+    <string name="starter_awesome">Awesome</string>
+    <string name="starter_meh">Meh</string>
+    <string name="starter_bad">Bad</string>
+    <string name="starter_awful">Awful</string>
+    <string name="starter_mood_group">Daily check-ins</string>
+    <string name="starter_wellness">Wellness</string>
+    <string name="starter_life">Everyday life</string>
+    <string name="starter_steps">Steps</string>
+    <string name="starter_sleep">Sleep</string>
+    <string name="starter_exercise">Exercise</string>
+    <string name="starter_work">Work</string>
+    <string name="starter_journaling">Journaling</string>
+    <string name="starter_goal">Write on five days this week</string>
+    <string name="starter_anxious">Anxious</string>
+    <string name="starter_completed">Completed</string>
+    <string name="starter_skipped">Skipped</string>
+    <string name="starter_failed">Failed</string>
+    <plurals name="timeline_attachments">
+        <item quantity="one">%1$d attachment</item>
+        <item quantity="other">%1$d attachments</item>
+    </plurals>
+</resources>

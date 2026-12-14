@@ -1,0 +1,25 @@
+<resources>
+    <string name="media_repair_title">Repair previews</string>
+    <string name="media_repair_pick">Select a moment</string>
+    <string name="media_repair_moment">Generate missing previews</string>
+    <string name="media_repair_immich">Repair Immich previews</string>
+    <string name="media_repair_immich_scope">Journiv checks all journals in your account for Immich attachments without a preview and queues them for its background worker.</string>
+    <string name="media_repair_moment_scope">Journiv will try to generate missing previews for the photos and videos stored on your server for this moment.</string>
+    <string name="media_repair_start">Start repair</string>
+    <string name="media_repair_connect_immich">Connect or reactivate Immich in Settings, then return to the media library.</string>
+    <string name="media_repair_missing_moment">This moment is no longer available, or this server does not offer moment preview repair. Refresh the library.</string>
+    <string name="media_repair_unavailable">This Journiv server does not offer this repair action.</string>
+    <string name="media_repair_unknown">Could not confirm the repair result. Refresh the media library before starting another repair.</string>
+    <string name="media_repair_processed">Journiv processed the request. Refresh the media library to see available previews.</string>
+    <string name="media_repair_none">Journiv found no Immich attachments awaiting a preview.</string>
+    <string name="media_repair_pick_error">Could not load moments with photos or videos.</string>
+    <string name="media_repair_pick_empty">No matching moments with photos or videos.</string>
+    <plurals name="media_repair_scheduled">
+        <item quantity="one">Journiv queued %d Immich attachment. Refresh the media library after the worker finishes.</item>
+        <item quantity="other">Journiv queued %d Immich attachments. Refresh the media library after the worker finishes.</item>
+    </plurals>
+    <plurals name="media_repair_generated">
+        <item quantity="one">Journiv generated %d preview for this moment.</item>
+        <item quantity="other">Journiv generated %d previews for this moment.</item>
+    </plurals>
+</resources>

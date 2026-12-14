@@ -1,0 +1,13 @@
+<resources>
+    <string name="outbox_waiting">Saved on this device · waiting for server</string>
+    <string name="outbox_conflict">Review server conflict</string>
+    <string name="outbox_review">Review pending transfer</string>
+    <string name="outbox_delete_waiting">This deletes the local draft and stops further attempts to send it. Changes already received by your server stay there.</string>
+    <string name="outbox_delete_conflict">This discards your local changes. Your server keeps its version of the entry.</string>
+    <string name="outbox_delete_review">This deletes the local draft and any unsent changes. Parts of the entry may already be on your server.</string>
+    <string name="outbox_import_title">Retry the Immich import?</string>
+    <string name="outbox_import_detail">Journiv may already have accepted these files. Check the entry on your server before sending again to avoid duplicate attachments.</string>
+    <string name="outbox_incomplete_entry">Only a preview is available offline. Open the full entry while connected before editing it.</string>
+    <string name="outbox_synced">Synced</string>
+    <string name="outbox_schedule_failed">Your entry is on this device. Open it and save again to retry scheduling delivery.</string>
+</resources>

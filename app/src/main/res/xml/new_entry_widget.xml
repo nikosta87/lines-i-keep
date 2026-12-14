@@ -1,0 +1,13 @@
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:targetApi="31"
+    android:minWidth="48dp"
+    android:resizeMode="horizontal"
+    android:minResizeWidth="48dp"
+    android:minHeight="48dp"
+    android:targetCellWidth="1"
+    android:targetCellHeight="1"
+    android:initialLayout="@layout/widget_new_entry"
+    android:previewLayout="@layout/widget_new_entry"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen" />

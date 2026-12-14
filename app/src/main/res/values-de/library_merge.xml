@@ -1,0 +1,17 @@
+<resources>
+    <string name="library_include_archived_people">Archivierte Personen einbeziehen</string>
+    <string name="library_merge">Zusammenführen</string>
+    <string name="library_merge_choose">„%1$s“ zusammenführen mit …</string>
+    <string name="library_merge_confirm_title">Zusammenführen bestätigen</string>
+    <string name="library_merge_person_confirm">Momente und Gruppenzugehörigkeiten von „%1$s“ auf „%2$s“ übertragen und „%1$s“ archivieren? Auch nach einer Wiederherstellung bleiben diese Zuordnungen bei „%2$s“.</string>
+    <string name="library_merge_tag_confirm">Die mit „%1$s“ markierten Momente „%2$s“ zuordnen und „%1$s“ endgültig löschen?</string>
+    <string name="library_merge_no_target">Kein passendes Ziel gefunden.</string>
+    <string name="library_merge_load_error">Die möglichen Ziele konnten nicht geladen werden.</string>
+    <string name="library_archive_person_title">Person archivieren?</string>
+    <string name="library_archive_person_confirm">„%1$s“ archivieren? Die Momente bleiben zugeordnet. Du kannst die Person aus der Archivliste wiederherstellen.</string>
+    <string name="library_restore_name_conflict">Es gibt bereits eine aktive Person namens „%1$s“. Benenne die aktive Person um oder führe die archivierte Person mit ihr zusammen.</string>
+    <string name="library_restore_missing">Diese Person ist nicht mehr verfügbar. Aktualisiere die Personenliste.</string>
+    <string name="library_merge_missing">Einer der Datensätze ist nicht mehr verfügbar. Aktualisiere die Liste und wähle erneut.</string>
+    <string name="library_merge_person_invalid">Wähle eine andere aktive Person als Ziel. Aktualisiere die Liste, falls die Person inzwischen archiviert wurde.</string>
+    <string name="library_merge_tag_invalid">Diese Tags lassen sich nicht zusammenführen. Aktualisiere die Liste und wähle einen Tag mit anderem Namen.</string>
+</resources>

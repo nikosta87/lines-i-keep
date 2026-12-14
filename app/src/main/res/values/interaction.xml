@@ -1,0 +1,15 @@
+<resources>
+    <string name="writer_journal">Choose journal, %1$s</string>
+    <string name="syncing_now">Synchronizing…</string>
+    <string name="sync_unsuccessful">Sync failed</string>
+    <string name="sync_waiting">Waiting for connection</string>
+    <string name="remove_criterion">Remove filter, %1$s</string>
+    <string name="search_relax">Search without “%1$s”</string>
+    <string name="month_expand">Show full month</string>
+    <string name="month_compact">Show selected week</string>
+    <string name="reader_empty">Select an entry to read it here.</string>
+    <string name="undo_removal">Undo</string>
+    <string name="calendar_today">Today, %1$s</string>
+    <string name="removed_entry">Entry removed</string>
+    <string name="removed_draft">Draft removed</string>
+</resources>
