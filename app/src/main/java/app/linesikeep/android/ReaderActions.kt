@@ -16,6 +16,7 @@ import org.json.JSONObject
 internal fun ReaderActions(moment: Moment, model: JournalModel) {
     val context = LocalContext.current
     var menu by remember { mutableStateOf(false) }
+    var trash by remember(moment.id) { mutableStateOf(false) }
     var deleteTextOnly by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var publishing by remember { mutableStateOf<JSONObject?>(null) }
     val online = model.server != null && !model.snapshot.cached
@@ -53,14 +54,18 @@ internal fun ReaderActions(moment: Moment, model: JournalModel) {
                     enabled = online && !moment.draftEntry,
                     onClick = { choose { model.libraryAction { publishing = model.api("/entries/${moment.entryId}") as JSONObject } } })
             }
-            if (moment.entryId == null || model.server != null) HorizontalDivider()
+            HorizontalDivider()
+            if (model.server == null) DropdownMenuItem(text = { Text(tr(R.string.trash_move)) },
+                enabled = canChange && model.deferredRemoval == null, onClick = { choose { trash = true } })
             if (moment.entryId != null) DropdownMenuItem(text = { Text(tr(R.string.text_delete_text_only)) }, enabled = canChange,
                 onClick = { choose { deleteTextOnly = true } })
-            DropdownMenuItem(text = { Text(tr(R.string.reader_delete_moment)) }, enabled = canChange,
+            DropdownMenuItem(text = { Text(tr(if (model.server == null) R.string.trash_delete else R.string.reader_delete_moment)) }, enabled = canChange,
                 onClick = { choose { deleteTextOnly = false } })
         }
     }
     publishing?.let { EntryPublishing(model, moment, it) { publishing = null } }
+    if (trash && model.server == null) TrashConfirmation(model, moment, permanent = false,
+        close = { trash = false }, confirm = { model.moveToTrash(moment) })
     deleteTextOnly?.let { onlyText ->
         val close = { if (!model.busy) { deleteTextOnly = null; model.clearFailure() } }
         AlertDialog(onDismissRequest = close,

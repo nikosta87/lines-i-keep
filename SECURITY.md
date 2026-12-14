@@ -8,6 +8,7 @@ Lines I Keep starts with a device diary or an optional connection to a Journiv s
 - App preferences, display choices, file sizes and access times can reveal metadata. Hiding a journal changes the timeline only. Search and calendar can still show those entries.
 - New media copies are encrypted in app storage. Earlier copies are migrated at launch. Interrupted migration retains the original for retry. Camera apps need temporary access to a capture file. Original photos, media saved by another app and files you export remain under their respective owners’ control.
 - Plain media used during playback, processing or recording can exist in memory and unlinked temporary storage. A rooted or compromised device, a malicious keyboard and a person using an unlocked app fall outside this protection.
+- [Local Trash](docs/domain/local-trash.md) keeps device entries and their attachments encrypted with no automatic expiry. Anyone who can open the device diary can access Trash, including items from hidden journals. New device backups omit Trash. Permanent deletion leaves shared attachments, previous backups, exports and copies on Journiv intact.
 - Android system backup is disabled. Save your own encrypted backup before clearing data, changing devices or uninstalling.
 
 ## Data leaving the device

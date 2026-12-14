@@ -139,6 +139,7 @@ sealed interface Overlay {
     ) : Overlay
     data class Context(val moment: Moment) : Overlay
     data object Insights : Overlay
+    data object Trash : Overlay
     data object Login : Overlay
     data object Immich : Overlay
     data class Backups(
@@ -196,6 +197,19 @@ private fun JournalApp(model: JournalModel) {
             val result = notices.showSnackbar(tr(label), actionLabel = tr(R.string.undo_removal),
                 withDismissAction = true, duration = SnackbarDuration.Long)
             model.finishRemoval(removal, undo = result == SnackbarResult.ActionPerformed)
+        }
+    }
+    val moved = model.undoTrash
+    LaunchedEffect(moved, tab, overlay) {
+        if (moved != null) {
+            if (overlay != null || tab != moved.tab) {
+                model.finishTrashUndo(moved, undo = false)
+                return@LaunchedEffect
+            }
+            notices.currentSnackbarData?.dismiss()
+            val result = notices.showSnackbar(tr(R.string.trash_moved), actionLabel = tr(R.string.undo_removal),
+                withDismissAction = true, duration = SnackbarDuration.Long)
+            model.finishTrashUndo(moved, undo = result == SnackbarResult.ActionPerformed)
         }
     }
     val notice = model.notice
@@ -281,6 +295,7 @@ private fun JournalApp(model: JournalModel) {
                     }
                     is Overlay.Context -> UtilityBar(tr(R.string.text_moment_details), closeOverlay)
                     Overlay.Insights -> UtilityBar(tr(R.string.text_insights), closeOverlay)
+                    Overlay.Trash -> UtilityBar(tr(R.string.trash_title), closeOverlay)
                     Overlay.Login -> UtilityBar(tr(R.string.connect_to_journiv), closeOverlay)
                     is Overlay.Backups -> UtilityBar(tr(overlay.page.title), closeOverlay)
                     Overlay.Immich -> UtilityBar("Immich", closeOverlay)
@@ -381,6 +396,7 @@ private fun JournalApp(model: JournalModel) {
                             }
                         }
                         Overlay.Insights -> if (model.server != null && !snapshot.cached) ServerInsights(model) else InsightsPage(snapshot)
+                        Overlay.Trash -> if (model.server == null) TrashPage(model)
                         is Overlay.Library -> key(overlay) { LibraryPage(model, overlay, closeOverlay) }
                         is Overlay.Context -> key(overlay.moment.id) { MomentContextPage(model, overlay.moment) }
                         Overlay.Login -> LoginPage(model)

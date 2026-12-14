@@ -35,6 +35,14 @@ Tap the pencil to write your first entry. You can create journals, use formattin
 - **Entry details.** Tap the date at the top of the reader, editor or quick log. Choose **Yesterday** or **Today**, or pick a day and tap **Apply**. Save the entry to keep the change. Use the journal menu in the top bar or at the start of **Details** on smaller screens. Open **Details** to change the time or mood, or add tags, people, activities, location and weather. Open **More actions** in the reader to turn a check-in into a written entry, remove just the writing or save an entry as a PDF. The pencil edits both written entries and check-ins.
 - **Search.** Type or tap the microphone to search. Choose **Date range**, **People** and **Tags** directly below the search field. Tap the sliders next to the field for moods, activities, journals, goals, photos, checklists and date presets. Each active filter group must match. Within tags, activities or moods, any selected item matches. For people, choose **any** or **all**. Filters apply as you load older results. Tap a selected value with an × to remove only that filter. **Clear filters** keeps your search text.
 
+### Recover a device entry
+
+In the upcoming version, open a saved entry or check-in in **On this device** mode. Choose **More actions → Move to Trash** and confirm. Tap **Undo** to bring it back immediately. If an edit, voice recording or copy to Journiv is unfinished, resolve it first.
+
+For later recovery, open **Settings → Journal → Trash**. Find the item and tap **Restore**. Trash includes entries from hidden journals. Restoring an entry keeps its original date and leaves a hidden journal hidden.
+
+Items and their attachments stay on this device until you restore them or confirm **Delete permanently** in Trash. They never expire automatically. The separate permanent deletion action in the reader bypasses Trash. Drafts and server deletions have separate controls. Earlier backups, exports and copies on Journiv stay unchanged.
+
 ### Drafts and offline use
 
 Choose **Save as draft** to keep an encrypted local draft. Reopen it with **Continue draft**, or use the trash icon beside it to delete it offline. For a local draft without a pending transfer, you can tap **Undo** on the timeline before removal completes. Each account and the device diary have separate drafts. Editing an entry again resumes its existing draft. To continue on another device, choose **Save draft on server** and open it from the library.
@@ -51,7 +59,7 @@ Save current edits and open **Settings → Backup and restore**. These instructi
 
 ### Choose what to save
 
-- **Device diary** includes all local journals, even hidden ones, notes without a journal, formatted writing and attachments. Turn on **Include private drafts** to add device drafts. Account drafts, cached entries, queued submissions, passwords, system settings and unfinished recordings are excluded.
+- **Device diary** includes all local journals, even hidden ones, notes without a journal, formatted writing and attachments. Turn on **Include private drafts** to add device drafts. Trash, account drafts, cached entries, queued submissions, passwords, system settings and unfinished recordings are excluded.
 - **Journiv journals** requires a connection. Select active journals and leave **Include attachments** on for available originals. Only saved entries in those journals are included. Check missing or linked file counts before relying on the copy. See [what a Journiv backup can recover](features/journiv-backup.md#offline-contents).
 
 Choose a unique **Backup password** of at least 12 characters. Store it separately from the file. The app cannot reset it.
@@ -90,7 +98,7 @@ Open a file’s menu to **Verify backup**, **Restore backup** or **Download encr
 
 For recovery, enter the original backup password. Review the source, new entries, drafts, skipped duplicates and any missing files. Choose **Restore to device**. Allow space for attachments and keep the file accessible. A downloaded copy works offline without an account.
 
-Restoring adds data to the device diary without signing in or uploading. If signed in, return to **On this device** to see restored entries. Existing entries and drafts with the same IDs keep their current contents. To recover an older version or add attachments missing from a text-only restore, use a separate empty installation first.
+Restoring adds data to the device diary without signing in or uploading. If signed in, return to **On this device** to see restored entries. Existing entries and drafts with the same IDs keep their current contents. Restoring a backup skips entries still in Trash and drafts that edit them. [Restore those entries from Trash](#recover-a-device-entry). To recover an older version or add attachments missing from a text-only restore, use a separate empty installation first.
 
 ### Export readable copies
 

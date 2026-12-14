@@ -310,6 +310,8 @@ internal fun CollectionDialog(model: JournalModel, close: () -> Unit) {
 
 @Composable
 internal fun rememberEntryExport(moment: Moment, model: JournalModel): () -> Unit {
+    val workspace = model.workspaceVersion
+    val owner = model.backupOwner
     var show by rememberSaveable { mutableStateOf(false) }
     if (show) AlertDialog(onDismissRequest = { show = false }, title = { Text(tr(R.string.backup_single)) }, text = {
         Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -318,7 +320,9 @@ internal fun rememberEntryExport(moment: Moment, model: JournalModel): () -> Uni
             listOf(DiaryFormat.Pdf, DiaryFormat.Markdown, DiaryFormat.Text).forEach { format ->
                 val save = rememberLauncherForActivityResult(CreateDocument(format.mime)) { uri ->
                     if (uri != null) {
-                        model.diaryFile { app, _ ->
+                        model.diaryFile { app, repo ->
+                            check(model.workspaceVersion == workspace && owner == model.backupOwner)
+                            if (owner == null) check(repo.server == null && moment in repo.deviceDiary().moments)
                             app.writeDocument(uri) { moment.exportSingle(format, it) }
                             tr(R.string.backup_exported)
                         }

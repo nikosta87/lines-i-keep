@@ -10,6 +10,7 @@ Read the [project instructions](../AGENTS.md), then use the table to find the gu
 | Components, navigation, editing with the keyboard open, large text or TalkBack | [Design and interaction](design.md) |
 | ViewModel, accounts, networking, HTTP on a LAN or persistent storage | [Android architecture](architecture/android.md) |
 | Moments, entries, quick entries, dates and times, timeline, calendar or search filters | [Moments and search](domain/moments.md) |
+| Moving, restoring or permanently deleting device entries | [Local Trash](domain/local-trash.md) |
 | Writing, formatting, drafts, media, the reader gallery or Immich | [Writing and media](features/writing-and-media.md) |
 | Journals, the library, writing prompts, settings or data transfers | [Library and settings](features/library-and-settings.md) |
 | Licensing, original prompts, icons, fonts or third-party software | [Source and distribution notices](licenses/README.md) |

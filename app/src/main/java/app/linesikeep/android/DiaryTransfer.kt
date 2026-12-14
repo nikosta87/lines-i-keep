@@ -7,22 +7,29 @@ import org.json.JSONObject
 internal data class DiaryOffer(
     val owner: String,
     val email: String,
-    val entries: Int,
+    private val sourceIds: List<String>,
     val files: Int,
     val completed: Int = 0,
     val review: PendingPost? = null,
     val reviewLabel: String = "",
-)
+) {
+    val entries get() = sourceIds.size
+
+    // Moving one row to Trash and restoring another can leave the displayed count unchanged.
+    fun matches(remaining: List<Moment>) =
+        remaining.isNotEmpty() && sourceIds.drop(completed) == remaining.map { it.id }
+}
+
+// The live diary decides eligibility. Receipts and unfinished checkpoints never supply source rows.
+internal fun Snapshot.pendingTransfer(history: JSONObject) =
+    moments.filterNot { history.optJSONObject(it.id)?.has("remote") == true }
 
 internal class DiaryTransfer(private val repo: JournalData) {
-    private fun pending(local: Snapshot, history: JSONObject) =
-        local.moments.filterNot { history.optJSONObject(it.id)?.has("remote") == true }
-
     suspend fun offer(email: String): DiaryOffer? = repo.inCurrentAccount {
-        val remaining = pending(repo.deviceDiary(), repo.transferHistory())
+        val remaining = repo.deviceDiary().pendingTransfer(repo.transferHistory())
         if (remaining.isEmpty()) return@inCurrentAccount null
         val destination = email.ifBlank { (repo.api("/users/me") as JSONObject).getString("email") }
-        DiaryOffer(repo.owner, destination, remaining.size, remaining.sumOf { it.photos.size })
+        DiaryOffer(repo.owner, destination, remaining.map { it.id }, remaining.sumOf { it.photos.size })
     }
 
     suspend fun copy(offer: DiaryOffer, progress: (DiaryOffer) -> Unit): Boolean = repo.inCurrentAccount {
@@ -30,8 +37,8 @@ internal class DiaryTransfer(private val repo: JournalData) {
         Outbox.lock.withLock {
             val history = repo.transferHistory()
             val local = repo.deviceDiary()
-            val remaining = pending(local, history)
-            check(remaining.size == offer.entries - offer.completed && remaining.isNotEmpty())
+            val remaining = local.pendingTransfer(history)
+            check(offer.matches(remaining))
             val remote = repo.load()
             require(!remote.cached) { tr(R.string.text_connect_to_the_server_and_refresh_your_journal) }
             val journals = remote.journals.toMutableList()

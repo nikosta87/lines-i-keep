@@ -7,6 +7,7 @@ import android.media.MediaCodec
 import java.nio.ByteBuffer
 import java.io.BufferedInputStream
 import java.io.File
+import java.io.IOException
 import java.io.InputStream
 import java.util.UUID
 
@@ -80,12 +81,19 @@ internal class VoiceTicket(val directory: File, val id: String) {
     companion object {
         // App activities share one process. A refresh or second activity cannot rescue an active recorder.
         val active = mutableSetOf<File>() // guarded by JournalData.photoStorageLock
-        fun pending(directory: File): List<VoiceTicket> = directory.list().orEmpty().mapNotNull { name ->
-            val base = name.removeSuffix(".bak").removeSuffix(".new")
-            if (!base.endsWith(".json")) return@mapNotNull null
-            val id = base.removeSuffix(".json")
-            id.takeIf { runCatching { UUID.fromString(it).toString() == it }.getOrDefault(false) }
-        }.distinct().map { VoiceTicket(directory, it) }.filter { it.metadata !in active }
+        fun pending(directory: File): List<VoiceTicket> = stored(directory).filter { it.metadata !in active }
+
+        // Active tickets also contain edit snapshots and must participate in deletion checks.
+        fun stored(directory: File): List<VoiceTicket> {
+            if (!directory.exists()) return emptyList()
+            val names = directory.list() ?: throw IOException("Cannot inspect voice storage")
+            return names.mapNotNull { name ->
+                val base = name.removeSuffix(".bak").removeSuffix(".new")
+                if (!base.endsWith(".json")) return@mapNotNull null
+                val id = base.removeSuffix(".json")
+                id.takeIf { runCatching { UUID.fromString(it).toString() == it }.getOrDefault(false) }
+            }.distinct().map { VoiceTicket(directory, it) }
+        }
     }
 }
 

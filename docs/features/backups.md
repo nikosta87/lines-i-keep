@@ -6,6 +6,8 @@
 
 **Settings → Backup and restore** works both locally and while signed in. Device backups read the encrypted device diary and local attachments under the shared media lock. Only explicit draft consent adds private drafts and recoverable edits from the legacy `demo` owner. Exclude pending sends, server drafts, unfinished imports, account shelves, credentials and reading caches. Disconnecting or signing in never changes that scope.
 
+[Local Trash](../domain/local-trash.md) stays on this device. Device archives and readable collection exports contain live moments only. Even with private drafts enabled, exclude drafts that edit a moment in Trash. Earlier archives remain unchanged.
+
 [Selected Journiv journals](journiv-backup.md) require a reachable matching account. Use full saved entries and, when selected, verified original media. Report linked and skipped files. The server ZIP under Data transfer can include private drafts and account data. Never use it as input to device restore.
 
 ## Encrypted archive
@@ -28,7 +30,7 @@ Encrypted history tracks a complete copy’s date and destination per device or 
 
 [DiaryRestore](../../app/src/main/java/app/linesikeep/android/DiaryRestore.kt) authenticates the entire file and previews the source, new records, duplicates, attachment totals and omissions. Confirmation reopens the input and compares a SHA-256 fingerprint of the archive and each conflict decision. Reject a replacement file or changed conflict set. The preview holds no diary contents, attachment bytes or password.
 
-Stage media encrypted under the destination Keystore before merging. Existing IDs win. A reused media ID with different contents aborts the merge. Only newly installed files can be removed on rollback. One encrypted device diary write commits the new entries and an optional draft shelf. Replay the shelf before reading or writing device drafts and keep its media referenced through process death. Local edits patch the affected row under the shared lock so an older screen cannot drop newly restored records. Never initiate sign-in, account transfer or upload from an archive.
+Stage media encrypted under the destination Keystore before merging. Existing IDs win. Preview and restore count moments still in Trash and drafts editing them as skipped. Permanent deletion from Trash releases the moment ID for a later restore. A reused media ID with different contents aborts the merge. Only newly installed files can be removed on rollback. One encrypted device diary write commits the new entries and an optional draft shelf. Replay the shelf before reading or writing device drafts and keep its media referenced through process death. Local edits patch the affected row under the shared lock so an older screen cannot drop newly restored records. Never initiate sign-in, account transfer or upload from an archive.
 
 [Readable exports](../../app/src/main/java/app/linesikeep/android/DiaryExport.kt) have a separate contract. The ZIP file contains Markdown, JSON and optional media. The JSON preserves rich-text deltas and attachment references. PDF and plain text are reading copies. CSV summarizes mood and activity data. None of these files are accepted as backup input.
 
