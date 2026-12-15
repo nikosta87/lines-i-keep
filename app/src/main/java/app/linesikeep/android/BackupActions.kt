@@ -24,6 +24,7 @@ import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
+import java.time.format.FormatStyle
 
 internal enum class FileTask { Save, Account, Restore, Verify, Export }
 
@@ -183,7 +184,7 @@ internal fun BackupDialog(
                     }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(!web && target == null, { web = false; target = null }, label = { Text(tr(R.string.backup_files)) })
-                        FilterChip(web, { web = true; target = null }, label = { Text("WebDAV") })
+                        FilterChip(web, { web = true; target = null }, label = { Text(tr(R.string.dest_dav)) })
                         if (!restoring && available.isNotEmpty()) {
                             FilterChip(target != null, { web = false; target = available.first() },
                                 label = { Text(tr(R.string.dest_saved)) })
@@ -291,11 +292,17 @@ internal fun CollectionDialog(model: JournalModel, close: () -> Unit) {
                     DropdownMenuItem({ Text(tr(R.string.text_apply)) }, { journals = false })
                 }
             }
-            OutlinedButton({ period = true }) { Text(dates?.let { "${it.start} – ${it.endInclusive}" } ?: tr(R.string.search_choose_dates)) }
+            OutlinedButton({ period = true }) {
+                Text(dates?.let {
+                    val locale = appLocale()
+                    tr(R.string.backup_date_range, dayLabel(it.start, FormatStyle.MEDIUM, locale),
+                        dayLabel(it.endInclusive, FormatStyle.MEDIUM, locale))
+                } ?: tr(R.string.search_choose_dates))
+            }
             FilterChip(!csv, { csv = false }, label = { Text(tr(R.string.backup_collection)) })
             FilterChip(csv, { csv = true }, label = { Text(tr(R.string.backup_csv)) })
             if (!csv) BackupOption(R.string.backup_media, media) { media = it }
-            Text(tr(R.string.backup_count, size))
+            Text(trQuantity(R.plurals.backup_count, size, size))
             if (pickerFailed) BackupWarning(R.string.backup_picker_expired)
         }
     }, confirmButton = {
@@ -330,7 +337,11 @@ internal fun rememberEntryExport(moment: Moment, model: JournalModel): () -> Uni
                     }
                 }
                 TextButton({ save.launch("Lines-I-Keep-${moment.date}.${format.suffix}") }) {
-                    Text(when (format) { DiaryFormat.Pdf -> "PDF"; DiaryFormat.Markdown -> "Markdown"; else -> tr(R.string.backup_text) })
+                    Text(tr(when (format) {
+                        DiaryFormat.Pdf -> R.string.backup_pdf
+                        DiaryFormat.Markdown -> R.string.backup_markdown
+                        else -> R.string.backup_text
+                    }))
                 }
             }
         }

@@ -7,7 +7,10 @@
     <string name="backup_reminder_private">All device journals, attachments and private drafts</string>
     <string name="backup_reminder_media">%1$s · With attachments</string>
     <string name="backup_reminder_text">%1$s · Attachments optional</string>
-    <string name="backup_reminder_count">Selected journals · %1$d</string>
+    <plurals name="backup_reminder_count">
+        <item quantity="one">%1$d journal selected</item>
+        <item quantity="other">%1$d journals selected</item>
+    </plurals>
     <string name="backup_reminder_last">Last matching backup on %1$s</string>
     <string name="backup_reminder_until">Snoozed until %1$s</string>
     <string name="backup_reminder_problem">Reminders pause until a backup completes successfully.</string>

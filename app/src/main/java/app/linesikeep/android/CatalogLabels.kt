@@ -50,11 +50,15 @@ internal val Mood.label: String get() = when (id) {
     else -> LibrarySection.Moods.labelFor(name)
 }
 
+// Earlier device diaries saved starter titles in the language selected at creation.
 internal val Journal.label: String get() = when {
     id == "personal" && name in setOf("Personal", "Persönlich") -> tr(R.string.text_personal)
     id == "gratitude" && name in setOf("Gratitude", "Dankbarkeit") -> tr(R.string.text_gratitude)
     else -> name
 }
+
+internal fun Journal.matchesLocalTitle(title: String) =
+    name.equals(title, ignoreCase = true) || label.equals(title, ignoreCase = true)
 
 internal fun contextLabel(kind: String, raw: String) =
     if (kind == ContextKind.ACTIVITIES) LibrarySection.Activities.labelFor(raw) else raw

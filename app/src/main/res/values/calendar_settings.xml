@@ -17,7 +17,6 @@
         <item quantity="one">%d-day writing streak</item>
         <item quantity="other">%d-day writing streak</item>
     </plurals>
-    <string name="calendar_selected_date">EEEE, MMMM d</string>
     <string name="calendar_jump">Choose month and year</string>
     <string name="lock_title">Journal lock</string>
     <string name="lock_unlock">Unlock journal</string>

@@ -27,12 +27,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -43,6 +45,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
+import java.time.format.FormatStyle
 
 @Composable
 fun JournalPage(
@@ -117,9 +120,9 @@ fun JournalPage(
             grouped.forEach { (date, entries) ->
                 item(key = "day-$date") {
                     val label = when (date) {
-                        today -> formatDate(today, tr(R.string.text_eeee_mmmm_d))
+                        today -> monthDayLabel(today, weekday = true, locale = appLocale())
                         today.minusDays(1) -> tr(R.string.home_yesterday)
-                        else -> formatDate(date, tr(R.string.text_mmmm_d_yyyy))
+                        else -> dayLabel(date, FormatStyle.LONG, appLocale())
                     }
                     Text(label, Modifier.padding(top = 10.dp, bottom = 3.dp).semantics { heading() },
                         style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -202,6 +205,7 @@ internal fun JournalDialogs(model: JournalModel, choosingJournal: Boolean, creat
 fun InsightsPage(snapshot: Snapshot) {
     val colors = MaterialTheme.colorScheme
     val type = MaterialTheme.typography
+    val locale = appLocale()
     val today = snapshot.todayInJournalZone()
     val week = (6L downTo 0L).map { today.minusDays(it) }
     val thisWeek = snapshot.moments.filter { it.date in week }
@@ -210,8 +214,10 @@ fun InsightsPage(snapshot: Snapshot) {
     Page {
         PageIntroduction(tr(R.string.text_your_writing_rhythm))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StatCard(Modifier.weight(1f), snapshot.moments.count { it.entryId != null }.toString(), tr(R.string.text_entries_652), true)
-            StatCard(Modifier.weight(1f), thisWeek.map(Moment::date).distinct().size.toString(), tr(R.string.text_active_days), false)
+            StatCard(Modifier.weight(1f), displayNumber(snapshot.moments.count { it.entryId != null }, locale),
+                tr(R.string.text_entries_652), true)
+            StatCard(Modifier.weight(1f), displayNumber(thisWeek.map(Moment::date).distinct().size, locale),
+                tr(R.string.text_active_days), false)
         }
         Spacer(Modifier.height(14.dp))
         Surface(shape = MaterialTheme.shapes.extraLarge, color = colors.surfaceContainer) {
@@ -220,18 +226,17 @@ fun InsightsPage(snapshot: Snapshot) {
                 Spacer(Modifier.height(14.dp))
                 val dayCounts = thisWeek.groupingBy(Moment::date).eachCount()
                 val max = dayCounts.values.maxOrNull()?.coerceAtLeast(1) ?: 1
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    week.forEach { date ->
-                        val count = dayCounts[date] ?: 0
-                        Column(Modifier.weight(1f).semantics { contentDescription = tr(R.string.text_moments, formatDate(date, "EEEE"), count) },
-                            horizontalAlignment = Alignment.CenterHorizontally) {
-                            Box(Modifier.fillMaxWidth().height(60.dp), contentAlignment = Alignment.BottomCenter) {
-                                Box(Modifier.width(19.dp).height((5 + 55f * count / max).dp)
-                                    .background(if (count > 0) colors.primary else colors.outlineVariant, CircleShape))
-                            }
-                            Spacer(Modifier.height(6.dp))
-                            Text(formatDate(date, "EE").take(2), style = type.labelMedium)
+                WeekdayRow(week, gap = 6.dp) { date, label, fullName ->
+                    val count = dayCounts[date] ?: 0
+                    val spoken = pluralStringResource(R.plurals.insights_weekday_moments, count, fullName, count)
+                    Column(Modifier.weight(1f).clearAndSetSemantics { contentDescription = spoken },
+                        horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(Modifier.fillMaxWidth().height(60.dp), contentAlignment = Alignment.BottomCenter) {
+                            Box(Modifier.width(19.dp).height((5 + 55f * count / max).dp)
+                                .background(if (count > 0) colors.primary else colors.outlineVariant, CircleShape))
                         }
+                        Spacer(Modifier.height(6.dp))
+                        Text(label, style = type.labelMedium)
                     }
                 }
             }
@@ -252,7 +257,8 @@ fun InsightsPage(snapshot: Snapshot) {
                     LinearProgressIndicator(progress = { count.toFloat() / moodTotal },
                         modifier = Modifier.fillMaxWidth().padding(top = 5.dp))
                 }
-                Spacer(Modifier.width(10.dp)); Text(count.toString(), style = type.labelLarge)
+                Spacer(Modifier.width(10.dp))
+                Text(displayNumber(count, locale), style = type.labelLarge)
             }
         }
     }

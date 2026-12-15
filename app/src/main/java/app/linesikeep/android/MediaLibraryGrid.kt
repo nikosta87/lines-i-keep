@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import java.net.URLEncoder
 import java.time.LocalDate
 import java.time.YearMonth
-import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import kotlinx.coroutines.CancellationException
 import org.json.JSONArray
 import org.json.JSONObject
@@ -113,7 +113,7 @@ private fun MediaBar(
     val all = tr(R.string.home_all_journals)
     val journalName = if (selected == null) all
         else journals.firstOrNull { it.id == selected }?.name ?: tr(R.string.media_grid_missing_journal)
-    val title = month?.format(DateTimeFormatter.ofPattern("LLLL yyyy", appLocale())) ?: tr(R.string.text_media)
+    val title = month?.let { monthYearLabel(it, appLocale()) } ?: tr(R.string.text_media)
     TopAppBar(
         navigationIcon = { IconButton(back) { Mark(Glyph.Back, description = tr(R.string.text_back)) } },
         title = {
@@ -222,7 +222,7 @@ internal fun MediaLibraryGrid(model: JournalModel, back: () -> Unit) {
                 }
                 groups.forEach { (month, media) ->
                     if (month != groups.keys.first()) item(key = "month-$month", span = { GridItemSpan(maxLineSpan) }) {
-                        Text(month.format(DateTimeFormatter.ofPattern("LLLL yyyy", appLocale())), Modifier.padding(top = 12.dp)
+                        Text(monthYearLabel(month, appLocale()), Modifier.padding(top = 12.dp)
                             .semantics { heading() }, style = MaterialTheme.typography.titleLarge)
                     }
                     items(media, key = { it.photo.id }) { item ->
@@ -263,7 +263,7 @@ private fun mediaTypeLabel(photo: JournalPhoto): String = tr(when (photo.mediaKi
 
 private fun mediaLabel(item: LibraryMediaItem): String = item.photo.name.ifBlank {
     tr(R.string.media_grid_date_label, mediaTypeLabel(item.photo),
-        item.date.format(DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).withLocale(appLocale())))
+        dayLabel(item.date, FormatStyle.MEDIUM, appLocale()))
 }
 
 private suspend fun gridThumbnail(model: JournalModel, scope: MediaLibraryScope, photo: JournalPhoto): Bitmap? {

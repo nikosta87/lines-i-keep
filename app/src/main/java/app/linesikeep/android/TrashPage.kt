@@ -14,13 +14,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
-import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 internal data class TrashUndo(val item: TrashedMoment, val tab: Tab)
 
 private fun Moment.trashLabel(): String {
-    val day = date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(appLocale()))
+    val day = dayLabel(date, FormatStyle.MEDIUM, appLocale())
     return title.ifBlank { tr(if (entryId == null) R.string.text_check_in else R.string.text_untitled) } + " · " + day
 }
 
@@ -73,7 +72,7 @@ internal fun TrashPage(model: JournalModel) {
                 var deleting by remember { mutableStateOf(false) }
                 val moment = item.moment
                 val label = moment.trashLabel()
-                val journal = model.snapshot.journals.find { it.id == moment.journalId }?.name
+                val journal = model.snapshot.journals.find { it.id == moment.journalId }?.label
                 TrashCard(label, journal, moment.photos.size, !model.busy,
                     restore = { model.restoreTrash(item) }, delete = { model.clearFailure(); deleting = true })
                 if (deleting) TrashConfirmation(model, moment, permanent = true,

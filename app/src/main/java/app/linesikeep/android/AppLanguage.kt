@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.annotation.StringRes
+import androidx.annotation.PluralsRes
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.app.LocaleManagerCompat
 import androidx.core.content.ContextCompat
@@ -26,6 +27,17 @@ internal fun initWorkerResources(context: Context) {
 
 internal fun tr(@StringRes id: Int, vararg args: Any?): String =
     if (args.isEmpty()) appResources.getString(id) else appResources.getString(id, *args)
+
+internal fun trQuantity(@PluralsRes id: Int, quantity: Int, vararg args: Any?): String =
+    appResources.getQuantityString(id, quantity, *args)
+
+// Keep a regional preference distinct from another variant of the same language.
+internal fun selectedLanguageTag(current: Locale?, supported: List<String>): String? {
+    if (current == null) return ""
+    val selected = current.stripExtensions()
+    return supported.firstOrNull { Locale.forLanguageTag(it) == selected }
+        ?: supported.firstOrNull { it.equals(selected.language, ignoreCase = true) }
+}
 
 internal fun appLocale(): Locale = appResources.configuration.locales[0]
 

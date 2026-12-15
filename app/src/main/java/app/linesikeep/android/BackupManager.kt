@@ -1,5 +1,6 @@
 package app.linesikeep.android
 
+import android.text.format.DateFormat
 import android.view.WindowManager
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.*
@@ -13,8 +14,9 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.text.DateFormat
-import java.util.Date
+import java.time.Instant
+import java.time.ZoneId
+import java.util.Locale
 
 enum class BackupPage(val title: Int) {
     Home(R.string.backup_title), Add(R.string.dest_add), Edit(R.string.dest_edit),
@@ -141,7 +143,17 @@ private fun OneTimeActions(model: JournalModel, targets: List<BackupTarget>, ext
     }
 }
 
-internal fun dateText(time: Long) = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, appLocale()).format(Date(time))
+/** File timestamps, schedules and reminders are device times, independent of the selected journal. */
+internal fun backupTimestamp(time: Long, zone: ZoneId, use24Hour: Boolean, locale: Locale): String =
+    timestampLabel(Instant.ofEpochMilli(time).atZone(zone), use24Hour, locale)
+
+@Composable
+internal fun dateText(time: Long): String {
+    val zone = ZoneId.systemDefault()
+    val use24Hour = DateFormat.is24HourFormat(LocalContext.current)
+    val locale = appLocale()
+    return remember(time, zone, use24Hour, locale) { backupTimestamp(time, zone, use24Hour, locale) }
+}
 
 @Composable
 private fun BackupAttemptWarning(status: BackupStatus, server: Boolean) {
@@ -163,7 +175,7 @@ private fun PlanRow(model: JournalModel, server: Boolean, status: BackupStatus, 
             if (unavailable) BackupWarning(R.string.backup_plan_unavailable)
             if (status.unavailable) BackupWarning(R.string.backup_status_unavailable)
             if (status.last > 0) {
-                val target = status.destination.ifBlank { if (status.web) "WebDAV" else tr(R.string.backup_files) }
+                val target = status.destination.ifBlank { tr(if (status.web) R.string.dest_dav else R.string.backup_files) }
                 Text(tr(R.string.backup_last, dateText(status.last), target))
                 Text(tr(if (status.web) R.string.backup_dav_received else R.string.backup_provider_note))
             }

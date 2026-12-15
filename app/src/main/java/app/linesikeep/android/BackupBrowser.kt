@@ -2,7 +2,6 @@ package app.linesikeep.android
 
 import android.content.Context
 import android.net.Uri
-import android.text.format.DateFormat
 import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
@@ -21,8 +20,6 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import java.time.Instant
-import java.time.ZoneId
 
 @Composable
 internal fun BackupBrowser(model: JournalModel, target: BackupTarget, onInspect: (BackupItem, Boolean) -> Unit) {
@@ -89,7 +86,6 @@ private fun BackupFiles(model: JournalModel, target: BackupTarget, onInspect: (B
         val term = query.trim()
         if (term.isEmpty()) files.orEmpty() else files.orEmpty().filter { it.name.contains(term, ignoreCase = true) }
     }
-    val time = remember(context) { TransferTime(ZoneId.systemDefault(), appLocale(), DateFormat.is24HourFormat(context)) }
     val layout = LocalJournalLayout.current
     Box(Modifier.fillMaxSize().imePadding(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(Modifier.widthIn(max = JournalLayout.ReadingWidth).fillMaxSize(),
@@ -126,7 +122,7 @@ private fun BackupFiles(model: JournalModel, target: BackupTarget, onInspect: (B
                 }
                 if (matching.isEmpty()) item { Text(tr(R.string.backup_browser_no_match)) }
                 items(matching, key = { it.id }) { item ->
-                    BackupFileRow(item, time, target.capabilities, enabled, onInspect, onDelete = { removal = item }) {
+                    BackupFileRow(item, target.capabilities, enabled, onInspect, onDelete = { removal = item }) {
                         pickerError = null
                         val request = BackupRequest.Download(target.id, target.revision, item)
                         if (!download.launch(request) { picker.launch(item.name) }) {
@@ -151,7 +147,7 @@ private fun BackupFiles(model: JournalModel, target: BackupTarget, onInspect: (B
             title = { Text(tr(R.string.backup_browser_delete_title)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    BackupFileDetails(item, time)
+                    BackupFileDetails(item)
                     Text(tr(R.string.backup_browser_delete_warning, target.name))
                 }
             },
@@ -170,8 +166,8 @@ private fun BackupFiles(model: JournalModel, target: BackupTarget, onInspect: (B
 }
 
 @Composable
-private fun BackupFileDetails(item: BackupItem, time: TransferTime) {
-    val date = item.modified?.let { time.format(Instant.ofEpochMilli(it).toString()) } ?: tr(R.string.backup_browser_no_date)
+private fun BackupFileDetails(item: BackupItem) {
+    val date = item.modified?.let { dateText(it) } ?: tr(R.string.backup_browser_no_date)
     val context = LocalContext.current
     val size = item.size?.let { Formatter.formatShortFileSize(context, it) } ?: tr(R.string.backup_browser_no_size)
     Column(Modifier.semantics(mergeDescendants = true) {}) {
@@ -182,14 +178,14 @@ private fun BackupFileDetails(item: BackupItem, time: TransferTime) {
 
 @Composable
 private fun BackupFileRow(
-    item: BackupItem, time: TransferTime, capabilities: Set<BackupCapability>, enabled: Boolean,
+    item: BackupItem, capabilities: Set<BackupCapability>, enabled: Boolean,
     onInspect: (BackupItem, Boolean) -> Unit, onDelete: () -> Unit, onDownload: () -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val readable = BackupCapability.READ in capabilities
     val deletable = BackupCapability.DELETE in capabilities && item.canDelete
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f).padding(vertical = JournalLayout.RowGap)) { BackupFileDetails(item, time) }
+        Box(Modifier.weight(1f).padding(vertical = JournalLayout.RowGap)) { BackupFileDetails(item) }
         if (readable || deletable) Box {
             IconButton(onClick = { expanded = true }, enabled = enabled) {
                 Mark(Glyph.More, description = tr(R.string.library_actions_named, item.name))

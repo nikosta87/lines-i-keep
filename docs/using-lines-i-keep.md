@@ -128,7 +128,7 @@ Use **Refresh photos** to check processing status. For missing thumbnails, open 
 
 ## Language, appearance and privacy
 
-Open **Settings → Writing and appearance → Language** to choose English, German or the system language. On Android 13 and later, this opens the system language settings for Lines I Keep. On Android 8–12, choose the language inside the app. Your entries stay in the language you wrote them in.
+Open **Settings → Writing and appearance → Language** to choose English, German or the system language. On Android 13 and later, this opens the system language settings for Lines I Keep. On Android 8–12, choose the language inside the app. Your entries stay in the language you wrote them in. In the upcoming version, the calendar, built-in journal labels and the New entry widget follow the app language. The widget can use a different language from the home screen. Backup times follow the device clock and time zone.
 
 Choose the app’s Material palette, **Ink blue**, or **Dynamic system colors** under **Settings → Appearance → Color palette** on Android 12 and later. Light and dark appearance, journal typeface and text size can be changed independently. The optional journal lock uses Android device authentication. Daily writing reminders are scheduled locally and can be turned off.
 

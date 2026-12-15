@@ -19,18 +19,46 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.first
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.format.FormatStyle
+import java.time.format.TextStyle
 
 internal data class CalendarMarkers(
     val counts: Map<LocalDate, Int>,
     val moods: Map<LocalDate, List<Mood?>>,
     val colorsEnabled: Boolean,
 )
+
+/** Use one width for the whole week. TalkBack always gets the full weekday, even in narrow columns. */
+@Composable
+internal fun WeekdayRow(
+    week: List<LocalDate>, modifier: Modifier = Modifier, gap: Dp = 0.dp,
+    item: @Composable RowScope.(date: LocalDate, label: String, fullName: String) -> Unit,
+) {
+    val locale = appLocale()
+    val style = MaterialTheme.typography.labelMedium
+    val measurer = rememberTextMeasurer()
+    val labels = remember(week, locale) { week.map { shortWeekday(it, locale) } }
+    val widest = remember(labels, style, measurer) { labels.maxOf { measurer.measure(it, style).size.width } }
+    val spacing = with(LocalDensity.current) { gap.roundToPx() }
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val narrow = widest * week.size + spacing * (week.size - 1) > constraints.maxWidth
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+            week.forEachIndexed { index, date ->
+                val weekday = date.dayOfWeek
+                val label = if (narrow) weekday.getDisplayName(TextStyle.NARROW_STANDALONE, locale) else labels[index]
+                item(date, label, weekday.getDisplayName(TextStyle.FULL_STANDALONE, locale))
+            }
+        }
+    }
+}
 
 @Composable
 internal fun CalendarGrid(
@@ -45,16 +73,14 @@ internal fun CalendarGrid(
     val preferred by rememberUpdatedState(preferredDay)
     val onSelect by rememberUpdatedState(select)
     val onMonth by rememberUpdatedState(chooseMonth)
-    val weekdayNames = listOf(R.string.text_mon, R.string.text_tue, R.string.text_wed, R.string.text_thu,
-        R.string.text_fri, R.string.text_sat, R.string.text_sun)
+    val first = selected.startOfJournalWeek(weekStart)
+    val week = remember(first) { List(7) { first.plusDays(it.toLong()) } }
     val scale = LocalDensity.current.fontScale
     val gutter = if (split) 0.dp else ((LocalJournalLayout.current.width - JournalLayout.MinTouch * 7) / 2).coerceIn(0.dp, 10.dp)
-    Row(Modifier.fillMaxWidth().padding(horizontal = gutter, vertical = if (short) 6.dp else 10.dp)) {
-        repeat(7) { col ->
-            Text(tr(weekdayNames[(weekStart + col) % 7]).take(2), Modifier.weight(1f),
-                textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium,
-                color = scheme.onSurfaceVariant)
-        }
+    WeekdayRow(week, Modifier.padding(horizontal = gutter, vertical = if (short) 6.dp else 10.dp)) { _, label, fullName ->
+        Text(label, Modifier.weight(1f).clearAndSetSemantics { contentDescription = fullName },
+            textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium,
+            color = scheme.onSurfaceVariant)
     }
     // A chip, Today or a restored day owns the initial page. Only a completed swipe changes the date.
     key(compact, weekStart, current) {
@@ -117,7 +143,7 @@ private fun CalendarCell(
         adjacent -> lerp(colors.onSurfaceVariant, colors.surface, .22f)
         else -> colors.onSurface
     }
-    val fullDate = formatDate(date, tr(R.string.text_mmmm_d_yyyy))
+    val fullDate = dayLabel(date, FormatStyle.FULL, appLocale())
     val day = if (today) tr(R.string.calendar_today, fullDate) else fullDate
     val details = listOf(day, pluralStringResource(R.plurals.calendar_month_moments, count, count)) +
         moods.mapNotNull { it?.label }.distinct()
@@ -131,7 +157,7 @@ private fun CalendarCell(
             Column(Modifier.padding(vertical = 3.dp), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center) {
                 Spacer(Modifier.height(6.dp))
-                Text(date.dayOfMonth.toString(), Modifier.clearAndSetSemantics {}, maxLines = 1,
+                Text(displayNumber(date.dayOfMonth, appLocale()), Modifier.clearAndSetSemantics {}, maxLines = 1,
                     style = if (active || today) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
                     fontSize = if (small) 14.sp else 18.sp, lineHeight = if (small) 17.sp else 23.sp)
                 Row(Modifier.height(7.dp), horizontalArrangement = Arrangement.spacedBy(3.dp),

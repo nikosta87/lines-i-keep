@@ -4,8 +4,11 @@
     <string name="text_name_for_new_account">"Name für neues Konto"</string>
     <string name="text_create_account">"Konto erstellen"</string>
     <string name="text_insights">"Einblicke"</string>
-    <string name="text_days">"%1$s Tage"</string>
-    <string name="text_entries_words">Einträge: %1$s · Wörter: %2$s</string>
+    <plurals name="text_days">
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tage</item>
+    </plurals>
+    <string name="text_entries_words">Einträge: %1$d · Wörter: %2$d</string>
     <string name="text_moods_during_this_period">"Stimmungen im Zeitraum"</string>
     <string name="text_no_check_ins_during_this_period">"Keine Check-ins in diesem Zeitraum."</string>
     <string name="text_entire_history">"Gesamter Verlauf"</string>
@@ -21,13 +24,6 @@
     <string name="text_display_name">"Anzeigename"</string>
     <string name="text_time_zone">"Zeitzone"</string>
     <string name="text_start_of_the_week">"Wochenbeginn"</string>
-    <string name="text_mon">"Mo"</string>
-    <string name="text_tue">"Di"</string>
-    <string name="text_wed">"Mi"</string>
-    <string name="text_thu">"Do"</string>
-    <string name="text_fri">"Fr"</string>
-    <string name="text_sat">"Sa"</string>
-    <string name="text_sun">"So"</string>
     <string name="text_system_time">"Systemzeit"</string>
     <string name="text_12_hour">"12 Std."</string>
     <string name="text_24_hour">"24 Std."</string>
@@ -89,7 +85,6 @@
     <string name="text_choose_photos_from_your_immich_library_through_journiv">"Fotos und Videos aus deiner Immich-Mediathek über Journiv auswählen."</string>
     <string name="text_load_status">"Status laden"</string>
     <string name="text_connected">"Verbunden"</string>
-    <string name="text_mmmm_d_yyyy">"d. MMMM yyyy"</string>
     <string name="text_last_synced_on">"Zuletzt synchronisiert am %1$s"</string>
     <string name="text_import_mode">"Importmodus"</string>
     <string name="text_sync">"Synchronisieren"</string>
@@ -245,7 +240,6 @@
     <string name="text_create">"Erstellen"</string>
     <string name="text_calendar">"Kalender"</string>
     <string name="text_today">"Heute"</string>
-    <string name="text_moments">"%1$s, %2$s Momente"</string>
     <string name="text_entry">"Eintrag"</string>
     <string name="text_could_not_load_this_day">"Dieser Tag konnte nicht geladen werden."</string>
     <string name="text_no_moments_for_this_day_yet">"Noch kein Eintrag für diesen Tag."</string>
@@ -275,7 +269,6 @@
     <string name="text_your_password_and_journal_entries_will_be_sent">"Passwort und Tagebucheinträge werden unverschlüsselt übertragen. Nutze ein vertrauenswürdiges WLAN."</string>
     <string name="text_signing_in">"Anmeldung läuft …"</string>
     <string name="text_sign_in">"Anmelden"</string>
-    <string name="text_eeee_mmmm_d_yyyy">"EEEE, d. MMMM yyyy"</string>
     <string name="text_moment">"Moment"</string>
     <string name="text_could_not_load_photos">"Fotos konnten nicht geladen werden."</string>
     <string name="text_reload_photos">"Fotos neu laden"</string>
@@ -321,12 +314,10 @@
     <string name="opening_diary">Tagebuch wird geöffnet …</string>
     <string name="text_loading_moments">"Momente werden geladen …"</string>
     <string name="text_navigation">"Navigation"</string>
-    <string name="text_eeee_mmmm_d">"EEEE, d. MMMM"</string>
     <string name="text_continue_draft">"Entwurf fortsetzen"</string>
     <string name="text_last_recorded">"Zuletzt erfasst"</string>
     <string name="text_unpin">"Pin lösen"</string>
     <string name="text_pin">"Anheften"</string>
-    <string name="text_mmm_d">"d. MMM"</string>
     <string name="text_pinned">"Angeheftet"</string>
     <string name="text_microphone_permission_required">"Mikrofonfreigabe fehlt."</string>
     <string name="text_camera">"Kamera"</string>

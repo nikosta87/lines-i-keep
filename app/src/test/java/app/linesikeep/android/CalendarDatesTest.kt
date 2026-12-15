@@ -2,6 +2,7 @@ package app.linesikeep.android
 
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 import org.junit.Assert.*
 import org.junit.Test
@@ -20,10 +21,29 @@ class CalendarDatesTest {
         }
     }
 
-    @Test fun chipLabelsAreThreeLettersInTheAppLanguage() {
-        fun labels(locale: Locale) = (1..12).joinToString(" ") { monthAbbreviation(YearMonth.of(2026, it), locale) }
-        assertEquals("Jan Feb Mär Apr Mai Jun Jul Aug Sep Okt Nov Dez", labels(Locale.GERMAN))
-        assertEquals("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec", labels(Locale.ENGLISH))
+    @Test fun monthChipsPreserveStandaloneSpellingPunctuationAndNumbers() {
+        val months = (1..12).map { YearMonth.of(2026, it) }
+        for (locale in listOf(Locale.ENGLISH, Locale.GERMAN, Locale.FRENCH, Locale.JAPANESE, Locale.forLanguageTag("ar"))) {
+            val labels = months.map { monthAbbreviation(it, locale) }
+            val format = DateTimeFormatter.ofPattern("LLL", locale)
+            assertEquals(months.map { it.format(format) }, labels)
+            assertEquals(12, labels.distinct().size)
+        }
+        assertEquals("Jan", monthAbbreviation(months.first(), Locale.ENGLISH))
+        assertEquals("12月", monthAbbreviation(months.last(), Locale.JAPANESE))
+    }
+
+    @Test fun weekdayLabelsKeepTheFullLocalAbbreviationAcrossTheYearBoundary() {
+        val monday = LocalDate.of(2026, 12, 28)
+        val week = (0L..6L).map { monday.plusDays(it) }
+        for (locale in listOf(Locale.ENGLISH, Locale.GERMAN, Locale.forLanguageTag("pt-BR"), Locale.JAPANESE)) {
+            val labels = week.map { shortWeekday(it, locale) }
+            val format = DateTimeFormatter.ofPattern("ccc", locale)
+            assertEquals(week.map { it.format(format) }, labels)
+            assertEquals(7, labels.distinct().size)
+        }
+        assertEquals("Mon", shortWeekday(monday, Locale.ENGLISH))
+        assertEquals("月", shortWeekday(monday, Locale.JAPANESE))
     }
 
     @Test fun swipingAcrossFebruaryKeepsTheOriginalOrdinal() {

@@ -205,7 +205,7 @@ internal fun CalendarPage(
                             CalendarHandle(compact, ::toggle)
                             FlowRow(Modifier.fillMaxWidth().padding(horizontal = margin), horizontalArrangement = Arrangement.SpaceBetween,
                                 itemVerticalAlignment = Alignment.CenterVertically) {
-                                Text(formatDate(date, tr(R.string.calendar_selected_date)),
+                                Text(monthDayLabel(date, weekday = true, locale = appLocale()),
                                     Modifier.padding(end = 5.dp).semantics {
                                         heading()
                                         if (active) liveRegion = LiveRegionMode.Polite
@@ -289,7 +289,7 @@ private fun CalendarEntry(
                     TimelineMedia(moment, model, !model.busy)
                     if (photo == null && moment.mediaCount > 0 && moment.photos.none { it.mediaKind in setOf("video", "audio") }) {
                         Mark(Glyph.Photo, description = tr(R.string.text_media), size = 16)
-                        Text(moment.mediaCount.toString(), style = type.labelMedium)
+                        Text(displayNumber(moment.mediaCount, appLocale()), style = type.labelMedium)
                     }
                 }
             }

@@ -2,7 +2,14 @@ plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.plugin.compose'
 }
-def supportedLanguages = ['en', 'de']
+// Keep Android's language settings and the pre-Android 13 picker in sync.
+def supportedLanguages = file('supported-locales.txt').readLines('UTF-8').collect { it.trim() }.findAll { it }
+// AAPT uses resource qualifiers, while Android's language picker uses BCP 47 tags.
+def localeQualifiers = supportedLanguages.collect { tag ->
+    if (tag ==~ /[a-z]{2,3}/) return tag
+    if (tag ==~ /[a-z]{2,3}-[A-Z]{2}/) return tag.replace('-', '-r')
+    return 'b+' + tag.replace('-', '+')
+}
 // Keep disposable development keys separate from the release signing identity.
 def devStore = rootProject.file('.gradle/lines-i-keep-debug.keystore')
 def createDebugStore = tasks.register('createDebugStore', Exec) {
@@ -17,7 +24,7 @@ tasks.matching { it.name == 'validateSigningDebug' || it.name == 'validateSignin
 android {
     androidResources {
         generateLocaleConfig = true
-        localeFilters.addAll(supportedLanguages)
+        localeFilters.addAll(localeQualifiers)
     }
     namespace 'app.linesikeep.android'
     compileSdk 37

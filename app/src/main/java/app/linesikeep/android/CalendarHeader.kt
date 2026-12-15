@@ -15,6 +15,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import java.time.YearMonth
+import java.time.format.TextStyle
 
 @Composable
 internal fun CalendarHeader(
@@ -23,6 +24,8 @@ internal fun CalendarHeader(
 ) {
     val scheme = MaterialTheme.colorScheme
     val type = MaterialTheme.typography
+    val locale = appLocale()
+    val monthYear = remember(month, locale) { monthYearLabel(month, locale) }
     var showMenu by remember { mutableStateOf(false) }
     val switchLabel = tr(if (compact) R.string.month_expand else R.string.month_compact)
     val scale = LocalDensity.current.fontScale
@@ -37,10 +40,12 @@ internal fun CalendarHeader(
         }
         val heading: @Composable () -> Unit = {
             Column(Modifier.clickable(role = Role.Button, onClickLabel = switchLabel, onClick = toggle)
-                .semantics { heading() }.padding(start = JournalLayout.SectionGap, top = if (short) 6.dp else 12.dp, bottom = 8.dp)) {
-                Text(month.year.toString(), style = type.titleSmall, color = scheme.primary)
+                .clearAndSetSemantics { heading(); contentDescription = monthYear }
+                .padding(start = JournalLayout.SectionGap, top = if (short) 6.dp else 12.dp, bottom = 8.dp)) {
+                Text(displayNumber(month.year, locale), style = type.titleSmall, color = scheme.primary)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(formatDate(month.atDay(1), "LLLL"), style = size, modifier = Modifier.weight(1f, fill = false))
+                    Text(month.month.getDisplayName(TextStyle.FULL_STANDALONE, locale), style = size,
+                        modifier = Modifier.weight(1f, fill = false))
                     Spacer(Modifier.width(5.dp))
                     Mark(if (compact) Glyph.Down else Glyph.Up, size = 17)
                 }
@@ -55,7 +60,7 @@ internal fun CalendarHeader(
                         Mark(Glyph.More, description = tr(R.string.calendar_options))
                     }
                     DropdownMenu(showMenu, onDismissRequest = { showMenu = false }) {
-                        Text(formatDate(month.atDay(1), "LLLL yyyy"), Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        Text(monthYear, Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                             style = type.titleMedium)
                         if (counts != null) {
                             val total = counts.values.sum()
