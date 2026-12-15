@@ -60,7 +60,7 @@ The project started as an Android client for Journiv. Lines I Keep became an ind
 | --- | --- | --- |
 | Writing or adding a photo | [Design](design.md) and [writing](features/writing-and-media.md) | Editor selection, undo, draft, media references and reopened entry |
 | Timeline, search or calendar | [Moments and search](domain/moments.md) | Date boundaries, loaded pages, filter combinations and offline results |
-| Account, language or library | [Settings](features/library-and-settings.md) | Owner changes, both resource sets, custom labels and stored keys |
+| Account, language or library | [Settings](features/library-and-settings.md) and [localization](features/localization.md) | Owner changes, enabled resource sets, custom labels and stored keys |
 | Sync, network or background work | [Architecture](architecture/android.md) | Shared transport, current session, outstanding tickets and reconciliation |
 | Backup or restore | [Device data](features/backups.md) and [privacy](../SECURITY.md) | Source ownership, archive reader, commit, rollback and offline recovery |
 | Dependencies or assets | [Distribution notices](licenses/README.md) | Provenance, license inventory, runtime sources and packaged notices |
