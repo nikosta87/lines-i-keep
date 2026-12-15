@@ -415,10 +415,7 @@ private fun effectivePlace(input: WritingSession, current: JSONObject?): JSONObj
     input.additions.lastOrNull { it.kind == ContextKind.PLACE }?.let { change ->
         return if (change.remove) null else change.data?.let(::JSONObject)
     }
-    val place = current?.optJSONObject("location_json")?.let { JSONObject(it.toString()) } ?: JSONObject()
-    if (current != null && !current.isNull("latitude") && !current.isNull("longitude"))
-        place.put("latitude", current.getDouble("latitude")).put("longitude", current.getDouble("longitude"))
-    return place.takeIf { it.length() > 0 }
+    return current?.momentLocation()
 }
 
 private fun stagePlace(input: WritingSession, place: JSONObject?) {

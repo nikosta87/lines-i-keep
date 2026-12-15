@@ -91,6 +91,28 @@ class JournivBackupTest {
         assertNotEquals(ids(result), ids(read(account.copy(owner = "two"))))
     }
 
+    @Test fun restoredPlacesKeepNamesAndSeparateCoordinatesWithoutChangingServerRows() = runBlocking {
+        val name = JSONObject().put("name", "Berlin")
+        val result = read(account.copy(media = false), fetch = { path ->
+            fixture(path).also { response ->
+                if (path.startsWith("/moments?")) {
+                    val row = (response as JSONObject).getJSONArray("items").getJSONObject(0)
+                    if (row.getString("id") == first) {
+                        row.put("location_json", name).put("latitude", 52.52).put("longitude", 13.405)
+                    } else row.put("location_json", JSONObject().put("name", "Home"))
+                }
+            }
+        })
+        val (city, home) = result.manifest.getJSONArray("moments").objects().map { it.toMoment() }
+        assertEquals("Berlin", city.place)
+        val coordinates = JSONObject(checkNotNull(city.placeJson))
+        assertEquals(52.52, coordinates.getDouble("latitude"), 0.0)
+        assertEquals(13.405, coordinates.getDouble("longitude"), 0.0)
+        assertEquals(1, name.length())
+        assertEquals("Home", home.place)
+        assertNull(home.placeJson)
+    }
+
     @Test fun textOnlySkipsMediaReadsAndProducesRestorableEncryptedArchive() = runBlocking {
         val result = read(account.copy(media = false)) { error("Unexpected attachment request") }
         assertTrue(requests.none { it.endsWith("/media") })
