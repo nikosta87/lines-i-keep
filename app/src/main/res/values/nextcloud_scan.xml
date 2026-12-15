@@ -1,0 +1,8 @@
+<resources>
+    <string name="nextcloud_scanner_title">Scan a Nextcloud app password</string>
+    <string name="nextcloud_scanner_hint">Center the QR code from your Nextcloud security settings in the frame. The code is read on this device.</string>
+    <string name="nextcloud_scanner_denied">To scan a code, allow camera access. You can also enter the details manually.</string>
+    <string name="nextcloud_scanner_unavailable">Camera unavailable. Try again or enter the details manually.</string>
+    <string name="nextcloud_scanner_invalid">This QR code does not contain a Nextcloud app password, username and HTTPS server. Try another code or enter the details manually.</string>
+    <string name="camera_capture_permission">Allow camera access to take photos or record video.</string>
+</resources>

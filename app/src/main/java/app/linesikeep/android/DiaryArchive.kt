@@ -9,13 +9,19 @@ import java.util.UUID
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
-internal data class ArchiveKey(val salt: ByteArray, val secret: ByteArray) {
+// A data class would print the derived key in its generated toString().
+internal class ArchiveKey(val salt: ByteArray, val secret: ByteArray) {
+    init {
+        require(salt.size == 16 && secret.size == 32)
+    }
+
     companion object {
         fun derive(password: String, salt: ByteArray = randomBytes(16)): ArchiveKey {
             require(password.isNotBlank() && salt.size == 16)
-            val spec = PBEKeySpec(password.toCharArray(), salt, 600_000, 256)
+            val chars = password.toCharArray()
+            val spec = try { PBEKeySpec(chars, salt, 600_000, 256) } finally { chars.fill('\u0000') }
             return try {
-                ArchiveKey(salt, SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded)
+                ArchiveKey(spec.salt, SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded)
             } finally { spec.clearPassword() }
         }
     }
@@ -71,11 +77,17 @@ internal object DiaryArchive {
             val length = data.readInt()
             require(length in 1..MAX_MANIFEST)
             val manifest = JSONObject(ByteArray(length).also(data::readFully).decodeToString(throwOnInvalidSequence = true))
-            require(manifest.getInt("version") == 1)
+            // Android's getInt also accepts numeric strings and truncates fractional values.
+            require(manifest.get("version") == 1)
+            manifest.getJSONArray("journals")
             val ids = mediaIds(manifest)
             val list = manifest.getJSONArray("files")
             require(list.length() == ids.size)
-            val ordered = List(list.length()) { list.getString(it) }
+            val ordered = List(list.length()) { index ->
+                val id = list.get(index)
+                require(id is String)
+                id
+            }
             require(ordered.toSet() == ids)
             for (id in ordered) {
                 val chunks = ChunkInput(data)
@@ -113,7 +125,9 @@ internal object DiaryArchive {
     fun mediaIds(contents: JSONObject): Set<String> {
         val refs = LocalPhotoReferences()
         contents.getJSONArray("moments").objects().forEach(refs::collectMoment)
-        refs.collectShelf(contents.getJSONObject("shelf"))
+        val shelf = contents.getJSONObject("shelf")
+        if (shelf.has("draft_schema")) require(shelf.get("draft_schema") == 2)
+        refs.collectShelf(shelf)
         require(refs.ids.size <= 100_000)
         refs.ids.forEach { require(UUID.fromString(it).toString() == it) }
         return refs.ids

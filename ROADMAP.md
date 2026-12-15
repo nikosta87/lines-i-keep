@@ -8,14 +8,28 @@ Lines I Keep is a standalone Android diary. Core writing, local storage, reading
 
 ### Implemented behavior
 
-1. [x] [Settings](app/src/main/java/app/linesikeep/android/BackupActions.kt) separates the device diary from selected account journals. The existing server ZIP remains under Data transfer.
+1. [x] [Settings](app/src/main/java/app/linesikeep/android/BackupManager.kt) separates the device diary from selected account journals. The existing server ZIP remains under Data transfer.
 2. [x] A device backup works while signed in. It includes local attachments and optionally private device drafts. Account shelves, pending sends, cached records and credentials stay out.
 3. [x] [Journiv backup](docs/features/journiv-backup.md) reads saved entries from selected active journals and optionally downloads originals. Missing and linked media are reported separately. A server ZIP can include private drafts and account information even with a journal filter.
-4. [x] [Weekly backups](app/src/main/java/app/linesikeep/android/BackupSchedule.kt) keep the existing device plan across sign-in and restart. A separate account plan requires explicit consent and pauses for other logins.
+4. [x] [Backup plans](app/src/main/java/app/linesikeep/android/BackupSchedule.kt) keep the existing device plan across sign-in and restart. A separate account plan requires explicit consent and pauses for other logins.
 5. [x] [Device recovery](app/src/main/java/app/linesikeep/android/DiaryRestore.kt) authenticates old and new `LIK-backup-1` archives. Review additions and conflicts before confirming. Revalidate the file and conflict decisions before committing. Keep current entries and drafts without signing in or uploading.
 6. [x] Settings shows the time and destination of the last complete copy per source. A failed or partial attempt preserves that result. A document provider write still needs a separate cloud sync check.
 
-### Verification · 14 December 2026
+### Backup management · implemented for review
+
+- [x] [Manage destinations](docs/features/backup-management.md) separately from plans. Test, edit and remove saved folders. Reuse an app password or replace it for linked plans. Migrate existing weekly jobs without losing their keys or grants.
+- [x] [Register providers](app/src/main/java/app/linesikeep/android/BackupProviders.kt) with supported actions, setup and storage operations. Initial options are Nextcloud, Android folders and HTTPS WebDAV.
+- [x] Scan a Nextcloud app-password QR code locally or enter credentials manually. Confirm the login and server before applying a scan. [Suggest the WebDAV URL](docs/features/backup-management.md#destinations) and preserve custom folders.
+- [x] Configure one plan per source. Back up manually, daily, weekly or every 30 days. Show the previous complete copy and earliest next scheduled run when available. Change the backup password for future files.
+- [x] [Browse the selected folder](docs/features/backup-management.md#files-in-a-folder) for direct `.lik` files, including files created elsewhere. Filter by name, verify, review a restore, download ciphertext or confirm deletion where supported.
+
+### Backup management checks · 14 December 2026
+
+- **JVM.** All 180 tests passed. They cover provider permissions, URL and QR handling, stale jobs and picker requests. Debug, unsigned release and Android test APKs built. Distribution verification checked 15 notices. Lint passed with an update advisory for the test dependency `org.json` in both variants.
+- **Simulated Android.** An isolated Robolectric API 36 harness exercised encrypted catalog migration, interruption recovery, failed and successful login changes, backup key rotation and manual runs. English and narrow German dark-mode screens showed a file from another device using two HTTPS folder probes and no file download. Additional checks covered filtering, a byte-for-byte download, password verification, plan creation, a second upload with a new filename and restore preview after simulated lock teardown during file selection. These checks used synthetic data, a substitute key provider and a test TLS endpoint. Simulated Camera2 checks on API 36 and 37 covered invalid codes, retry, denial, pause and successful scanning.
+- **Isolated providers.** A simulated Android document provider exercised folder operations. Loopback [WsgiDAV and rclone checks](docs/verification/webdav-files.md#local-compatibility-checks) covered encrypted file transfers, listings and deletion. A concurrent change can still race deletion on providers that ignore conditional requests.
+
+### Earlier backup candidate checks · 14 December 2026
 
 - **JVM.** All 150 unit tests passed, including ownership, legacy scope, incomplete copies, signed originals, cursor handling and stale journal counts. Debug, unsigned release and Android test APKs built. Lint found no errors. Both variants reported an available update for the test dependency `org.json`. Release credits and packaged notices passed verification.
 - **Simulated Android.** An isolated Robolectric API 36 harness reproduced the hidden settings group on the previous checkout. It verified the new controls locally and under simulated online and cached sessions in English and German, including a narrow dark screen. It also checked draft opt-in, preview gating, separate histories, registration recovery, a damaged schedule, draft replay, changed files and conflicts, failed commits and saving from an older editor. These temporary checks used a substitute key provider. They did not run the Android instrumentation suite or the unrelated PDF assertion.
@@ -25,7 +39,8 @@ Lines I Keep is a standalone Android diary. Core writing, local storage, reading
 ### Acceptance checks still open
 
 - [ ] Run the [device tests](docs/features/backups.md#verification) across supported Android versions. Restore a real 2.1.2 file and a new file offline on a second installation with a distinct Keystore. Check the draft shelf and attachments after process death. Repeat with large text and TalkBack.
-- [ ] Verify actual weekly runs across reboot, sign-in, sign-out, account switches and restricted battery use. Exercise low storage, revoked access, interrupted transfers and a shared folder. Retrieve the last good copy independently.
+- [ ] Verify actual periodic runs across reboot, sign-in, sign-out, account switches and restricted battery use. Exercise low storage, revoked access, interrupted transfers and a shared folder. Retrieve the last good copy independently.
+- [ ] Check the camera, app-password renewal, filename filtering and encrypted download on a physical device. Return from the file picker with Journal lock enabled. Test a read-only share, a changed file and a revoked login.
 - [ ] Test live storage providers and linked Immich media with dedicated test accounts. Keep provider receipts, remote delivery and verified recovery separate.
 
 ## Android 2.1.2 · Released 14 December 2026
@@ -43,6 +58,6 @@ Lines I Keep is a standalone Android diary. Core writing, local storage, reading
 ## Further verification and product ideas
 
 - Check Google Drive and Nextcloud on physical devices, including background jobs with restricted battery use, revoked grants and full storage. Validate the server integration with a dedicated test account.
-- Arrange an independent review of backup parsing and key handling. Keep the third-party inventory current with every dependency or asset change.
+- The [device backup review](docs/features/backup-review.md) covers archive parsing and key handling. All 141 JVM tests passed. An external cryptography review remains open. Keep the third-party inventory current with every dependency or asset change.
 - Evaluate a local trash folder with undo and backup-age reminders.
 - Keep OIDC sign-in as a separate, deferred project.

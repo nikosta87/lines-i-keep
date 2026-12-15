@@ -5,11 +5,53 @@ import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
 import java.io.ByteArrayOutputStream
+import java.io.DataOutputStream
 import java.io.File
 import java.time.LocalDate
 import java.util.zip.ZipInputStream
 
 class BackupTest {
+    @Test fun archiveKeyRequiresTheFormatSizesAndKeepsKeyBytesOutOfDiagnostics() {
+        val salt = randomBytes(16)
+        val secret = randomBytes(32)
+        val key = ArchiveKey(salt, secret)
+        assertFalse(key.toString().contains(secret.contentToString()))
+        assertThrows(IllegalArgumentException::class.java) { ArchiveKey(salt.copyOf(15), secret) }
+        assertThrows(IllegalArgumentException::class.java) { ArchiveKey(salt, secret.copyOf(33)) }
+    }
+
+    @Test fun authenticatedManifestRequiresExactVersionNumbers() {
+        val password = "only test data"
+        val salt = ByteArray(16) { 7 }
+        val key = ArchiveKey.derive(password, salt)
+        salt.fill(0)
+        assertArrayEquals(ByteArray(16) { 7 }, key.salt)
+        val shelf = DraftShelf(emptyList(), null).json()
+        val data = JSONObject().put("moments", JSONArray()).put("journals", JSONArray())
+            .put("files", JSONArray()).put("shelf", shelf)
+        fun encoded(version: Any): ByteArray {
+            val out = ByteArrayOutputStream()
+            val header = "LIK-backup-1\n".encodeToByteArray() + key.salt
+            out.write(header)
+            DataOutputStream(streamingCipher(key.secret).newEncryptingStream(out, header)).use {
+                val bytes = data.put("version", version).toString().encodeToByteArray()
+                it.writeInt(bytes.size)
+                it.write(bytes)
+                it.writeInt(0x4c494b31)
+            }
+            return out.toByteArray()
+        }
+        assertEquals(1, DiaryArchive.read(encoded(1).inputStream(), password, File(".")).get("version"))
+        for (invalid in listOf("1", 1.5)) {
+            val bytes = encoded(invalid)
+            assertThrows(IllegalArgumentException::class.java) { DiaryArchive.read(bytes.inputStream(), password, File(".")) }
+        }
+        for (invalid in listOf("2", 2.5)) {
+            shelf.put("draft_schema", invalid)
+            assertThrows(IllegalArgumentException::class.java) { DiaryArchive.mediaIds(data) }
+        }
+    }
+
     @Test fun davRequiresHttpsAndUsesOneChildAndNonJournalCredentials() {
         val url = "https://backup.example/remote.php/dav/files/me/Diary/"
         val target = BackupDav(url, "me", "example")

@@ -171,7 +171,11 @@ fun SettingsPage(model: JournalModel, insights: () -> Unit, login: () -> Unit) {
                 SettingsLink(Glyph.Lock, tr(R.string.text_sign_out), enabled = !model.busy) { dialog = SettingsDialog.SignOut }
             }
         }
-        BackupActions(model)
+        SettingsGroup(tr(R.string.backup_settings_group)) {
+            SettingsLink(Glyph.Lock, tr(R.string.backup_title), tr(R.string.backup_settings_hint), !model.busy) {
+                model.overlay = Overlay.Backups()
+            }
+        }
         if (server == null) SettingsGroup(tr(R.string.optional_sync)) {
             SettingsLink(Glyph.Refresh, tr(R.string.connect_to_journiv), tr(R.string.optional_sync_detail),
                 enabled = !model.busy, click = login)

@@ -141,6 +141,10 @@ sealed interface Overlay {
     data object Insights : Overlay
     data object Login : Overlay
     data object Immich : Overlay
+    data class Backups(
+        val page: BackupPage = BackupPage.Home, val id: String? = null,
+        val revision: String? = null, val parent: Backups? = null,
+    ) : Overlay
     data class Read(val moment: Moment) : Overlay
     data class Write(
         val date: LocalDate,
@@ -172,6 +176,7 @@ private fun JournalApp(model: JournalModel) {
             model.clearFailure()
             model.overlay = when (overlay) {
                 is Overlay.Library -> overlay.parent
+                is Overlay.Backups -> overlay.parent
                 is Overlay.Context -> Overlay.Read(overlay.moment)
                 is Overlay.Read -> model.readParent
                 else -> null
@@ -277,6 +282,7 @@ private fun JournalApp(model: JournalModel) {
                     is Overlay.Context -> UtilityBar(tr(R.string.text_moment_details), closeOverlay)
                     Overlay.Insights -> UtilityBar(tr(R.string.text_insights), closeOverlay)
                     Overlay.Login -> UtilityBar(tr(R.string.connect_to_journiv), closeOverlay)
+                    is Overlay.Backups -> UtilityBar(tr(overlay.page.title), closeOverlay)
                     Overlay.Immich -> UtilityBar("Immich", closeOverlay)
                     is Overlay.Read -> EntryBar(overlay.moment.date, closeOverlay, showWeekday = true,
                         dateEnabled = canWrite && model.canOpenEditor(overlay.moment),
@@ -378,6 +384,7 @@ private fun JournalApp(model: JournalModel) {
                         is Overlay.Library -> key(overlay) { LibraryPage(model, overlay, closeOverlay) }
                         is Overlay.Context -> key(overlay.moment.id) { MomentContextPage(model, overlay.moment) }
                         Overlay.Login -> LoginPage(model)
+                        is Overlay.Backups -> key(model.workspaceVersion, model.backupOwner) { BackupManager(model, overlay) }
                         Overlay.Immich -> ImmichSettings(model)
                         is Overlay.Read -> ReadPage(overlay.moment, snapshot, model, model.busy)
                         is Overlay.Write -> key(overlay) { WritePage(overlay, model) }

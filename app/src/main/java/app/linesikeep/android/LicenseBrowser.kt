@@ -24,6 +24,7 @@ internal val licenseDocuments = linkedMapOf(
     "lucide" to "Lucide & Feather · ISC / MIT",
     "Tailwind-MIT" to "Tailwind CSS · MIT",
     "Protobuf-33.6" to "Protobuf · BSD",
+    "ZXing-Barcode4J" to "ZXing Core · Barcode4J",
     "OkHttp-PSL" to "Public Suffix List",
     "MPL-2.0" to "Mozilla Public License 2.0",
     "Unicode-3.0" to "Unicode · IDNA",

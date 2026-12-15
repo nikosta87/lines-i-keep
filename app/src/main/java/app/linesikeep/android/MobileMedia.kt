@@ -50,6 +50,25 @@ fun CaptureActions(model: JournalModel, enabled: Boolean, compactAudio: Boolean 
     }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture(), ::finishCapture)
     val video = rememberLauncherForActivityResult(ActivityResultContracts.CaptureVideo(), ::finishCapture)
+    // Declaring CAMERA for QR scanning also makes it mandatory for delegated capture.
+    var pendingCapture by remember(session) { mutableStateOf<String?>(null) }
+    val capture = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
+        val extension = pendingCapture ?: return@rememberLauncherForActivityResult
+        pendingCapture = null
+        if (!allowed) { error = tr(R.string.camera_capture_permission); return@rememberLauncherForActivityResult }
+        if (model.editor !== session || !enabled || model.recordingVoice) return@rememberLauncherForActivityResult
+        val f = file(extension)
+        path = f.path
+        try {
+            if (extension == ".mp4") video.launch(uri(f)) else camera.launch(uri(f))
+        } catch (_: ActivityNotFoundException) {
+            finishCapture(false)
+            error = tr(R.string.text_no_camera_app_available)
+        } catch (_: SecurityException) {
+            finishCapture(false)
+            error = tr(R.string.camera_capture_permission)
+        }
+    }
     val files = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let { model.pickPhotos(listOf(it)) } }
     val microphone = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
         if (!allowed) { error = tr(R.string.text_microphone_permission_required); return@rememberLauncherForActivityResult }
@@ -79,10 +98,10 @@ fun CaptureActions(model: JournalModel, enabled: Boolean, compactAudio: Boolean 
             val cameraExtension = if (formats?.permits("photo.jpg") == false && formats.permits("photo.jpeg")) ".jpeg" else ".jpg"
             listOf(tr(R.string.text_camera) to cameraExtension, tr(R.string.text_record_video) to ".mp4").forEach { (label, ext) ->
                 TextButton({
-                    val f = file(ext); path = f.path
-                    try { if (ext == cameraExtension) camera.launch(uri(f)) else video.launch(uri(f)) }
-                    catch (_: ActivityNotFoundException) { finishCapture(false); error = tr(R.string.text_no_camera_app_available) }
-                }, enabled = enabled && formats?.permits("capture$ext") != false) { Text(label) }
+                    error = ""
+                    pendingCapture = ext
+                    capture.launch(Manifest.permission.CAMERA)
+                }, enabled = enabled && pendingCapture == null && formats?.permits("capture$ext") != false) { Text(label) }
             }
             TextButton({ microphone.launch(Manifest.permission.RECORD_AUDIO) }, enabled = enabled && canRecord) { Text(tr(R.string.text_voice_memo)) }
         } else {

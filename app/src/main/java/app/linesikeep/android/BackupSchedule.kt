@@ -57,9 +57,17 @@ internal data class BackupOverview(
     val deviceUnavailable: Boolean, val accountUnavailable: Boolean,
 )
 
+// AtomicFile can log a failed rename without throwing. Reopen under the plan lock before
+// dropping legacy credentials, releasing a grant or replacing a WorkManager job.
+internal fun EncryptedFile.writeBackupSettings(settings: JSONObject) {
+    write(settings)
+    check(read()?.toString() == settings.toString())
+}
+
 internal object BackupPlan {
     private val changes = MutableStateFlow(0L)
     val revision: StateFlow<Long> = changes
+    @Synchronized fun changed() { changes.value++ }
     private fun work(server: Boolean) = if (server) "weekly-journiv-backup" else "weekly-device-backup"
     private fun config(context: Context, server: Boolean) =
         EncryptedFile(File(context.filesDir, work(server)), "lines-i-keep-backup-plan")
@@ -70,6 +78,47 @@ internal object BackupPlan {
     }
 
     @Synchronized fun read(context: Context, server: Boolean = false) = config(context, server).read()
+
+    /** Preserve job IDs, keys, grants and timing while upgrading 2.1.2 and earlier test builds. */
+    @Synchronized fun migrate(context: Context, server: Boolean): JSONObject? {
+        val plan = read(context, server) ?: return null
+        if (!plan.has("target")) {
+            plan.sourceSelection(server)
+            val target = BackupTargets.adopt(context, plan)
+            if (!plan.has("web")) plan.put("web", plan.has("dav"))
+            plan.put("target", target.id).put("days", 7)
+            plan.remove("tree")
+            plan.remove("dav")
+            config(context, server).writeBackupSettings(plan)
+            changed()
+        }
+        return plan
+    }
+
+    @Synchronized fun references(context: Context, id: String) =
+        listOf(false, true).any { migrate(context, it)?.textOrNull("target") == id }
+
+    @Synchronized fun dashboard(context: Context, owner: String?): BackupDashboard {
+        val plans = listOf(false, true).map { server ->
+            runCatching {
+                val plan = migrate(context, server) ?: return@runCatching null
+                if (!plan.appliesTo(server, owner)) return@runCatching null
+                val days = plan.intervalDays()
+                val next = if (days == 0) null else runCatching {
+                    WorkManager.getInstance(context).getWorkInfosForUniqueWork(work(server)).get(3, TimeUnit.SECONDS)
+                        .singleOrNull { !it.state.isFinished }?.nextScheduleTimeMillis
+                        ?.takeIf { it > 0 && it < Long.MAX_VALUE }
+                }.getOrNull()
+                PlanSummary(plan.getString("id"), BackupTargets.forPlan(context, plan), plan.getBoolean("drafts"),
+                    plan.sourceSelection(server), days, next)
+            }
+        }
+        val state = overview(context, owner)
+        return BackupDashboard(state.copy(
+            deviceUnavailable = state.deviceUnavailable || plans[0].isFailure,
+            accountUnavailable = state.accountUnavailable || plans[1].isFailure),
+            BackupTargets.list(context, owner), plans[0].getOrNull(), plans[1].getOrNull())
+    }
 
     private fun lastStatus(context: Context, owner: String?, plan: JSONObject?): BackupStatus {
         val fallback = plan?.takeIf { it.appliesTo(owner != null, owner) }?.let(BackupStatus::read) ?: BackupStatus()
@@ -98,9 +147,11 @@ internal object BackupPlan {
     @Synchronized fun save(context: Context, plan: JSONObject, server: Boolean): Boolean {
         val previous = read(context, server)
         val selected = plan.sourceSelection(server)
+        plan.intervalDays()
+        if (plan.has("target")) BackupTargets.forPlan(context, plan)
         if (server && previous != null) require(previous.appliesTo(true, selected?.owner))
         val file = config(context, server)
-        file.write(plan.put("pending", true).put("oldTree", previous?.textOrNull("tree")))
+        file.writeBackupSettings(plan.put("pending", true).put("oldTree", previous?.textOrNull("tree")))
         try {
             register(context, server, plan)
         } catch (e: Exception) {
@@ -111,11 +162,16 @@ internal object BackupPlan {
     }
 
     private fun register(context: Context, server: Boolean, plan: JSONObject) {
-        val network = plan.has("dav") || server
+        val days = plan.intervalDays()
+        if (days == 0) {
+            WorkManager.getInstance(context).cancelUniqueWork(work(server)).result.get()
+            return
+        }
+        val network = server || if (plan.has("target")) BackupTargets.forPlan(context, plan).provider.network else plan.has("dav")
         val constraints = Constraints.Builder().setRequiresBatteryNotLow(true)
             .setRequiredNetworkType(if (network) NetworkType.CONNECTED else NetworkType.NOT_REQUIRED).build()
-        val request = PeriodicWorkRequestBuilder<DiaryBackupWorker>(7, TimeUnit.DAYS)
-            .setInitialDelay(7, TimeUnit.DAYS).setConstraints(constraints)
+        val request = PeriodicWorkRequestBuilder<DiaryBackupWorker>(days.toLong(), TimeUnit.DAYS)
+            .setInitialDelay(days.toLong(), TimeUnit.DAYS).setConstraints(constraints)
             .setInputData(workDataOf("id" to plan.getString("id"), "server" to server)).build()
         WorkManager.getInstance(context)
             .enqueueUniquePeriodicWork(work(server), ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE, request).result.get()
@@ -127,14 +183,14 @@ internal object BackupPlan {
             plan.textOrNull("oldTree")?.let { releaseUnused(context, it.toUri()) }
             plan.remove("oldTree")
             plan.remove("pending")
-            config(context, server).write(plan)
+            config(context, server).writeBackupSettings(plan)
             true
         } catch (_: Exception) { false }
         finally { changes.value++ }
     }
 
     @Synchronized fun resumeRegistration(context: Context, server: Boolean) {
-        val plan = read(context, server) ?: return
+        val plan = migrate(context, server) ?: return
         if (!plan.optBoolean("pending")) return
         plan.sourceSelection(server)
         register(context, server, plan)
@@ -142,7 +198,7 @@ internal object BackupPlan {
     }
 
     @Synchronized fun stop(context: Context, server: Boolean, expected: String) {
-        val plan = read(context, server) ?: return
+        val plan = migrate(context, server) ?: return
         check(plan.getString("id") == expected)
         val owner = plan.textOrNull("owner")
         // A missing history file on an older install must never block disabling a job.
@@ -165,10 +221,12 @@ internal object BackupPlan {
             for (server in listOf(false, true)) {
                 if (read(context, server)?.textOrNull("tree") == uri.toString()) return
             }
+            if (BackupTargets.usesTree(context, uri)) return
             context.contentResolver.releasePersistableUriPermission(uri, GRANT)
         } catch (_: Exception) { /* Retain the grant if we cannot rule out another user of this folder. */ }
     }
 
+    /** Legacy encoding retained for compatibility checks against 2.1.2. */
     fun create(key: ArchiveKey, drafts: Boolean, tree: Uri?, dav: BackupDav?, selection: JournivSelection? = null): JSONObject {
         require((tree == null) != (dav == null))
         val plan = JSONObject().put("id", UUID.randomUUID().toString()).put("drafts", drafts)
@@ -180,6 +238,20 @@ internal object BackupPlan {
             plan.sourceSelection(true)
         }
         return plan
+    }
+
+    @Synchronized fun changeInterval(context: Context, plan: PlanSummary, days: Int): Boolean {
+        val server = plan.selection != null
+        val current = checkNotNull(read(context, server))
+        check(current.getString("id") == plan.id)
+        return save(context, current.put("id", UUID.randomUUID().toString()).put("days", days), server)
+    }
+
+    @Synchronized fun install(context: Context, expected: String?, target: BackupTarget, plan: JSONObject): Boolean {
+        val server = plan.has("owner")
+        check(read(context, server)?.getString("id") == expected)
+        check(BackupTargets.forPlan(context, plan).revision == target.revision)
+        return save(context, plan, server)
     }
 
     @Synchronized fun recordManual(context: Context, owner: String?, receipt: BackupReceipt?): Boolean {
@@ -203,7 +275,7 @@ internal object BackupPlan {
             val status = lastStatus(context, owner, current).after(completed, System.currentTimeMillis())
             history(context, owner).write(status.json())
             // Retain the legacy status fields for older installations and recovery without history.
-            if (success) current.put("last", status.last).put("destination", status.destination)
+            if (success) current.put("last", status.last).put("destination", status.destination).put("web", status.web)
             config(context, owner != null).write(current.put("failed", !success))
         } catch (_: Exception) {
             // Status is best effort. A transfer that already succeeded must never be resubmitted for this.
@@ -216,7 +288,7 @@ class DiaryBackupWorker(context: Context, params: WorkerParameters) : CoroutineW
         val context = applicationContext
         initWorkerResources(context)
         val server = inputData.getBoolean("server", false)
-        val plan = try { BackupPlan.read(context, server) } catch (_: Exception) {
+        val plan = try { BackupPlan.migrate(context, server) } catch (_: Exception) {
             return@withContext if (runAttemptCount < 3) Result.retry() else Result.failure()
         } ?: return@withContext Result.success()
         val id = plan.textOrNull("id") ?: return@withContext Result.failure()
@@ -225,14 +297,8 @@ class DiaryBackupWorker(context: Context, params: WorkerParameters) : CoroutineW
             val repo = Outbox.repository(context)
             if (server) repo.restoreIdentity()
             if (!plan.appliesTo(server, repo.owner.takeIf { repo.server != null })) return@withContext Result.success()
-            val selection = plan.sourceSelection(server)
-            val key = ArchiveKey(Base64.getDecoder().decode(plan.getString("salt")),
-                Base64.getDecoder().decode(plan.getString("secret")))
-            try {
-                context.copyBackup(repo, key, plan.getBoolean("drafts"),
-                    tree = plan.textOrNull("tree")?.toUri(), dav = plan.optJSONObject("dav")?.let(BackupDav::from),
-                    selection = selection) { BackupPlan.read(context, server)?.getString("id") == id }
-            } finally { key.secret.fill(0) }
+            if (plan.intervalDays() == 0) return@withContext Result.success()
+            context.copyPlan(repo, plan, server, BackupTargets.forPlan(context, plan))
         } catch (e: CancellationException) { throw e }
         catch (_: Exception) {
             BackupPlan.record(context, plan, false)

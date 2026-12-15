@@ -2,12 +2,10 @@ package app.linesikeep.android
 
 import android.content.Context
 import android.net.Uri
-import android.provider.DocumentsContract
 import kotlinx.coroutines.*
 import okhttp3.*
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.RequestBody.Companion.asRequestBody
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
@@ -26,22 +24,30 @@ internal const val ARCHIVE_MIME = "application/octet-stream"
 
 /** No journal cookies, access tokens, custom trust roots or redirects are used with WebDAV. */
 internal class BackupDav(
-    val folder: String, val user: String, private val password: String, private val transport: OkHttpClient = client,
+    val folder: String, val user: String, private val password: String, internal val transport: OkHttpClient = client,
 ) {
-    private val root = folder.toHttpUrl().also {
+    internal val root = folder.toHttpUrl().also {
         require(it.isHttps && it.username.isEmpty() && it.password.isEmpty() && it.query == null && it.fragment == null)
         require(user.isNotBlank() && ':' !in user && password.isNotEmpty())
     }
 
+    internal fun folderRequest(): Request.Builder = Request.Builder().url(root)
+        .header("Authorization", Credentials.basic(user, password, Charsets.UTF_8))
+
     internal fun request(name: String): Request.Builder {
-        require(name.endsWith(".lik") && name.length in 5..200 && name.none { it in "/\\" || it.isISOControl() })
-        return Request.Builder().url(root.newBuilder().addPathSegment(name).build())
-            .header("Authorization", Credentials.basic(user, password, Charsets.UTF_8))
+        require(validBackupName(name))
+        return folderRequest().url(root.newBuilder().addPathSegment(name).build())
     }
 
-    fun upload(name: String, file: File) {
-        val request = request(name).header("If-None-Match", "*")
-            .put(file.asRequestBody(ARCHIVE_MIME.toMediaType())).build()
+    fun upload(name: String, file: File, checkActive: () -> Unit = {}) {
+        val body = object : RequestBody() {
+            override fun contentType() = ARCHIVE_MIME.toMediaType()
+            override fun contentLength() = file.length()
+            override fun isOneShot() = true
+            override fun writeTo(sink: okio.BufferedSink) = file.copyBackupTo(sink.outputStream(), checkActive)
+        }
+        checkActive()
+        val request = request(name).header("If-None-Match", "*").put(body).build()
         transport.newCall(request).execute().use { require(it.code in setOf(200, 201, 204)) }
     }
 
@@ -63,6 +69,19 @@ internal class BackupDav(
     }
 }
 
+/** Recheck work cancellation and ownership even if a provider paused during a blocking call. */
+internal fun File.copyBackupTo(sink: java.io.OutputStream, checkActive: () -> Unit) {
+    inputStream().use { source ->
+        val bytes = ByteArray(64 * 1024)
+        while (true) {
+            val size = source.read(bytes)
+            if (size == -1) return
+            checkActive()
+            sink.write(bytes, 0, size)
+        }
+    }
+}
+
 internal fun Context.writeDocument(uri: Uri, write: (java.io.OutputStream) -> Unit) {
     require(uri.scheme == "content")
     val output = contentResolver.openOutputStream(uri, "wt") ?: throw IOException("Cannot open destination")
@@ -70,7 +89,7 @@ internal fun Context.writeDocument(uri: Uri, write: (java.io.OutputStream) -> Un
 }
 
 internal data class BackupReceipt(
-    val name: String, val web: Boolean, val destination: String, val report: JournivReport?,
+    val name: String, val web: Boolean, val destination: String, val report: JournivReport?, val recorded: Boolean = true,
 ) {
     val complete get() = report == null || (report.skipped == 0 && report.linked == 0)
 }
@@ -84,10 +103,10 @@ private fun Context.providerName(uri: Uri): String {
 /** The source is frozen before opening the picker. Only a separate, explicit selection can read Journiv. */
 internal suspend fun Context.copyBackup(
     repo: JournalData, key: ArchiveKey, drafts: Boolean, document: Uri? = null,
-    tree: Uri? = null, dav: BackupDav? = null, selection: JournivSelection? = null,
+    target: BackupTarget? = null, dav: BackupDav? = null, selection: JournivSelection? = null,
     currentPlan: () -> Boolean = { true },
 ): BackupReceipt = withContext(Dispatchers.IO) {
-    require(listOfNotNull(document, tree, dav).size == 1)
+    require(listOfNotNull(document, target, dav).size == 1)
     require(!drafts || selection == null)
     val name = backupName()
     // Never hold the media lock while waiting for a network or document provider.
@@ -98,20 +117,36 @@ internal suspend fun Context.copyBackup(
                 null
             } else repo.backupJourniv(key, selection, output)
         }
-        currentCoroutineContext().ensureActive()
-        check(currentPlan())
-        if (selection != null) repo.accountRead { check(serverMatches(repo, selection)) }
-        if (dav != null) {
-            dav.upload(name, staged.path)
-            BackupReceipt(name, true, dav.folder.toHttpUrl().host, report)
-        } else {
-            val uri = document ?: run {
-                val root = requireNotNull(tree)
-                val parent = DocumentsContract.buildDocumentUriUsingTree(root, DocumentsContract.getTreeDocumentId(root))
-                checkNotNull(DocumentsContract.createDocument(contentResolver, parent, ARCHIVE_MIME, name))
+        val task = currentCoroutineContext()
+        var revision = -1L
+        fun checkActive() {
+            task.ensureActive()
+            if (selection != null) check(serverMatches(repo, selection))
+            val current = BackupPlan.revision.value
+            if (current != revision) {
+                check(currentPlan())
+                if (target != null) BackupTargets.checkRevision(this@copyBackup, target)
+                revision = current
             }
-            writeDocument(uri) { out -> staged.path.inputStream().use { it.copyTo(out) } }
-            BackupReceipt(name, false, providerName(uri), report)
+        }
+        checkActive()
+        when {
+            target != null -> {
+                check(target.owner == null || target.owner == selection?.owner)
+                check(BackupCapability.WRITE in target.capabilities)
+                val storage = BackupTargets.storage(this@copyBackup, target)
+                val filename = storage.upload(name, staged.path, ::checkActive)
+                BackupReceipt(filename, target.provider.isDav, target.name, report)
+            }
+            dav != null -> {
+                dav.upload(name, staged.path, ::checkActive)
+                BackupReceipt(name, true, dav.root.host, report)
+            }
+            else -> {
+                val uri = requireNotNull(document)
+                writeDocument(uri) { out -> staged.path.copyBackupTo(out, ::checkActive) }
+                BackupReceipt(name, false, providerName(uri), report)
+            }
         }
     }
 }
@@ -119,43 +154,45 @@ internal suspend fun Context.copyBackup(
 private fun serverMatches(repo: JournalData, selection: JournivSelection) =
     repo.server != null && repo.owner == selection.owner
 
-internal class BackupInput(private val uri: Uri?, private val dav: BackupDav?, private val name: String) {
+internal class BackupInput(
+    private val uri: Uri? = null, private val dav: BackupDav? = null, private val name: String = "",
+    private val target: BackupTarget? = null, private val item: BackupItem? = null,
+) {
     suspend fun <T> read(context: Context, action: suspend (InputStream) -> T): T {
+        if (target != null) return BackupTargets.storage(context, target).read(requireNotNull(item), action)
         if (dav != null) return dav.download(name, action)
         require(uri?.scheme == "content")
         return checkNotNull(context.contentResolver.openInputStream(requireNotNull(uri))).use { action(it) }
     }
 }
 
-/** Record manual copies independently of recurring jobs. Scheduling never changes the archive just written. */
+/** A one-off backup never changes a saved plan or stores its credentials. */
 internal suspend fun Context.saveBackup(
     repo: JournalData, password: String, drafts: Boolean, uri: Uri?, dav: BackupDav?,
-    weekly: Boolean, selection: JournivSelection?,
+    selection: JournivSelection?, target: BackupTarget? = null,
 ): String {
-    val tree = uri?.takeIf { weekly }
     val key = ArchiveKey.derive(password)
     try {
-        val receipt = try {
-            copyBackup(repo, key, drafts, document = uri?.takeUnless { weekly }, tree = tree, dav = dav, selection = selection)
-        } catch (e: CancellationException) { throw e }
-        catch (e: Exception) {
-            BackupPlan.recordManual(this, selection?.owner, null)
-            throw e
+        val receipt = manualReceipt(selection?.owner) {
+            copyBackup(repo, key, drafts, document = uri, target = target, dav = dav, selection = selection)
         }
-        val recorded = BackupPlan.recordManual(this, selection?.owner, receipt)
-        if (!receipt.complete) return tr(R.string.backup_incomplete, receipt.report!!.skipped, receipt.report.linked)
-        if (weekly) {
-            try {
-                if (tree != null) contentResolver.takePersistableUriPermission(tree, BackupPlan.GRANT)
-                val plan = BackupPlan.create(key, drafts, tree, dav, selection).put("destination", receipt.destination)
-                if (!BackupPlan.save(this, plan, selection != null)) return tr(R.string.backup_pending)
-            } catch (e: CancellationException) { throw e }
-            catch (_: Exception) {
-                if (tree != null) BackupPlan.releaseUnused(this, tree)
-                return tr(R.string.backup_schedule_failed)
-            }
-        }
-        if (!recorded) return tr(R.string.backup_history_failed)
-        return if (dav != null || weekly) tr(R.string.backup_saved_named, receipt.name) else tr(R.string.backup_saved)
+        return receipt.message(uri == null)
     } finally { key.secret.fill(0) }
+}
+
+internal suspend fun Context.manualReceipt(owner: String?, copy: suspend () -> BackupReceipt): BackupReceipt {
+    val receipt = try { copy() }
+    catch (e: CancellationException) { throw e }
+    catch (e: Exception) {
+        BackupPlan.recordManual(this, owner, null)
+        throw e
+    }
+    return receipt.copy(recorded = BackupPlan.recordManual(this, owner, receipt))
+}
+
+internal fun BackupReceipt.message(named: Boolean = true): String = when {
+    !complete -> tr(R.string.backup_incomplete, checkNotNull(report).skipped, report.linked)
+    !recorded -> tr(R.string.backup_history_failed)
+    named -> tr(R.string.backup_saved_named, name)
+    else -> tr(R.string.backup_saved)
 }

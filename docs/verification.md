@@ -26,6 +26,8 @@ Run the relevant Gradle tasks from the repository root. See the [app module](../
 
 **Release artifacts.** Follow the [release checks](releases/signing.md) for the application ID, English and German labels, launcher, signature and installed data. Test updates over the previous signed release in place. The debug build uses its own package and disposable key.
 
+**Backup destinations.** Run the [provider and migration checks](features/backup-management.md#checks) and the [WebDAV folder checks](verification/webdav-files.md). Verify the listed files from an independent client. Test changing an app password separately from changing the backup password.
+
 **Device data.** Follow the [restore and export checks](features/backups.md#verification) on a separate installation. Check app storage before and after the upgrade, including a photo whose original is unavailable.
 
 **First launch.** Start with a fresh installation. Try both choices, Back from sign-in, a rejected password, process death, an offline restart and the write widget. Check a large font and a dark theme. Sign in with an isolated account and check the timeline on restart. Signing out must reopen the device diary without showing setup again.

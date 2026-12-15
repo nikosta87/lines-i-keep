@@ -75,6 +75,7 @@ dependencies {
     implementation 'androidx.compose.material3:material3:1.5.0'
     implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0'
+    implementation 'com.google.zxing:core:3.5.4'
     // Tink uses JSR 305 annotations for static analysis. Keep them out of the APK.
     implementation('com.google.crypto.tink:tink-android:1.24.0') {
         exclude group: 'com.google.code.findbugs', module: 'jsr305'
