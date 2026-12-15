@@ -4,6 +4,7 @@ import android.content.ContextWrapper
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.runBlocking
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Rule
@@ -27,12 +28,198 @@ class BackupDeviceTest {
     private val media = PickedPhoto(UUID.randomUUID().toString(), "secret.jpg", "image/jpeg")
     private val draft = EntryDraft(date, "", "Private draft", "personal", "good", null)
 
+    private suspend fun offlineAccount(root: File, owner: String): JournalData {
+        EncryptedFile(File(root, "server-session"), "journiv-server-session").write(
+            JSONObject().put("server", "https://example.test").put("owner", owner).put("refresh", "token-$owner")
+        )
+        return JournalData(storage(root)).also { it.restoreIdentity() }
+    }
+
+    private suspend fun JournalData.confirmBackup(bytes: ByteArray): RestoreCount {
+        val preview = previewBackup(bytes.inputStream(), password)
+        return restoreBackup(bytes.inputStream(), password, preview)
+    }
+
+    @Test fun manualCopiesKeepHistorySeparateAcrossAccountsAndAfterPartialWrites() {
+        val root = folder.newFolder()
+        val device = BackupReceipt("local.lik", false, "local provider", null)
+        val server = BackupReceipt("server.lik", true, "backup.example", JournivReport(3, 1, 0, 0))
+        assertTrue(BackupPlan.recordManual(storage(root), null, device))
+        assertTrue(BackupPlan.recordManual(storage(root), "alice", server))
+        val before = BackupPlan.overview(storage(root), "alice")
+        assertTrue(checkNotNull(before.account).last > 0)
+        assertTrue(BackupPlan.recordManual(storage(root), "alice",
+            server.copy(destination = "different.example", report = JournivReport(3, 0, 1, 0))))
+        assertTrue(BackupPlan.recordManual(storage(root), "bob", null))
+        assertEquals(before.account.copy(skipped = 1), BackupPlan.overview(storage(root), "alice").account)
+        assertEquals(BackupStatus(failed = true), BackupPlan.overview(storage(root), "bob").account)
+        val local = BackupPlan.overview(storage(root), null)
+        assertNull(local.account)
+        assertEquals(before.device, local.device)
+        assertEquals("local provider", local.device.destination)
+        assertTrue(root.listFiles().orEmpty().none { it.readText().contains("backup.example") })
+    }
+
+    @Test fun oneUnreadableScheduleDoesNotHideTheOtherOrInvalidateASavedFile() {
+        val root = folder.newFolder()
+        val plan = BackupPlan.create(ArchiveKey(randomBytes(16), randomBytes(32)), false,
+            null, BackupDav("https://backup.example/files/", "fixture", "fixture"))
+        val local = File(root, "weekly-device-backup")
+        EncryptedFile(local, "lines-i-keep-backup-plan").write(plan)
+        File(root, "weekly-journiv-backup").writeText("broken")
+        val state = BackupPlan.overview(storage(root), "alice")
+        assertTrue(state.accountUnavailable)
+        assertFalse(state.deviceUnavailable)
+        assertEquals(plan.getString("id"), state.devicePlan)
+        local.writeText("broken")
+        // A storage error after a successful transfer must not reach the worker retry handler.
+        BackupPlan.record(storage(root), plan, true, BackupReceipt("saved.lik", true, "backup.example", null))
+        assertTrue(BackupPlan.overview(storage(root), null).deviceUnavailable)
+        assertTrue(BackupPlan.recordManual(storage(root), null, BackupReceipt("local.lik", false, "provider", null)))
+        assertEquals("provider", BackupPlan.overview(storage(root), null).device.destination)
+    }
+
+    @Test fun signedInBackupAndRestoreOnlyTouchTheDeviceShelf() = runBlocking {
+        val source = folder.newFolder()
+        val device = JournalData(storage(source))
+        val photo = File(File(source, "photos").apply { mkdirs() }, media.id)
+        PrivateMedia.write(photo, "device photo".byteInputStream())
+        device.keepDraft(draft.copy(picks = listOf(media)))
+        device.keepDraft(draft.copy(draftId = "pending", body = "Unsent", sendStatus = SendStatus.Waiting, sendTicket = "send"))
+        val key = ArchiveKey.derive(password)
+        val output = ByteArrayOutputStream()
+        for (owner in listOf("first", "second")) {
+            val connected = offlineAccount(source, owner)
+            connected.keepDraft(draft.copy(body = "Account $owner"))
+            connected.keepDraft(draft.copy(draftId = "pending", sendStatus = SendStatus.Waiting, sendTicket = owner))
+            output.reset()
+            connected.backup(key, true, output)
+            val archive = DiaryArchive.read(output.toByteArray().inputStream(), password, folder.newFolder())
+            val saved = DraftShelf.decode(archive.getJSONObject("shelf"), null).saved.single()
+            assertEquals(draft.body, saved.getString("body"))
+            assertEquals(setOf(media.id), DiaryArchive.mediaIds(archive))
+            assertFalse(archive.toString().contains("token-$owner"))
+            assertEquals(owner, connected.owner)
+            assertEquals(owner, connected.savedDraft("pending")?.sendTicket)
+        }
+        val bytes = output.toByteArray()
+        val target = folder.newFolder()
+        val previous = JournalData(storage(target))
+        previous.keepDraft(draft.copy(draftId = "existing", body = "Keep"))
+        val signedIn = offlineAccount(target, "third")
+        signedIn.keepDraft(draft.copy(body = "Account only"))
+        val preview = signedIn.previewBackup(bytes.inputStream(), password)
+        assertEquals(RestoreCount(0, 1, 0), preview.count)
+        assertEquals(1, preview.media)
+        assertFalse(preview.fromServer)
+        assertNull(previous.savedDraft(draft.draftId))
+        assertEquals(preview.count, signedIn.restoreBackup(bytes.inputStream(), password, preview))
+        assertEquals("third", signedIn.owner)
+        assertEquals("Account only", signedIn.restoreDrafts { _, _, _ -> }.single().body)
+        assertEquals(draft.body, previous.savedDraft(draft.draftId)?.body)
+        signedIn.disconnect()
+        assertEquals(setOf("Keep", draft.body), signedIn.restoreDrafts { _, _, _ -> }.map { it.body }.toSet())
+        val repeat = signedIn.previewBackup(bytes.inputStream(), password)
+        assertEquals(RestoreCount(0, 0, 1), repeat.count)
+        assertEquals(repeat.count, signedIn.restoreBackup(bytes.inputStream(), password, repeat))
+        assertFalse(target.list().orEmpty().any { it.startsWith("restore-") })
+    }
+
+    @Test fun previewRequiresAnAuthenticatedArchiveAndRejectsReplacementOrChangedConflicts() = runBlocking {
+        val source = JournalData(storage(folder.newFolder()))
+        val targetDir = folder.newFolder()
+        val target = JournalData(storage(targetDir))
+        val key = ArchiveKey.derive(password)
+        suspend fun archive(row: EntryDraft): ByteArray {
+            source.keepDraft(row)
+            return ByteArrayOutputStream().also { source.backup(key, true, it) }.toByteArray()
+        }
+        val original = archive(draft)
+        val replacement = archive(draft.copy(body = "Different"))
+        assertTrue(runCatching { target.previewBackup(original.copyOf(original.lastIndex).inputStream(), password) }.isFailure)
+        val preview = target.previewBackup(original.inputStream(), password)
+        assertTrue(runCatching { target.restoreBackup(replacement.inputStream(), password, preview) }.isFailure)
+        assertNull(target.savedDraft(draft.draftId))
+        target.keepDraft(draft.copy(body = "Edited after preview"))
+        assertTrue(runCatching { target.restoreBackup(original.inputStream(), password, preview) }.isFailure)
+        assertEquals("Edited after preview", target.savedDraft(draft.draftId)?.body)
+        assertFalse(targetDir.list().orEmpty().any { it.startsWith("restore-") })
+    }
+
+    @Test fun serverArchiveRestoresOfflineWithoutCreatingASessionOrAnOutbox() = runBlocking {
+        val journal = JSONObject().put("id", "from-account").put("title", "Imported diary")
+        val entry = JSONObject().put("id", "entry").put("journal_id", "from-account").put("content_plain_text", "Reopened")
+        val photo = JSONObject().put("id", media.id).put("local", media.json()).put("original_filename", media.name)
+        val row = JSONObject().put("id", "moment").put("logged_date_tz", date.toString()).put("entry", entry)
+            .put("media", JSONArray().put(photo)).put("media_count", 1)
+        val manifest = JSONObject().put("source", "journiv").put("include_media", true)
+            .put("skipped_media", 1).put("linked_media", 2).put("journals", JSONArray().put(journal))
+            .put("moments", JSONArray().put(row)).put("shelf", DraftShelf(emptyList(), null).json())
+        val output = ByteArrayOutputStream()
+        DiaryArchive.write(output, ArchiveKey.derive(password), manifest) { "saved media".byteInputStream() }
+        val bytes = output.toByteArray()
+        val root = folder.newFolder()
+        val device = JournalData(storage(root))
+        val preview = device.previewBackup(bytes.inputStream(), password)
+        assertTrue(preview.fromServer)
+        assertEquals(1, preview.journals)
+        assertEquals(1, preview.skippedMedia)
+        assertEquals(2, preview.linkedMedia)
+        assertTrue(device.deviceDiary().moments.isEmpty())
+        assertEquals(RestoreCount(1, 0, 0), device.restoreBackup(bytes.inputStream(), password, preview))
+        val fresh = JournalData(storage(root))
+        fresh.restoreIdentity()
+        assertNull(fresh.server)
+        assertTrue(fresh.restoreDrafts { _, _, _ -> }.isEmpty())
+        val restored = fresh.deviceDiary().moments.single()
+        assertEquals("Reopened", restored.body)
+        assertEquals(date, restored.date)
+        assertEquals(media, restored.photos.single().local)
+        assertEquals("saved media", PrivateMedia.open(File(root, "photos/${media.id}")).use { it.readBytes().decodeToString() })
+        assertEquals(RestoreCount(0, 0, 1), fresh.confirmBackup(bytes))
+    }
+
+    @Test fun writesFromAnOlderSnapshotPreserveRestoredEntriesAndTheirContext() = runBlocking {
+        val root = folder.newFolder()
+        val editor = JournalData(storage(root))
+        val original = editor.save(editor.load(), null, date, "A", "Before", "personal", null, null, null, null)
+        val before = editor.load()
+        val journal = JSONObject().put("id", "imported").put("title", "Journeys")
+        val entry = JSONObject().put("id", "entry-B").put("journal_id", "imported").put("content_plain_text", "After")
+        val row = JSONObject().put("id", "B").put("logged_date_tz", date.toString()).put("entry", entry)
+            .put("weather_summary", "Sunny").put("people", JSONArray().put(JSONObject().put("id", "p").put("name", "Dana")))
+        val manifest = JSONObject().put("source", "journiv").put("include_media", false)
+            .put("skipped_media", 0).put("linked_media", 0).put("journals", JSONArray().put(journal))
+            .put("moments", JSONArray().put(row)).put("shelf", DraftShelf(emptyList(), null).json())
+        val output = ByteArrayOutputStream()
+        DiaryArchive.write(output, ArchiveKey.derive(password), manifest) { error("Unexpected attachment") }
+        JournalData(storage(root)).confirmBackup(output.toByteArray())
+
+        editor.setPinned(before, original, true)
+        val pinned = editor.load()
+        assertTrue(pinned.moments.single { it.id == original.id }.pinned)
+        assertEquals("Sunny", pinned.moments.single { it.id == "B" }.weather)
+        editor.save(before, original, date, "A", "Edited", "personal", null, null, null, null)
+        editor.delete(before, original)
+        val restored = editor.load().moments.single()
+        assertEquals("B", restored.id)
+        assertEquals("After", restored.body)
+        editor.save(pinned, restored, date, "B", "Revised", "imported", null, null, null, null)
+        val reopened = JournalData(storage(root)).load().moments.single()
+        assertEquals("Revised", reopened.body)
+        assertEquals("entry-B", reopened.entryId)
+        assertEquals("Sunny", reopened.weather)
+        assertEquals(mapOf("p" to "Dana"), reopened.people)
+    }
+
     @Test fun mergeAcrossIsolatedStoresVerifiesMediaDraftsFormattingAndSurvivesReopening() = runBlocking {
         val from = folder.newFolder()
         val to = folder.newFolder()
         val source = JournalData(storage(from))
         val target = JournalData(storage(to))
         val journal = source.newJournal("Travel", "✈")
+        // Finish cold-start cleanup before simulating a newly picked, still unreferenced photo.
+        val initial = source.load()
         val photo = File(File(from, "photos").apply { mkdirs() }, media.id)
         val bytes = InstrumentationRegistry.getInstrumentation().context.assets.open("demo_coffee.jpg").use { it.readBytes() }
         photo.writeBytes(bytes)
@@ -40,7 +227,7 @@ class BackupDeviceTest {
         assertFalse(photo.readBytes().contentEquals(bytes))
         assertNotNull(source.photoBitmap(null, null, media, 128))
         val rich = RichDocument(listOf(DeltaRun("Secret prose", """{"bold":true}""")))
-        val original = source.save(source.load(), null, date, "Private title", rich.plain, journal.id, "good", null,
+        val original = source.save(initial, null, date, "Private title", rich.plain, journal.id, "good", null,
             rich, "2026-10-25T01:15:00Z", loggedZone = "Europe/Berlin", devicePhotos = listOf(JournalPhoto.local(media)))
         source.keepDraft(draft.copy(picks = listOf(media)))
         val existing = target.save(target.load(), null, date, "", "Existing", "personal", null, null, null, null)
@@ -51,7 +238,7 @@ class BackupDeviceTest {
         source.backup(key, true, out)
         val encrypted = out.toByteArray()
         assertFalse(encrypted.decodeToString().contains("Private"))
-        assertEquals(RestoreCount(1, 1, 0), target.restoreBackup(encrypted.inputStream(), password))
+        assertEquals(RestoreCount(1, 1, 0), target.confirmBackup(encrypted))
         // Recreate before opening the draft shelf, as after process death at the commit point.
         val fresh = JournalData(storage(to))
         val snapshot = fresh.load()
@@ -66,11 +253,11 @@ class BackupDeviceTest {
         val copy = File(to, "photos/${media.id}")
         assertFalse(photo.readBytes().contentEquals(copy.readBytes()))
         assertArrayEquals(bytes, PrivateMedia.open(copy).use { it.readBytes() })
-        assertEquals(RestoreCount(0, 0, 2), fresh.restoreBackup(encrypted.inputStream(), password))
+        assertEquals(RestoreCount(0, 0, 2), fresh.confirmBackup(encrypted))
         out.reset()
         source.backup(key, false, out)
         val clean = JournalData(storage(folder.newFolder()))
-        assertEquals(RestoreCount(1, 0, 0), clean.restoreBackup(out.toByteArray().inputStream(), password))
+        assertEquals(RestoreCount(1, 0, 0), clean.confirmBackup(out.toByteArray()))
         assertTrue(clean.restoreDrafts { _, _, _ -> }.isEmpty())
         out.reset()
         source.exportDiary(ExportFilter(media = true), DiaryFormat.Collection, out)
@@ -95,7 +282,7 @@ class BackupDeviceTest {
         val data = out.toByteArray()
         val before = File(root, "device-diary").readBytes()
         suspend fun reject(bytes: ByteArray, pass: String = password) {
-            assertTrue(runCatching { target.restoreBackup(bytes.inputStream(), pass) }.isFailure)
+            assertTrue(runCatching { target.previewBackup(bytes.inputStream(), pass) }.isFailure)
             assertArrayEquals(before, File(root, "device-diary").readBytes())
             assertEquals(draft.body, target.restoreDrafts { _, _, _ -> }.single().body)
             assertFalse(root.list().orEmpty().any { it.startsWith("restore-") })
@@ -109,8 +296,13 @@ class BackupDeviceTest {
         val archive = DiaryArchive.read(data.inputStream(), password, staging).put("shelf", DraftShelf(listOf(row), null).json())
         PrivateMedia.write(File(staging, media.id), ByteArray(300000).inputStream())
         val local = EncryptedFile(File(root, "device-diary"), "journiv-device-diary").read()!!
+        val hash = data.inputStream().sha256()
+        val preview = target.mergeArchive(JSONObject(local.toString()), DraftShelf(emptyList(), null),
+            archive, staging, attachments, hash, null) { fail("Preview must not commit") }
         val failure = runCatching {
-            target.mergeArchive(local, DraftShelf(emptyList(), null), archive, staging, attachments) { throw IOException("disk full") }
+            target.mergeArchive(local, DraftShelf(emptyList(), null), archive, staging, attachments, hash, preview) {
+                throw IOException("disk full")
+            }
         }
         assertTrue(failure.exceptionOrNull() is IOException)
         assertTrue(attachments.list().orEmpty().isEmpty())

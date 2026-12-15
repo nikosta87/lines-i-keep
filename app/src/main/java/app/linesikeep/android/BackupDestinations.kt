@@ -3,8 +3,6 @@ package app.linesikeep.android
 import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
-import androidx.core.net.toUri
-import androidx.work.*
 import kotlinx.coroutines.*
 import okhttp3.*
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -47,7 +45,7 @@ internal class BackupDav(
         transport.newCall(request).execute().use { require(it.code in setOf(200, 201, 204)) }
     }
 
-    suspend fun download(name: String, read: suspend (InputStream) -> RestoreCount): RestoreCount {
+    suspend fun <T> download(name: String, read: suspend (InputStream) -> T): T {
         transport.newCall(request(name).get().build()).execute().use {
             require(it.code == 200)
             return read(it.body.byteStream())
@@ -71,18 +69,41 @@ internal fun Context.writeDocument(uri: Uri, write: (java.io.OutputStream) -> Un
     output.use(write)
 }
 
+internal data class BackupReceipt(
+    val name: String, val web: Boolean, val destination: String, val report: JournivReport?,
+) {
+    val complete get() = report == null || (report.skipped == 0 && report.linked == 0)
+}
+
+private fun Context.providerName(uri: Uri): String {
+    val authority = uri.authority.orEmpty()
+    val provider = packageManager.resolveContentProvider(authority, 0)
+    return provider?.loadLabel(packageManager)?.toString() ?: authority
+}
+
+/** The source is frozen before opening the picker. Only a separate, explicit selection can read Journiv. */
 internal suspend fun Context.copyBackup(
     repo: JournalData, key: ArchiveKey, drafts: Boolean, document: Uri? = null,
-    tree: Uri? = null, dav: BackupDav? = null,
-): String = withContext(Dispatchers.IO) {
+    tree: Uri? = null, dav: BackupDav? = null, selection: JournivSelection? = null,
+    currentPlan: () -> Boolean = { true },
+): BackupReceipt = withContext(Dispatchers.IO) {
     require(listOfNotNull(document, tree, dav).size == 1)
+    require(!drafts || selection == null)
     val name = backupName()
     // Never hold the media lock while waiting for a network or document provider.
     PlaybackFile(cacheDir).use { staged ->
-        staged.path.outputStream().use { repo.backup(key, drafts, it) }
+        val report = staged.path.outputStream().use { output ->
+            if (selection == null) {
+                repo.backup(key, drafts, output)
+                null
+            } else repo.backupJourniv(key, selection, output)
+        }
         currentCoroutineContext().ensureActive()
+        check(currentPlan())
+        if (selection != null) repo.accountRead { check(serverMatches(repo, selection)) }
         if (dav != null) {
             dav.upload(name, staged.path)
+            BackupReceipt(name, true, dav.folder.toHttpUrl().host, report)
         } else {
             val uri = document ?: run {
                 val root = requireNotNull(tree)
@@ -90,84 +111,51 @@ internal suspend fun Context.copyBackup(
                 checkNotNull(DocumentsContract.createDocument(contentResolver, parent, ARCHIVE_MIME, name))
             }
             writeDocument(uri) { out -> staged.path.inputStream().use { it.copyTo(out) } }
+            BackupReceipt(name, false, providerName(uri), report)
         }
-    }
-    name
-}
-
-internal data class BackupStatus(val last: Long, val failed: Boolean, val web: Boolean)
-
-internal object BackupPlan {
-    private val changes = kotlinx.coroutines.flow.MutableStateFlow(0L)
-    val revision: kotlinx.coroutines.flow.StateFlow<Long> = changes
-
-    fun status(context: Context) = read(context)?.let {
-        BackupStatus(it.getLong("last"), it.optBoolean("failed"), it.has("dav"))
-    }
-
-    private const val WORK = "weekly-device-backup"
-    private fun config(context: Context) = EncryptedFile(File(context.filesDir, WORK), "lines-i-keep-backup-plan")
-
-    @Synchronized fun read(context: Context) = config(context).read()
-
-    @Synchronized fun save(context: Context, plan: JSONObject?) {
-        val previous = read(context)
-        val manager = WorkManager.getInstance(context)
-        if (plan == null) {
-            config(context).clear()
-            manager.cancelUniqueWork(WORK)
-        } else {
-            config(context).write(plan)
-            val constraints = Constraints.Builder().setRequiresBatteryNotLow(true)
-                .setRequiredNetworkType(if (plan.has("dav")) NetworkType.CONNECTED else NetworkType.NOT_REQUIRED).build()
-            val request = PeriodicWorkRequestBuilder<DiaryBackupWorker>(7, TimeUnit.DAYS)
-                .setInitialDelay(7, TimeUnit.DAYS).setConstraints(constraints)
-                .setInputData(workDataOf("id" to plan.getString("id"))).build()
-            manager.enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE, request)
-        }
-        changes.value++
-        previous?.textOrNull("tree")?.takeIf { it != plan?.textOrNull("tree") }?.let {
-            try { context.contentResolver.releasePersistableUriPermission(it.toUri(), GRANT) }
-            catch (_: SecurityException) { /* Already revoked. */ }
-        }
-    }
-
-    const val GRANT = android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-
-    fun create(key: ArchiveKey, drafts: Boolean, tree: Uri?, dav: BackupDav?): JSONObject =
-        JSONObject().put("id", UUID.randomUUID().toString()).put("drafts", drafts)
-            .put("salt", java.util.Base64.getEncoder().encodeToString(key.salt))
-            .put("secret", java.util.Base64.getEncoder().encodeToString(key.secret))
-            .put("tree", tree?.toString()).put("dav", dav?.settings()).put("last", System.currentTimeMillis())
-
-    @Synchronized fun record(context: Context, plan: JSONObject, success: Boolean) {
-        if (read(context)?.getString("id") != plan.getString("id")) return
-        if (success) plan.put("last", System.currentTimeMillis())
-        config(context).write(plan.put("failed", !success))
-        changes.value++
     }
 }
 
-class DiaryBackupWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
-    override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
-        val context = applicationContext
-        initWorkerResources(context)
-        val plan = BackupPlan.read(context) ?: return@withContext Result.success()
-        if (inputData.getString("id") != plan.getString("id")) return@withContext Result.success()
-        try {
-            val repo = Outbox.repository(context)
-            repo.restoreIdentity()
-            if (repo.server != null) return@withContext Result.success()
-            val key = ArchiveKey(java.util.Base64.getDecoder().decode(plan.getString("salt")),
-                java.util.Base64.getDecoder().decode(plan.getString("secret")))
-            context.copyBackup(repo, key, plan.getBoolean("drafts"),
-                tree = plan.textOrNull("tree")?.let(Uri::parse), dav = plan.optJSONObject("dav")?.let(BackupDav::from))
-            BackupPlan.record(context, plan, true)
-            Result.success()
+private fun serverMatches(repo: JournalData, selection: JournivSelection) =
+    repo.server != null && repo.owner == selection.owner
+
+internal class BackupInput(private val uri: Uri?, private val dav: BackupDav?, private val name: String) {
+    suspend fun <T> read(context: Context, action: suspend (InputStream) -> T): T {
+        if (dav != null) return dav.download(name, action)
+        require(uri?.scheme == "content")
+        return checkNotNull(context.contentResolver.openInputStream(requireNotNull(uri))).use { action(it) }
+    }
+}
+
+/** Record manual copies independently of recurring jobs. Scheduling never changes the archive just written. */
+internal suspend fun Context.saveBackup(
+    repo: JournalData, password: String, drafts: Boolean, uri: Uri?, dav: BackupDav?,
+    weekly: Boolean, selection: JournivSelection?,
+): String {
+    val tree = uri?.takeIf { weekly }
+    val key = ArchiveKey.derive(password)
+    try {
+        val receipt = try {
+            copyBackup(repo, key, drafts, document = uri?.takeUnless { weekly }, tree = tree, dav = dav, selection = selection)
         } catch (e: CancellationException) { throw e }
-        catch (_: Exception) {
-            BackupPlan.record(context, plan, false)
-            if (runAttemptCount < 3) Result.retry() else Result.failure()
+        catch (e: Exception) {
+            BackupPlan.recordManual(this, selection?.owner, null)
+            throw e
         }
-    }
+        val recorded = BackupPlan.recordManual(this, selection?.owner, receipt)
+        if (!receipt.complete) return tr(R.string.backup_incomplete, receipt.report!!.skipped, receipt.report.linked)
+        if (weekly) {
+            try {
+                if (tree != null) contentResolver.takePersistableUriPermission(tree, BackupPlan.GRANT)
+                val plan = BackupPlan.create(key, drafts, tree, dav, selection).put("destination", receipt.destination)
+                if (!BackupPlan.save(this, plan, selection != null)) return tr(R.string.backup_pending)
+            } catch (e: CancellationException) { throw e }
+            catch (_: Exception) {
+                if (tree != null) BackupPlan.releaseUnused(this, tree)
+                return tr(R.string.backup_schedule_failed)
+            }
+        }
+        if (!recorded) return tr(R.string.backup_history_failed)
+        return if (dav != null || weekly) tr(R.string.backup_saved_named, receipt.name) else tr(R.string.backup_saved)
+    } finally { key.secret.fill(0) }
 }

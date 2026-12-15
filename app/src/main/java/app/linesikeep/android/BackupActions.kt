@@ -25,43 +25,93 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
-private enum class FileTask { Save, Restore, Export }
+private enum class FileTask { Save, Account, Restore, Export }
 
 @Composable
 internal fun BackupActions(model: JournalModel) {
     val context = LocalContext.current
-    var task by rememberSaveable { mutableStateOf<FileTask?>(null) }
+    val owner = model.backupOwner
     val revision by BackupPlan.revision.collectAsState()
-    var plan by remember { mutableStateOf<BackupStatus?>(null) }
-    LaunchedEffect(revision) {
-        plan = withContext(Dispatchers.IO) { runCatching { BackupPlan.status(context) }.getOrNull() }
+    var overview by remember(owner) { mutableStateOf<BackupOverview?>(null) }
+    var unavailable by remember(owner) { mutableStateOf(false) }
+    LaunchedEffect(revision, owner) {
+        try {
+            overview = withContext(Dispatchers.IO) { BackupPlan.overview(context, owner) }
+            unavailable = false
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (_: Exception) { unavailable = true }
     }
-    if (model.server == null) {
-        SettingsGroup(tr(R.string.backup_title)) {
-            SettingsLink(Glyph.Lock, tr(R.string.backup_create), tr(R.string.backup_intro), !model.busy) { task = FileTask.Save }
-            SettingsLink(Glyph.Down, tr(R.string.backup_restore), enabled = !model.busy) { task = FileTask.Restore }
+    var task by rememberSaveable(model.workspaceVersion, owner) { mutableStateOf<FileTask?>(null) }
+    val online = !model.snapshot.cached && !model.localAccessBlocked && model.loadFailure == null
+    SettingsGroup(tr(R.string.backup_title)) {
+        SettingsLink(Glyph.Lock, tr(R.string.backup_create), tr(R.string.backup_intro), !model.busy) { task = FileTask.Save }
+        overview?.let { BackupDetails(model, it.device, it.devicePlan, false) }
+        if (owner != null) {
+            SettingsLink(Glyph.Journal, tr(R.string.backup_account),
+                tr(if (online) R.string.backup_journiv_scope else R.string.backup_need_connection),
+                !model.busy && online) { task = FileTask.Account }
+            overview?.let { state -> state.account?.let { BackupDetails(model, it, state.accountPlan, true) } }
+        }
+        overview?.pausedPlan?.let { StopSchedule(model, true, it, tr(R.string.backup_paused)) }
+        if (overview?.pending == true) Text(tr(R.string.backup_pending), Modifier.padding(14.dp))
+        if (overview?.deviceUnavailable == true || overview?.accountUnavailable == true) {
+            Text(tr(R.string.backup_plan_unavailable), Modifier.padding(14.dp), color = MaterialTheme.colorScheme.error)
+        }
+        if (unavailable) Text(tr(R.string.backup_status_unavailable), Modifier.padding(14.dp), color = MaterialTheme.colorScheme.error)
+        SettingsLink(Glyph.Down, tr(R.string.backup_restore), tr(R.string.backup_target), !model.busy) { task = FileTask.Restore }
+        if (owner == null) {
             SettingsLink(Glyph.Up, tr(R.string.backup_export), enabled = !model.busy) { task = FileTask.Export }
         }
-        when (task) {
-            FileTask.Save, FileTask.Restore -> BackupDialog(model, task == FileTask.Restore) { task = null }
-            FileTask.Export -> CollectionDialog(model) { task = null }
+    }
+    key(model.workspaceVersion, owner) {
+        when (val current = task) {
+            FileTask.Save, FileTask.Restore, FileTask.Account -> BackupDialog(model, current, overview) { task = null }
+            FileTask.Export -> if (owner == null) CollectionDialog(model) { task = null }
             null -> Unit
         }
     }
-    plan?.let { current ->
-        val last = java.text.DateFormat.getDateTimeInstance().format(java.util.Date(current.last))
-        SettingsGroup(tr(R.string.backup_last, last)) {
-            val status = when {
-                current.failed -> tr(R.string.backup_bad)
-                model.server != null -> tr(R.string.backup_paused)
-                current.web -> "WebDAV"
-                else -> tr(R.string.backup_files)
+}
+
+@Composable
+private fun BackupDetails(model: JournalModel, status: BackupStatus, planId: String?, server: Boolean) {
+    if (status.last > 0L || status.failed || status.skipped > 0 || status.linked > 0) {
+        Column(Modifier.padding(start = 50.dp, end = 14.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (status.last > 0L) {
+                val last = java.text.DateFormat.getDateTimeInstance().format(java.util.Date(status.last))
+                val target = status.destination.ifBlank { if (status.web) "WebDAV" else tr(R.string.backup_files) }
+                Text(tr(R.string.backup_last, last, target), style = MaterialTheme.typography.bodySmall)
+                Text(tr(if (status.web) R.string.backup_dav_received else R.string.backup_provider_note),
+                    style = MaterialTheme.typography.bodySmall)
             }
-            SettingsLink(Glyph.Lock, tr(R.string.backup_stop), status, !model.busy) {
-                model.diaryFile { app, _ -> BackupPlan.save(app, null); tr(R.string.backup_stopped) }
-            }
+            if (status.failed) Text(tr(if (server) R.string.backup_server_failed else R.string.backup_bad),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            if (status.skipped > 0 || status.linked > 0) Text(tr(R.string.backup_incomplete, status.skipped, status.linked),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         }
     }
+    if (status.unavailable) Text(tr(R.string.backup_status_unavailable), Modifier.padding(14.dp))
+    if (planId != null) StopSchedule(model, server, planId, tr(if (server) R.string.backup_account_weekly else R.string.backup_device_weekly))
+}
+
+@Composable
+private fun StopSchedule(model: JournalModel, server: Boolean, planId: String, detail: String) {
+    var confirm by remember(planId) { mutableStateOf(false) }
+    SettingsLink(Glyph.Lock, tr(R.string.backup_stop), detail, !model.busy) { confirm = true }
+    if (confirm) AlertDialog(
+        onDismissRequest = { confirm = false },
+        title = { Text(tr(R.string.backup_stop)) },
+        text = { Text(detail + "\n\n" + tr(R.string.backup_stop_info)) },
+        confirmButton = {
+            TextButton({
+                confirm = false
+                model.diaryFile { app, _ ->
+                    BackupPlan.stop(app, server, planId)
+                    tr(R.string.backup_stopped)
+                }
+            }, enabled = !model.busy) { Text(tr(R.string.backup_stop)) }
+        },
+        dismissButton = { TextButton({ confirm = false }) { Text(tr(R.string.text_cancel)) } },
+    )
 }
 
 @Composable
@@ -82,7 +132,7 @@ private fun Field(label: Int, text: String, secret: Boolean = false, change: (St
 }
 
 @Composable
-private fun BackupDialog(model: JournalModel, restoring: Boolean, close: () -> Unit) {
+private fun BackupDialog(model: JournalModel, task: FileTask, overview: BackupOverview?, close: () -> Unit) {
     var web by remember { mutableStateOf(false) }
     var password by remember { mutableStateOf("") }
     var repeat by remember { mutableStateOf("") }
@@ -93,45 +143,113 @@ private fun BackupDialog(model: JournalModel, restoring: Boolean, close: () -> U
     var weekly by remember { mutableStateOf(false) }
     var drafts by remember { mutableStateOf(false) }
     var pickerFailed by remember { mutableStateOf(false) }
+    var pickerExpired by remember { mutableStateOf(false) }
     val context = LocalContext.current
     var access by remember { mutableStateOf(hasLocalNetworkAccess(context)) }
     val requestLan = rememberLauncherForActivityResult(RequestPermission()) { access = it }
-    val valid = password.isNotBlank() && (restoring || password.length >= 12 && password == repeat) &&
+    val restoring = task == FileTask.Restore
+    val server = task == FileTask.Account
+    var selected by remember { mutableStateOf(emptySet<String>()) }
+    var media by remember { mutableStateOf(true) }
+    var preview by remember { mutableStateOf<RestorePreview?>(null) }
+    var input by remember { mutableStateOf<BackupInput?>(null) }
+    val weeklyAllowed = overview != null && if (server) {
+        !overview.accountUnavailable && overview.pausedPlan == null
+    } else !overview.deviceUnavailable
+    val valid = !model.busy && password.isNotBlank() && (restoring || password.length >= 12 && password == repeat) &&
+        (!server || (model.backupOwner != null && selected.isNotEmpty() && !model.snapshot.cached && !model.localAccessBlocked)) &&
+        (!weekly || weeklyAllowed) &&
         (!web || folder.startsWith("https://") && user.isNotBlank() && credential.isNotEmpty() && (!restoring || name.endsWith(".lik")))
     fun run(uri: Uri?) {
-        if (!valid || (!web && uri == null)) return
-        model.diaryFile(restoring) { app, repo ->
-            val dav = if (web) BackupDav(folder.trim(), user.trim(), credential) else null
-            if (restoring) {
-                val count = if (dav != null) dav.download(name.trim()) { repo.restoreBackup(it, password) }
-                else {
-                    require(uri?.scheme == "content")
-                    checkNotNull(app.contentResolver.openInputStream(requireNotNull(uri))).use { repo.restoreBackup(it, password) }
-                }
-                tr(R.string.backup_done, count.moments, count.drafts, count.skipped)
-            } else {
-                val key = ArchiveKey.derive(password)
-                val tree = uri?.takeIf { weekly }
-                val path = app.copyBackup(repo, key, drafts, document = uri?.takeUnless { weekly }, tree = tree, dav = dav)
-                if (weekly) {
-                    if (tree != null) app.contentResolver.takePersistableUriPermission(tree, BackupPlan.GRANT)
-                    BackupPlan.save(app, BackupPlan.create(key, drafts, tree, dav))
-                }
-                if (web || weekly) tr(R.string.backup_saved_named, path) else tr(R.string.backup_saved)
-            }
+        if (uri == null && !web) return
+        // Sensitive fields are deliberately not saved across activity or process recreation.
+        if (!valid) { pickerExpired = true; return }
+        pickerExpired = false
+        pickerFailed = false
+        val dav = try {
+            if (web) BackupDav(folder.trim(), user.trim(), credential) else null
+        } catch (_: IllegalArgumentException) {
+            pickerFailed = true
+            return
         }
-        close()
+        val secret = password
+        if (restoring) {
+            val source = BackupInput(uri, dav, name.trim())
+            model.inspectBackup(source, secret) {
+                pickerFailed = it == null
+                if (it != null) { input = source; preview = it }
+            }
+        } else {
+            val selection = if (server) JournivSelection(checkNotNull(model.backupOwner), selected, media) else null
+            val includeDrafts = !server && drafts
+            val repeatWeekly = weekly
+            model.diaryFile { app, repo ->
+                app.saveBackup(repo, secret, includeDrafts, uri, dav, repeatWeekly, selection)
+            }
+            close()
+        }
     }
     val save = rememberLauncherForActivityResult(CreateDocument(ARCHIVE_MIME)) { run(it) }
     val open = rememberLauncherForActivityResult(OpenDocument()) { run(it) }
     val directory = rememberLauncherForActivityResult(OpenDocumentTree()) { run(it) }
+    val checked = preview
+    if (checked != null) {
+        AlertDialog(properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn),
+            onDismissRequest = close,
+            title = { Text(tr(R.string.backup_preview)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(tr(if (checked.fromServer) R.string.backup_from_server else R.string.backup_from_device),
+                        style = MaterialTheme.typography.titleMedium)
+                    Text(tr(R.string.backup_preview_counts, checked.journals, checked.count.moments, checked.count.drafts,
+                        checked.count.skipped, checked.media))
+                    if (!checked.includeMedia) Text(tr(R.string.backup_text_only))
+                    if (checked.skippedMedia > 0 || checked.linkedMedia > 0)
+                        Text(tr(R.string.backup_omissions, checked.skippedMedia, checked.linkedMedia))
+                    Text(tr(R.string.backup_merge))
+                }
+            },
+            confirmButton = {
+                Button(enabled = !model.busy, onClick = {
+                    val source = checkNotNull(input)
+                    val secret = password
+                    model.diaryFile(restoring = true) { app, repo ->
+                        val count = source.read(app) { repo.restoreBackup(it, secret, checked) }
+                        tr(R.string.backup_done, count.moments, count.drafts, count.skipped)
+                    }
+                    close()
+                }) { Text(tr(R.string.backup_restore_local)) }
+            },
+            dismissButton = { TextButton(close) { Text(tr(R.string.text_cancel)) } },
+        )
+        return
+    }
     AlertDialog(
         properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn),
         onDismissRequest = close,
-        title = { Text(tr(if (restoring) R.string.backup_restore else R.string.backup_create)) },
+        title = { Text(tr(when {
+            restoring -> R.string.backup_restore
+            server -> R.string.backup_account
+            else -> R.string.backup_create
+        })) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(tr(if (restoring) R.string.backup_merge else R.string.backup_info))
+                if (server) {
+                    Text(tr(R.string.backup_journiv_info))
+                    model.snapshot.journals.forEach { journal ->
+                        val id = journal.id
+                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .toggleable(id in selected, role = Role.Checkbox, onValueChange = { on ->
+                                selected = if (on) selected + id else selected - id
+                            }), verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(id in selected, null)
+                            Spacer(Modifier.width(10.dp))
+                            Text(journal.name)
+                        }
+                    }
+                    if (model.snapshot.journals.isEmpty()) Text(tr(R.string.backup_no_journals))
+                    Option(R.string.backup_media, media) { media = it }
+                } else Text(tr(if (restoring) R.string.backup_target else R.string.backup_info))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(!web, { web = false }, label = { Text(tr(R.string.backup_files)) })
                     FilterChip(web, { web = true }, label = { Text("WebDAV") })
@@ -153,11 +271,14 @@ private fun BackupDialog(model: JournalModel, restoring: Boolean, close: () -> U
                     if (password.length < 12) Text(tr(R.string.backup_length), style = MaterialTheme.typography.bodySmall)
                     Field(R.string.backup_repeat, repeat, true) { repeat = it }
                     if (repeat.isNotEmpty() && password != repeat) Text(tr(R.string.backup_mismatch), color = MaterialTheme.colorScheme.error)
-                    Option(R.string.backup_drafts, drafts) { drafts = it }
-                    Option(R.string.backup_weekly, weekly) { weekly = it }
+                    if (!server) Option(R.string.backup_drafts, drafts) { drafts = it }
+                    if (weeklyAllowed) {
+                        Option(if (server) R.string.backup_repeat_account else R.string.backup_weekly, weekly) { weekly = it }
+                    } else if (server && overview?.pausedPlan != null) Text(tr(R.string.backup_paused))
                     if (weekly) Text(tr(R.string.backup_weekly_info))
                 }
-                if (pickerFailed) Text(tr(R.string.backup_error), color = MaterialTheme.colorScheme.error)
+                if (pickerExpired) Text(tr(R.string.backup_picker_expired), color = MaterialTheme.colorScheme.error)
+                if (pickerFailed) Text(tr(if (restoring) R.string.backup_restore_error else R.string.backup_error), color = MaterialTheme.colorScheme.error)
             }
         },
         confirmButton = {
@@ -171,7 +292,7 @@ private fun BackupDialog(model: JournalModel, restoring: Boolean, close: () -> U
                     }
                 } catch (_: android.content.ActivityNotFoundException) { pickerFailed = true }
             }) { Text(tr(when {
-                restoring && web -> R.string.backup_restore
+                restoring && web -> R.string.backup_preview
                 restoring -> R.string.backup_confirm
                 web -> R.string.backup_dav_go
                 weekly -> R.string.backup_choose_folder
