@@ -1,11 +1,13 @@
 package app.linesikeep.android
 
 import android.content.ContextWrapper
+import android.os.Build
 import androidx.core.net.toUri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.json.JSONObject
 import org.junit.Assert.*
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -24,6 +26,30 @@ class BackupMigrationTest {
     private val key = ArchiveKey(randomBytes(16), randomBytes(32))
     private val dav = BackupDav("https://cloud.example/nextcloud/remote.php/dav/files/name/diary/", "name", "test-credential")
     private val selection = JournivSelection("first", setOf("private"), false)
+
+    @Test fun failedCatalogRenameKeepsInlineCredentialsUntilMigrationCanRetry() {
+        // Android 11+ writes to a sibling file, then tries to rename it over the destination.
+        assumeTrue(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
+        val old = BackupPlan.create(key, true, null, dav)
+        config().write(old)
+        val catalog = folder.newFolder("backup-destinations")
+        val blocker = File(catalog, "keep").apply { writeText("busy") }
+
+        assertTrue(runCatching { BackupPlan.migrate(reopen(), false) }.isFailure)
+        val retained = checkNotNull(config().read())
+        assertEquals(old.getString("id"), retained.getString("id"))
+        assertEquals("test-credential", retained.getJSONObject("dav").getString("password"))
+        assertFalse(retained.has("target"))
+
+        assertTrue(blocker.delete())
+        assertTrue(catalog.delete())
+        val migrated = checkNotNull(BackupPlan.migrate(reopen(), false))
+        val stored = checkNotNull(EncryptedFile(catalog, "lines-i-keep-backup-destinations").read())
+            .getJSONArray("targets").getJSONObject(0)
+        assertEquals(stored.getString("id"), migrated.getString("target"))
+        assertEquals("test-credential", stored.getJSONObject("settings").getString("password"))
+        assertFalse(checkNotNull(config().read()).has("dav"))
+    }
 
     @Test fun interruptedMigrationKeepsTheOriginalScheduleAndReusesTheEncryptedRecord() {
         val old = BackupPlan.create(key, true, null, dav).put("last", 42L)

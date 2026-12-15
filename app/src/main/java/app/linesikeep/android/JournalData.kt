@@ -1456,6 +1456,15 @@ private fun List<JSONObject>.namedSubjects(idKey: String = "id", nameKey: String
     }
 }
 
+// Journiv can return a place name and a separate coordinate pair. The device diary
+// stores both in location_json. Work on a copy so the API response stays intact.
+internal fun JSONObject.momentLocation(): JSONObject? {
+    val place = optJSONObject("location_json")?.let { JSONObject(it.toString()) } ?: JSONObject()
+    if (!isNull("latitude") && !isNull("longitude"))
+        place.put("latitude", getDouble("latitude")).put("longitude", getDouble("longitude"))
+    return place.takeIf { it.length() > 0 }
+}
+
 internal fun JSONObject.toMoment(): Moment {
     val entry = optJSONObject("entry")
     val people = optJSONArray("people")?.objects().orEmpty()

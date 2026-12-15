@@ -8,6 +8,8 @@
 
 **Settings → Journal → Trash** lists removals newest first, including entries from journals hidden on the timeline. **Restore** preserves the original ID, date, journal, formatting, pin and attachments. It leaves journal visibility unchanged. **Delete permanently** in Trash needs confirmation and has no Undo. The separate permanent deletion action in the reader, deleting just the writing, discarding drafts and deleting on Journiv keep their existing behavior.
 
+For untitled items, the card, accessibility labels and confirmation use the first meaningful line of writing or notes and the original local time when available. A check-in without text uses its mood or the check-in label. This helps distinguish removals from the same day.
+
 ## Storage and concurrent edits
 
 [LocalTrash](../../app/src/main/java/app/linesikeep/android/LocalTrash.kt) moves the original JSON row between `moments` and an optional `trash` array in the encrypted device diary. Older diaries without the array start with an empty Trash. Each removal wraps the row in a fresh `trashId` and a `removedAt` timestamp. A stale confirmation cannot move a changed moment. Undo, restore and permanent deletion check the removal ID and contents so they cannot affect a later removal of the same moment.

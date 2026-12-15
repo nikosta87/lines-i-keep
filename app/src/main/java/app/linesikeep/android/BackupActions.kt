@@ -281,12 +281,12 @@ internal fun CollectionDialog(model: JournalModel, close: () -> Unit) {
             Box {
                 OutlinedButton({ journals = true }) {
                     Text(if (selected.isEmpty()) tr(R.string.backup_all)
-                        else model.snapshot.journals.filter { it.id in selected }.joinToString { it.name }, maxLines = 2)
+                        else model.snapshot.journals.filter { it.id in selected }.joinToString { it.label }, maxLines = 2)
                 }
                 DropdownMenu(journals, { journals = false }) {
                     DropdownMenuItem({ Text(tr(R.string.backup_all)) }, { selected = emptySet(); journals = false })
                     model.snapshot.journals.forEach { j ->
-                        DropdownMenuItem(text = { Text(j.name) }, leadingIcon = { Checkbox(j.id in selected, null) },
+                        DropdownMenuItem(text = { Text(j.label) }, leadingIcon = { Checkbox(j.id in selected, null) },
                             onClick = { selected = if (j.id in selected) selected - j.id else selected + j.id })
                     }
                     DropdownMenuItem({ Text(tr(R.string.text_apply)) }, { journals = false })

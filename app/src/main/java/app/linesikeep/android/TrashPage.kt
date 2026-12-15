@@ -18,9 +18,21 @@ import java.time.format.FormatStyle
 
 internal data class TrashUndo(val item: TrashedMoment, val tab: Tab)
 
-private fun Moment.trashLabel(): String {
+internal fun Moment.trashLabel(day: String, localTime: String?, fallback: String): String {
+    if (title.isNotBlank()) return "$title · $day"
+    val line = sequenceOf(body, note).flatMap { it.lineSequence() }
+        .map { it.replace(EMBED_MARKER.toString(), "").trim() }
+        .firstOrNull { it.isNotBlank() } ?: fallback
+    val heading = if (line.codePointCount(0, line.length) <= 48) line
+        else line.substring(0, line.offsetByCodePoints(0, 48)).trimEnd() + "…"
+    return listOfNotNull(heading, day, localTime).joinToString(" · ")
+}
+
+@Composable
+private fun Moment.trashLabel(model: JournalModel): String {
     val day = dayLabel(date, FormatStyle.MEDIUM, appLocale())
-    return title.ifBlank { tr(if (entryId == null) R.string.text_check_in else R.string.text_untitled) } + " · " + day
+    val summary = if (title.isBlank()) momentSummary(this, model.snapshot, showDate = false, model) else null
+    return trashLabel(day, summary?.localTime, summary?.title.orEmpty())
 }
 
 @Composable
@@ -33,7 +45,7 @@ internal fun TrashConfirmation(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 model.failure?.takeIf { it.operation == Operation.Delete }?.let { ErrorPanel(it.message) }
-                Text(moment.trashLabel(), style = MaterialTheme.typography.titleMedium)
+                Text(moment.trashLabel(model), style = MaterialTheme.typography.titleMedium)
                 Text(tr(if (permanent) R.string.trash_delete_info else R.string.trash_move_info))
             }
         },
@@ -71,7 +83,7 @@ internal fun TrashPage(model: JournalModel) {
             else -> items(entries.orEmpty(), key = { it.id }) { item ->
                 var deleting by remember { mutableStateOf(false) }
                 val moment = item.moment
-                val label = moment.trashLabel()
+                val label = moment.trashLabel(model)
                 val journal = model.snapshot.journals.find { it.id == moment.journalId }?.label
                 TrashCard(label, journal, moment.photos.size, !model.busy,
                     restore = { model.restoreTrash(item) }, delete = { model.clearFailure(); deleting = true })
