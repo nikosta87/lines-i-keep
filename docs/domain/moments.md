@@ -31,4 +31,6 @@ An upward drag folds the month before the list scrolls. A downward drag in the l
 
 The search shortcuts open pickers. Each selected criterion has a separate removable chip, even with other controls collapsed. Removing a person clears the all-people modifier if fewer than two people remain. The query and other groups remain intact. Query changes invalidate the cursor.
 
-Unsent drafts removed from the timeline and whole device moments removed from its reader allow Undo before committing the deletion. Leaving the timeline during this period cancels the removal. The stored record and its media remain intact until the interval expires. A pending transfer still requires immediate cancellation after confirmation. Server deletes and deletion inside an open editor retain their existing confirmation flow.
+[Local Trash](local-trash.md) keeps the whole device moment and its attachments until explicit recovery or permanent deletion. **Move to Trash** takes effect on confirmation. **Undo** restores the saved moment from Trash.
+
+Direct permanent deletion from the timeline reader bypasses Trash. It shares the brief Undo period used for unsent draft removal on the timeline. Leaving the timeline during this period cancels the removal. The stored record and its media remain intact until the interval expires. A pending transfer still requires immediate cancellation after confirmation. Server deletes and deletion inside an open editor retain their existing confirmation flow.

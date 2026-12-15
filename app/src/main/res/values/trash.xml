@@ -1,0 +1,22 @@
+<resources>
+    <string name="trash_title">Trash</string>
+    <string name="trash_hint">Restore or permanently delete moments on this device</string>
+    <string name="trash_info">Trash keeps moments from all device journals, including hidden journals, until you delete them. New backups exclude them.</string>
+    <string name="trash_move">Move to Trash</string>
+    <string name="trash_move_title">Move to Trash?</string>
+    <string name="trash_move_info">This moment and its attachments will stay on this device and be excluded from new backups. Restore them in Settings under Trash.</string>
+    <string name="trash_moved">Moved to Trash</string>
+    <string name="trash_restore_label">Restore %1$s</string>
+    <string name="trash_restored">Moment restored to its original journal</string>
+    <string name="trash_delete">Delete permanently</string>
+    <string name="trash_delete_title">Delete permanently?</string>
+    <string name="trash_delete_label">Permanently delete %1$s</string>
+    <string name="trash_delete_info">This removes the moment from this device. You cannot undo this. Existing backups and server copies stay unchanged.</string>
+    <string name="trash_deleted">Moment permanently deleted</string>
+    <string name="trash_files">Attachments · %1$d</string>
+    <string name="trash_empty">Trash is empty</string>
+    <string name="trash_load_error">Could not load Trash.</string>
+    <string name="trash_edit_conflict">Finish or discard the draft or recording for this moment first.</string>
+    <string name="trash_transfer_conflict">Finish copying this moment to Journiv before moving it to Trash.</string>
+    <string name="trash_changed">The diary changed. Refresh and reopen this moment.</string>
+</resources>

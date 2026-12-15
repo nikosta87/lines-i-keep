@@ -16,6 +16,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
@@ -502,8 +503,13 @@ class JournalModel(application: Application) : AndroidViewModel(application) {
         private set
     var drafts by mutableStateOf(emptyList<EntryDraft>())
         private set
-    var editor by mutableStateOf<WritingSession?>(null)
-        private set
+    private var currentEditor by mutableStateOf<WritingSession?>(null)
+    var editor: WritingSession?
+        get() = currentEditor
+        private set(value) {
+            if (value == null) LocalTrashChanges.endEdit(this)
+            currentEditor = value
+        }
     var operation by mutableStateOf<Operation?>(null)
         private set
     private var voice by mutableStateOf<VoiceRecording?>(null)
@@ -542,7 +548,29 @@ class JournalModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private var seenTrashRevision = LocalTrashChanges.revision.value
+
     init {
+        viewModelScope.launch {
+            LocalTrashChanges.revision.drop(1).collect { version ->
+                // A second window can move the moment open in this reader.
+                androidx.compose.runtime.snapshotFlow { busy }.first { !it }
+                if (!dataReady || server != null) {
+                    seenTrashRevision = version
+                    return@collect
+                }
+                val workspace = workspaceVersion
+                val before = snapshot
+                val active = try { repo.deviceDiary() }
+                catch (e: CancellationException) { throw e }
+                catch (_: Exception) { return@collect }
+                seenTrashRevision = version
+                if (workspace != workspaceVersion || server != null || snapshot !== before) return@collect
+                snapshot = active
+                val open = overlay as? Overlay.Read
+                if (open != null && active.moments.none { it.id == open.moment.id }) overlay = null
+            }
+        }
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             for (serverPlan in listOf(false, true)) {
                 try { BackupPlan.resumeRegistration(getApplication(), serverPlan) }
@@ -670,7 +698,9 @@ class JournalModel(application: Application) : AndroidViewModel(application) {
         var accessRestored = false
         try {
             val wasOffline = snapshot.cached
+            val trashVersion = LocalTrashChanges.revision.value
             snapshot = if (server == null && !dataReady) repo.restore() ?: repo.load() else repo.load()
+            if (repo.server == null) seenTrashRevision = trashVersion
             refreshOfflineMemberships(force = dataReady)
             accessRestored = !snapshot.cached && (localAccessBlocked || wasOffline || !dataReady || drafts.any { it.sendStatus == SendStatus.Waiting })
             dataReady = true
@@ -686,6 +716,7 @@ class JournalModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun read(moment: Moment) = perform(Operation.Open) {
+        if (server == null && moment !in snapshot.moments) return@perform
         if (overlay !is Overlay.Read) readParent = overlay as? Overlay.Library
         val detailed = if (snapshot.cached) moment else repo.details(moment).also { updateMoment(it) }
         overlay = Overlay.Read(detailed)
@@ -772,6 +803,13 @@ class JournalModel(application: Application) : AndroidViewModel(application) {
             saved?.rich ?: old?.rich, saved?.picks.orEmpty(), saved?.immichAssets.orEmpty(), saved?.savedMoment ?: old, saved?.loggedAt, saved?.additions.orEmpty(),
             saved?.removals.orEmpty(), draftId = saved?.draftId ?: java.util.UUID.randomUUID().toString(), pendingPost = saved?.pendingPost, importUnconfirmed = saved?.importUnconfirmed == true, serverDraftIntent = saved?.serverDraftIntent == true, checkIn = screen.checkIn,
             loggedZone = saved?.loggedZone ?: momentZone(old?.zone, snapshot.zoneId).id)
+        val source = original.savedMoment
+        if (server == null && source != null &&
+            ((saved == null && snapshot.moments.none { it.id == source.id }) ||
+                !LocalTrashChanges.beginEdit(this, source.id, seenTrashRevision))) {
+            announce(tr(R.string.trash_changed))
+            return
+        }
         editor = if (screen.prompt != null && saved == null && old == null && !screen.checkIn) {
             WritingSession(original.copy(prompt = null)).also { it.seedPromptHeading(screen.prompt) }
         } else WritingSession(original)
@@ -1255,6 +1293,44 @@ class JournalModel(application: Application) : AndroidViewModel(application) {
         immichMore = false
     }
 
+    internal var undoTrash by mutableStateOf<TrashUndo?>(null)
+        private set
+
+    internal suspend fun loadTrash() = repo.trash()
+
+    internal fun moveToTrash(moment: Moment) = perform(Operation.Delete) {
+        if (server != null || (overlay as? Overlay.Read)?.moment != moment || deferredRemoval != null) return@perform
+        val moved = repo.moveToTrash(moment)
+        snapshot = snapshot.copy(moments = snapshot.moments.filterNot { it.id == moment.id })
+        overlay = null
+        undoTrash = TrashUndo(moved, tab)
+    }
+
+    internal fun finishTrashUndo(expected: TrashUndo, undo: Boolean) {
+        if (undoTrash !== expected) return
+        undoTrash = null
+        if (!undo || server != null || overlay != null || tab != expected.tab) return
+        viewModelScope.launch {
+            val workspace = workspaceVersion
+            androidx.compose.runtime.snapshotFlow { busy }.first { !it }
+            if (workspace == workspaceVersion && server == null) restoreTrash(expected.item)
+        }
+    }
+
+    internal fun restoreTrash(item: TrashedMoment) = perform(Operation.Delete) {
+        check(server == null)
+        repo.restoreTrash(item)
+        snapshot = snapshot.copy(moments = listOf(item.moment) + snapshot.moments.filterNot { it.id == item.moment.id })
+        announce(tr(R.string.trash_restored))
+    }
+
+    internal fun purgeTrash(item: TrashedMoment) = perform(Operation.Delete) {
+        if (server != null || overlay != Overlay.Trash) return@perform
+        repo.purgeTrash(item)
+        thumbnailCache.evictAll()
+        announce(tr(R.string.trash_deleted))
+    }
+
     fun delete(moment: Moment) = perform(Operation.Delete) {
         repo.delete(snapshot, moment)
         snapshot = snapshot.copy(moments = snapshot.moments.filterNot { it.id == moment.id })
@@ -1396,6 +1472,7 @@ class JournalModel(application: Application) : AndroidViewModel(application) {
         deliveryRefresh = false
         deferredRemoval = null
         timelineJournals = TimelineJournals(hidden = repo.hiddenTimelineJournals)
+        undoTrash = null
         drafts = emptyList()
         updateConnection()
         resetImmich()
@@ -1411,6 +1488,7 @@ class JournalModel(application: Application) : AndroidViewModel(application) {
     }
 
     override fun onCleared() {
+        LocalTrashChanges.endEdit(this)
         voiceGeneration++
         voice?.let { try { it.stop() } catch (_: Exception) { /* Retry completed checkpoints on launch. */ }
             finally { repo.releaseVoice(it.ticket, discard = false) } }
@@ -1474,6 +1552,8 @@ class JournalModel(application: Application) : AndroidViewModel(application) {
                 throw e
             } catch (e: Exception) {
                 val message = when (e) {
+                    is TrashEditConflict -> tr(R.string.trash_edit_conflict)
+                    is TrashTransferConflict -> tr(R.string.trash_transfer_conflict)
                     is IllegalArgumentException -> e.message ?: tr(R.string.text_check_your_input)
                     is LocalNetworkPermissionRequired -> tr(R.string.local_network_reason)
                     is UnknownHostException -> tr(R.string.text_server_not_found_check_the_address)

@@ -57,6 +57,8 @@ Moving to another phone? Add the same destination there and choose **Browse back
 
 Android Keystore protects the keys for diary text, drafts, saved media and cached reading data. You can enable **Journal lock** to require device authentication when you return. Files you explicitly export for reading are unencrypted. [What stays on your device](SECURITY.md)
 
+In the upcoming version, **Move to Trash** keeps a device entry and its attachments until you restore or permanently delete it. New device backups exclude Trash. [Recover a device entry](docs/using-lines-i-keep.md#recover-a-device-entry)
+
 Hiding a journal changes the Entries screen only. Its contents can still appear in search and the calendar.
 
 ## Optional Journiv connection

@@ -165,6 +165,10 @@ fun SettingsPage(model: JournalModel, insights: () -> Unit, login: () -> Unit) {
         }
         SettingsGroup(tr(if (server == null) R.string.text_journal else R.string.settings_journal)) {
             SettingsLink(Glyph.Chart, tr(R.string.text_insights), enabled = !model.busy) { insights() }
+            if (server == null) SettingsLink(Glyph.Delete, tr(R.string.trash_title), tr(R.string.trash_hint), !model.busy) {
+                model.clearFailure()
+                model.overlay = Overlay.Trash
+            }
             if (server != null) {
                 SettingsLink(Glyph.Journal, tr(R.string.text_library), enabled = usable) { openLibrary() }
                 SettingsLink(Glyph.Photo, "Immich", tr(R.string.text_manage_connection_and_photo_imports), usable, model::openImmich)

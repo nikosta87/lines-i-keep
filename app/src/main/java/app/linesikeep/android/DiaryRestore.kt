@@ -11,15 +11,19 @@ internal fun JSONObject.isPrivateDeviceDraft() =
         !optBoolean("server_draft_intent") && !optBoolean("import_unconfirmed") &&
         (isNull("immich") || getJSONArray("immich").length() == 0)
 
+internal fun JSONObject.editsTrashedMoment(trashIds: Set<String>): Boolean =
+    !isNull("savedMoment") && getJSONObject("savedMoment").getString("id") in trashIds
+
 private fun JournalData.privateDraft(row: JSONObject): JSONObject {
     val draft = decodeDraft(row)
     require(draft.draftId.isNotBlank())
     return encodeDraft(draft.copy(sendError = null))
 }
 
-internal fun JournalData.archiveShelf(shelf: DraftShelf): JSONObject {
-    val rows = shelf.saved.filter { it.isPrivateDeviceDraft() }.map(::privateDraft).toMutableList()
-    shelf.recovery?.takeIf { it.isPrivateDeviceDraft() }?.let { row ->
+internal fun JournalData.archiveShelf(shelf: DraftShelf, trashIds: Set<String>): JSONObject {
+    fun include(row: JSONObject) = row.isPrivateDeviceDraft() && !row.editsTrashedMoment(trashIds)
+    val rows = shelf.saved.filter(::include).map(::privateDraft).toMutableList()
+    shelf.recovery?.takeIf(::include)?.let { row ->
         val latest = privateDraft(row)
         val same = rows.find { it.getString("draft_id") == latest.getString("draft_id") }
         if (same != null) {
@@ -82,7 +86,9 @@ internal fun JournalData.mergeArchive(
         if (addRecord(journal.id !in journalIds)) journals.put(row)
     }
     val moments = value.getJSONArray("moments")
-    val existing = moments.objects().uniqueIds("id")
+    // Only the explicit Restore action in Trash may bring a removed moment back.
+    val trashIds = value.trashMomentIds()
+    val existing = moments.objects().uniqueIds("id") + trashIds
     val rows = archive.getJSONArray("moments").objects()
     rows.uniqueIds("id")
     val additions = rows.filter { row ->
@@ -97,7 +103,9 @@ internal fun JournalData.mergeArchive(
     val existingDrafts = (shelf.saved + listOfNotNull(shelf.recovery)).map { decodeDraft(it).draftId }.toSet()
     val cleaned = drafts.saved.map(::privateDraft)
     cleaned.uniqueIds("draft_id")
-    val extra = cleaned.filter { addRecord(it.getString("draft_id") !in existingDrafts) }
+    val extra = cleaned.filter {
+        addRecord(it.getString("draft_id") !in existingDrafts && !it.editsTrashedMoment(trashIds))
+    }
     val result = RestoreCount(additions.size, extra.size, rows.size + cleaned.size - additions.size - extra.size)
     val preview = RestorePreview(result, journals.length() - journalIds.size, archive, fingerprint.digest())
     require(!preview.fromServer || drafts.saved.isEmpty())

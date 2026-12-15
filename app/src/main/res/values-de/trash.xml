@@ -1,0 +1,22 @@
+<resources>
+    <string name="trash_title">Papierkorb</string>
+    <string name="trash_hint">Momente auf diesem Gerät wiederherstellen oder endgültig löschen</string>
+    <string name="trash_info">Im Papierkorb bleiben Momente aus allen lokalen Journalen, auch ausgeblendeten, bis du sie löschst. Neue Sicherungen enthalten sie nicht.</string>
+    <string name="trash_move">In den Papierkorb verschieben</string>
+    <string name="trash_move_title">In den Papierkorb verschieben?</string>
+    <string name="trash_move_info">Der Moment und seine Anhänge bleiben auf diesem Gerät. Neue Sicherungen enthalten sie nicht. Du kannst sie in den Einstellungen unter „Papierkorb“ wiederherstellen.</string>
+    <string name="trash_moved">In den Papierkorb verschoben</string>
+    <string name="trash_restore_label">%1$s wiederherstellen</string>
+    <string name="trash_restored">Moment im ursprünglichen Journal wiederhergestellt</string>
+    <string name="trash_delete">Endgültig löschen</string>
+    <string name="trash_delete_title">Endgültig löschen?</string>
+    <string name="trash_delete_label">%1$s endgültig löschen</string>
+    <string name="trash_delete_info">Der Moment wird von diesem Gerät entfernt. Das lässt sich nicht rückgängig machen. Vorhandene Sicherungen und Kopien auf dem Server bleiben erhalten.</string>
+    <string name="trash_deleted">Moment endgültig gelöscht</string>
+    <string name="trash_files">Anhänge · %1$d</string>
+    <string name="trash_empty">Der Papierkorb ist leer</string>
+    <string name="trash_load_error">Papierkorb konnte nicht geladen werden.</string>
+    <string name="trash_edit_conflict">Schließe zuerst den Entwurf oder die Aufnahme für diesen Moment ab oder verwirf sie.</string>
+    <string name="trash_transfer_conflict">Schließe zuerst das Kopieren dieses Moments zu Journiv ab.</string>
+    <string name="trash_changed">Das Tagebuch hat sich geändert. Aktualisiere es und öffne diesen Moment erneut.</string>
+</resources>

@@ -258,8 +258,9 @@ class JournalData(context: Context) {
 
     internal suspend fun backup(key: ArchiveKey, drafts: Boolean, output: java.io.OutputStream) = withContext(Dispatchers.IO) {
         synchronized(photoStorageLock) {
-            val shelf = if (drafts) archiveShelf(loadShelf(DEVICE_OWNER)) else DraftShelf(emptyList(), null).json()
+            val saved = if (drafts) loadShelf(DEVICE_OWNER) else null
             val value = readDiary()
+            val shelf = saved?.let { archiveShelf(it, value.trashMomentIds()) } ?: DraftShelf(emptyList(), null).json()
             val payload = JSONObject().put("journals", value.getJSONArray("journals"))
                 .put("moments", value.getJSONArray("moments")).put("shelf", shelf)
             DiaryArchive.write(output, key, payload) { PrivateMedia.open(File(File(files, "photos"), it)) }
@@ -313,8 +314,70 @@ class JournalData(context: Context) {
         return EncryptedFile(File(files, "transfer-$owner"), "journiv-diary-transfers")
     }
 
-    internal suspend fun transferHistory(): JSONObject = sessionIO { transferFile().read() ?: JSONObject() }
-    internal suspend fun storeTransfer(history: JSONObject) = sessionIO { transferFile().write(history) }
+    internal suspend fun transferHistory(): JSONObject = sessionIO {
+        synchronized(photoStorageLock) { transferFile().read() ?: JSONObject() }
+    }
+
+    internal suspend fun storeTransfer(history: JSONObject) = sessionIO {
+        synchronized(photoStorageLock) { transferFile().write(history) }
+    }
+
+    internal suspend fun trash(): List<TrashedMoment> = sessionIO {
+        check(server == null && owner == DEVICE_OWNER)
+        synchronized(photoStorageLock) { readDiary().listTrash() }
+    }
+
+    internal suspend fun moveToTrash(moment: Moment): TrashedMoment = sessionIO {
+        // A copy in another window must finish or checkpoint before we decide if this row can move.
+        Outbox.lock.withLock {
+            synchronized(photoStorageLock) {
+                check(server == null && owner == DEVICE_OWNER)
+                // Replay a pending restore before reading the diary it may rewrite.
+                val shelf = loadShelf()
+                val ids = setOf(moment.id)
+                if (shelf.saved.any { it.editsTrashedMoment(ids) } || shelf.recovery?.editsTrashedMoment(ids) == true ||
+                    voiceDrafts(voiceDirectory()).any { it.editsTrashedMoment(ids) }
+                ) throw TrashEditConflict()
+                if (transferHistories(storageNames()).any { it.has(moment.id) && it.getJSONObject(moment.id).has("draft") })
+                    throw TrashTransferConflict()
+                val value = readDiary()
+                val moved = value.moveToTrash(moment)
+                LocalTrashChanges.commitMove(moment.id) { commitTrash(value) }
+                moved
+            }
+        }
+    }
+
+    internal suspend fun restoreTrash(item: TrashedMoment) = takeFromTrash(item, restore = true)
+
+    internal suspend fun purgeTrash(item: TrashedMoment) = takeFromTrash(item, restore = false)
+
+    private suspend fun takeFromTrash(item: TrashedMoment, restore: Boolean) = sessionIO {
+        synchronized(photoStorageLock) {
+            check(server == null && owner == DEVICE_OWNER)
+            val value = readDiary()
+            val row = value.takeFromTrash(item, restore)
+            val removed = LocalPhotoReferences()
+            if (!restore) removed.collectMoment(row)
+            commitTrash(value)
+            if (removed.ids.isNotEmpty()) {
+                // If any owner is unreadable, cold-start cleanup can try again later.
+                val retained = try { durablePhotoIds() } catch (_: Exception) { return@synchronized }
+                for (id in removed.ids) {
+                    if (id in retained || PhotoUndoFiles.isHeldElsewhere(id)) continue
+                    if (runCatching { UUID.fromString(id).toString() == id }.getOrDefault(false))
+                        File(File(files, "photos"), id).delete()
+                }
+            }
+        }
+    }
+
+    private fun commitTrash(value: JSONObject) {
+        withCurrentSession { diary.write(value) }
+        // AtomicFile can report a failed rename only through the value visible on reopening.
+        check(diary.read()?.toString() == value.toString())
+        LocalTrashChanges.revision.value++
+    }
 
     // An editor can predate a restore in another window. Patch only its row in the latest diary.
     private fun updateLocal(id: String?, change: (JSONObject) -> JSONObject?): Moment? = synchronized(photoStorageLock) {
@@ -344,15 +407,29 @@ class JournalData(context: Context) {
         return put("media", JSONArray(media)).put("media_count", media.size)
     }
 
-    // Inspect every owner, including legacy recovery files, before touching the shared photo directory.
     // AtomicFile reads use the base path even when only its backup exists.
-    private fun durablePhotoIds(): Set<String> {
+    private fun storageNames(): List<String> {
         val names = files.list() ?: throw IOException("Cannot inspect local draft storage")
-        val bases = names.map { it.removeSuffix(".bak").removeSuffix(".new") }.distinct()
+        return names.map { it.removeSuffix(".bak").removeSuffix(".new") }.distinct()
+    }
+
+    private fun transferHistories(names: List<String>) = names.asSequence().filter { it.startsWith("transfer-") }.map {
+        EncryptedFile(File(files, it), "journiv-diary-transfers").read()
+            ?: throw IOException("Incomplete transfer history")
+    }
+
+    private fun voiceDrafts(directory: File) = VoiceTicket.stored(directory).asSequence().map {
+        voiceMetadata(it).read() ?: throw IOException("Incomplete voice metadata")
+    }
+
+    // Inspect every owner, including legacy recovery files, before touching the shared photo directory.
+    private fun durablePhotoIds(): Set<String> {
+        val bases = storageNames()
         val references = LocalPhotoReferences()
         if ("device-diary" in bases) {
             val data = checkNotNull(diary.read())
             data.getJSONArray("moments").objects().forEach { references.collectMoment(it) }
+            data.trashedMoments().forEach(references::collectMoment)
             data.optJSONObject(RESTORED_SHELF)?.let(references::collectShelf)
         }
         if ("demo.json" in bases) {
@@ -363,6 +440,16 @@ class JournalData(context: Context) {
             val row = EncryptedFile(File(files, name), "journiv-local-drafts").read()
                 ?: throw IOException("Incomplete local draft storage")
             references.collectShelf(row)
+        }
+        for (history in transferHistories(bases)) {
+            for (id in history.keys()) {
+                val receipt = history.getJSONObject(id)
+                if (receipt.has("draft")) references.collectShelf(receipt.getJSONObject("draft"))
+            }
+        }
+        if ("voice" in bases) {
+            val owners = File(files, "voice").listFiles() ?: throw IOException("Cannot inspect voice storage")
+            for (directory in owners) voiceDrafts(directory).forEach(references::collectShelf)
         }
         return references.ids + DEMO_PHOTO_ID
     }
@@ -439,11 +526,19 @@ class JournalData(context: Context) {
     private fun voiceDirectory() = File(File(files, "voice"), account.owner)
     private fun voiceMetadata(ticket: VoiceTicket) = EncryptedFile(ticket.metadata, "journiv-local-drafts")
 
+    // Keep an older orphaned edit recoverable while excluding every row still in Trash.
+    private fun checkEditSource(draft: EntryDraft) {
+        val source = draft.savedMoment ?: return
+        if (owner == DEVICE_OWNER && source.id in readDiary().trashMomentIds())
+            throw TrashEditConflict()
+    }
+
     internal suspend fun beginVoice(draft: EntryDraft, changed: Boolean): VoiceTicket {
         var reserved: VoiceTicket? = null
         try {
             return sessionIO {
                 synchronized(photoStorageLock) {
+                    checkEditSource(draft)
                     val dir = voiceDirectory()
                     if (!dir.mkdirs() && !dir.isDirectory) throw IOException("Voice storage unavailable")
                     val ticket = VoiceTicket(dir, UUID.randomUUID().toString())
@@ -477,6 +572,7 @@ class JournalData(context: Context) {
     // The recording stays in its account directory until the attachment and the draft are durable.
     private fun attachVoice(ticket: VoiceTicket, draft: EntryDraft, live: Boolean): PickedPhoto? {
         check(ticket.directory == voiceDirectory())
+        checkEditSource(draft)
         val pick = ticket.picked
         val shelf = loadShelf()
         if ((shelf.saved + listOfNotNull(shelf.recovery)).any { row ->
@@ -586,7 +682,10 @@ class JournalData(context: Context) {
     }
 
     suspend fun keepDraft(draft: EntryDraft, recovery: Boolean = false) = sessionIO {
-        synchronized(photoStorageLock) { writeShelf(loadShelf().store(encodeDraft(draft), recovery)) }
+        synchronized(photoStorageLock) {
+            checkEditSource(draft)
+            writeShelf(loadShelf().store(encodeDraft(draft), recovery))
+        }
     }
 
     /** The UI acknowledges the history step after the new upload queue and file links are durable. */
@@ -594,6 +693,7 @@ class JournalData(context: Context) {
         files: PhotoUndoFiles, before: List<PickedPhoto>, target: EntryDraft, changed: Boolean,
     ) = sessionIO {
         synchronized(photoStorageLock) {
+            checkEditSource(target)
             val added = target.picks - before.toSet()
             val removed = before - target.picks.toSet()
             val recreated = mutableListOf<File>()
