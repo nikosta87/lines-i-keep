@@ -4,6 +4,7 @@ Run the relevant Gradle tasks from the repository root. See the [app module](../
 
 | Check | Command | Coverage |
 | --- | --- | --- |
+| [Android translations](features/localization.md) | `python3 tools/check_i18n.py` | Compares every enabled catalog with the default. Run `python3 tools/test_check_i18n.py` to test the checker itself. |
 | JVM regression tests | `./gradlew :app:testDebugUnitTest` | Covers search logic, draft formats, account sessions, the read cache and networking, among other areas. [Tests](../app/src/test/java/app/linesikeep/android/) |
 | Android Lint and debug APK | `./gradlew :app:lintDebug :app:assembleDebug` | Generates the lint report and an installable APK at `app/build/outputs/apk/debug/app-debug.apk`. |
 | Instrumented tests | `./gradlew :app:connectedDebugAndroidTest` | Requires a running emulator or a device connected via ADB. Tests editor media history and local photo file handling on Android. [Instrumented tests](../app/src/androidTest/java/app/linesikeep/android/) |

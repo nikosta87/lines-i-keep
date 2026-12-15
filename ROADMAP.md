@@ -72,6 +72,12 @@ Lines I Keep is a standalone Android diary. Core writing, local storage, reading
 - **Verification.** All 210 JVM tests passed. An isolated Robolectric API 36 harness with a substitute key provider exercised the German and English calendar and insight labels, widgets in a host with another language, starter titles, plural forms, daylight saving changes and transfer times. A separate Android resource build verified regional and script tags using temporary fixtures.
 - [ ] Try a physical launcher, large text, narrow calendar columns and TalkBack on Android 8–12 and 13 or later. Switch languages while a draft is open and verify the writing and its linked IDs after reopening.
 
+### Translation checks · implemented for review
+
+- [x] [Check enabled Android translations](docs/features/localization.md) before the Android build on GitHub. Compare keys, array items, plural forms and formatter arguments. Keep Android lint for platform-specific rules.
+- **Verification.** All 18 checker tests passed, including incomplete catalogs, invalid language tags, empty text, reordered placeholders and different plural rules. The current English and German catalogs match across 1,271 translatable resources each.
+- [ ] Before enabling another language, review the translation with a native speaker and check layout, accessibility and script direction. Community translation hosting remains a separate decision.
+
 ## Android 2.1.2 · Released 14 December 2026
 
 [Published release](https://github.com/nikosta87/lines-i-keep/releases/tag/v2.1.2) · [Android checks](https://github.com/nikosta87/lines-i-keep/actions/runs/49186331859) · [CodeQL](https://github.com/nikosta87/lines-i-keep/actions/runs/49186351092) · [Release verification](https://github.com/nikosta87/lines-i-keep/actions/runs/49187202390)
