@@ -146,7 +146,7 @@ internal class JournivBackupReader(
         return JSONObject().put("id", deviceId("moment", id)).put("logged_date_tz", moment.date.toString())
             .put("logged_at_utc", moment.time).put("logged_timezone", moment.zone).put("is_pinned", moment.pinned)
             .put("note", moment.note).put("primary_mood_id", moment.moodId).putSearchSubjects(moment)
-            .put("location_json", moment.placeJson?.let(::JSONObject)).put("weather_summary", moment.weather)
+            .put("location_json", row.momentLocation()).put("weather_summary", moment.weather)
             .put("media", local.media).put("media_count", local.media.length())
             .put("entry", JSONObject().put("id", deviceId("entry", entry)).put("journal_id", deviceId("journal", journal))
                 .put("title", detail.textOrNull("title").orEmpty()).put("content_delta", local.delta)
