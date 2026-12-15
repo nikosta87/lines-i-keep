@@ -1,0 +1,21 @@
+<resources>
+    <string name="backup_reminder_title">Sicherungserinnerungen</string>
+    <string name="backup_reminder_info">Zeige unter „Einträge“ nach 14 Tagen ohne passende Sicherung einen Hinweis. Benachrichtigungen und Sicherungspläne bleiben unverändert.</string>
+    <string name="backup_reminder_clock">Prüfe Datum und Uhrzeit auf diesem Gerät. Ein Sicherungsdatum liegt in der Zukunft.</string>
+    <string name="backup_reminder_start">Erstelle zuerst mit dieser Version eine vollständige verschlüsselte Sicherung. Ihr Inhalt bestimmt, welche künftigen Sicherungen zählen.</string>
+    <string name="backup_reminder_saved">Alle lokalen Journale und Anhänge</string>
+    <string name="backup_reminder_private">Alle lokalen Journale, Anhänge und privaten Entwürfe</string>
+    <string name="backup_reminder_media">%1$s · Mit Anhängen</string>
+    <string name="backup_reminder_text">%1$s · Anhänge optional</string>
+    <string name="backup_reminder_count">Ausgewählte Journale · %1$d</string>
+    <string name="backup_reminder_last">Letzte passende Sicherung am %1$s</string>
+    <string name="backup_reminder_until">Verschoben bis %1$s</string>
+    <string name="backup_reminder_problem">Die Erinnerung pausiert bis zur nächsten erfolgreichen Sicherung.</string>
+    <string name="backup_reminder_device">Zeit für eine Sicherung deines lokalen Tagebuchs</string>
+    <string name="backup_reminder_account">Zeit für eine Sicherung deiner Journiv-Journale</string>
+    <string name="backup_reminder_prompt">Wähle einen Plan oder erstelle eine einmalige Sicherung. Sichere mindestens die oben genannten Inhalte, damit die 14 Tage von vorn beginnen.</string>
+    <string name="backup_reminder_open">Sicherungen öffnen</string>
+    <string name="backup_reminder_later">In 7 Tagen</string>
+    <string name="backup_reminder_snoozed">Erinnerung um 7 Tage verschoben</string>
+    <string name="backup_reminder_changed">Die Erinnerung konnte nicht aktualisiert werden. Prüfe die letzte Sicherung in den Einstellungen.</string>
+</resources>

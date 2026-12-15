@@ -90,6 +90,14 @@ Under **Backup plans**, tap **Device diary** or **Journiv journals**. Choose a d
 
 Check the last successful copy for each source. A failed or incomplete attempt leaves that result in place. For Android folders, check cloud sync in the storage app. Keep an older verified copy and monitor free space.
 
+### Backup reminders
+
+After a complete encrypted backup, open **Settings → Backup and restore → Backup reminders**. Turn reminders on separately for the device diary and the signed-in Journiv account. Both switches are off by default. If an older backup lacks information about what it included, make a new copy first.
+
+The reminder tracks what the latest complete copy included when you turned it on. For example, if that copy included private drafts, a backup without drafts leaves the reminder date unchanged. For Journiv, select at least the same journals and keep **Include attachments** on if you used it before. To track a different selection, turn the reminder off, make the desired backup and turn it on again.
+
+After 14 days without a matching copy, look below the journal shortcuts in **Entries**. Only the current diary or account appears. Tap the reminder and choose **Open backups** or **In 7 days**. Reminders send no Android notifications and never schedule or upload a backup. If a copy fails or is incomplete, check **Backup and restore** for details. The reminder stays hidden while that warning applies.
+
 ### Find and restore a backup
 
 On another phone, add the same destination and choose **Browse backup files**. Select the folder to list its `.lik` files, including those created on other devices. **Filter by filename** checks names only. The app never searches inside the encrypted files.

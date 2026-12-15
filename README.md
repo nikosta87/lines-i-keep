@@ -53,6 +53,8 @@ In the upcoming version, **Settings → Backup and restore** lets you save the d
 
 Tap a destination and select **Choose folder**. Browse Nextcloud or WebDAV subfolders in the app, or select an Android folder with the system picker. **Check and save** applies the change to future copies. Earlier backups stay in their original folder.
 
+[Backup reminders](docs/using-lines-i-keep.md#backup-reminders) are optional. After 14 days without a matching copy, a reminder appears in **Entries**. It sends no Android notifications and starts no uploads.
+
 Moving to another phone? Add the same destination there and choose **Browse backup files**. The app lists the folder’s `.lik` files, including copies made on other devices. Enter the original backup password to verify a file or preview it before restoring to the device diary. [Backup and restore guide](docs/using-lines-i-keep.md#back-up-and-restore)
 
 Android Keystore protects the keys for diary text, drafts, saved media and cached reading data. You can enable **Journal lock** to require device authentication when you return. Files you explicitly export for reading are unencrypted. [What stays on your device](SECURITY.md)

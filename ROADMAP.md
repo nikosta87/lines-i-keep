@@ -58,6 +58,13 @@ Lines I Keep is a standalone Android diary. Core writing, local storage, reading
 - **Verification.** All 202 JVM tests passed. Debug and Android test APKs built. An isolated Robolectric API 36 harness with a substitute key provider exercised the six Trash storage cases and the German and English Undo, restore, cancel and permanent deletion flows.
 - [ ] Check a signed upgrade, two windows, process death, large text and TalkBack on physical devices. Verify a real Journiv transfer after restoring an already copied entry.
 
+## Backup reminders · implemented for review
+
+- [x] Opt in to [backup reminders](docs/features/backup-reminders.md) in Settings after a complete encrypted backup. Keep the device diary separate from each signed-in account. Preserve the selected journals, attachment and draft requirements.
+- [x] Show an in-app reminder under the Entries shortcuts after 14 days. Open backup settings or postpone for seven days. A matching copy clears the postponement. A narrower copy, failure or incomplete transfer cannot reset the matching date.
+- **Verification.** All 206 JVM tests passed. A Robolectric API 36 harness with a substitute key provider exercised the six reminder storage cases, German and English controls, resuming after backgrounding, postponing and opening backups. A migrated weekly plan sent an encrypted copy to a local TLS fixture and reset a matching reminder.
+- [ ] Check the lock screen, large text, TalkBack and real scheduled transfers on a physical device. Test a provider failure and recovery under Android battery restrictions.
+
 ## Android 2.1.2 · Released 14 December 2026
 
 [Published release](https://github.com/nikosta87/lines-i-keep/releases/tag/v2.1.2) · [Android checks](https://github.com/nikosta87/lines-i-keep/actions/runs/49186331859) · [CodeQL](https://github.com/nikosta87/lines-i-keep/actions/runs/49186351092) · [Release verification](https://github.com/nikosta87/lines-i-keep/actions/runs/49187202390)
@@ -74,5 +81,4 @@ Lines I Keep is a standalone Android diary. Core writing, local storage, reading
 
 - Check Google Drive and Nextcloud on physical devices, including background jobs with restricted battery use, revoked grants and full storage. Validate the server integration with a dedicated test account.
 - The [device backup review](docs/features/backup-review.md) covers archive parsing and key handling. All 141 JVM tests passed. An external cryptography review remains open. Keep the third-party inventory current with every dependency or asset change.
-- Evaluate backup-age reminders.
 - Keep OIDC sign-in as a separate, deferred project.

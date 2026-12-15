@@ -106,6 +106,7 @@ private fun BackupHome(model: JournalModel, data: BackupDashboard) {
             }
             if (status.pending) Text(tr(R.string.backup_pending), Modifier.padding(16.dp))
         }
+        BackupReminderSettings(model, status)
         SettingsGroup(tr(R.string.archive_list)) {
             if (data.targets.any { BackupCapability.LIST in it.capabilities }) {
                 SettingsLink(Glyph.Search, tr(R.string.archive_open), tr(R.string.archive_hint), !model.busy) {
@@ -140,7 +141,7 @@ private fun OneTimeActions(model: JournalModel, targets: List<BackupTarget>, ext
     }
 }
 
-private fun dateText(time: Long) = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(time))
+internal fun dateText(time: Long) = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, appLocale()).format(Date(time))
 
 @Composable
 private fun BackupHistory(status: BackupStatus, server: Boolean) {

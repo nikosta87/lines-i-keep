@@ -1,0 +1,21 @@
+<resources>
+    <string name="backup_reminder_title">Backup reminders</string>
+    <string name="backup_reminder_info">Show a reminder in Entries after 14 days without a matching backup. This leaves notifications and backup plans unchanged.</string>
+    <string name="backup_reminder_clock">Check the date and time on this device. A backup date is in the future.</string>
+    <string name="backup_reminder_start">First complete an encrypted backup in this version. Its contents determine which future backups count.</string>
+    <string name="backup_reminder_saved">All device journals and attachments</string>
+    <string name="backup_reminder_private">All device journals, attachments and private drafts</string>
+    <string name="backup_reminder_media">%1$s · With attachments</string>
+    <string name="backup_reminder_text">%1$s · Attachments optional</string>
+    <string name="backup_reminder_count">Selected journals · %1$d</string>
+    <string name="backup_reminder_last">Last matching backup on %1$s</string>
+    <string name="backup_reminder_until">Snoozed until %1$s</string>
+    <string name="backup_reminder_problem">Reminders pause until a backup completes successfully.</string>
+    <string name="backup_reminder_device">Time to back up your device diary</string>
+    <string name="backup_reminder_account">Time to back up your Journiv journals</string>
+    <string name="backup_reminder_prompt">Choose a plan or create a one-time backup. Include at least the items shown above to restart the 14-day interval.</string>
+    <string name="backup_reminder_open">Open backups</string>
+    <string name="backup_reminder_later">In 7 days</string>
+    <string name="backup_reminder_snoozed">Reminder snoozed for 7 days</string>
+    <string name="backup_reminder_changed">Could not update the reminder. Check the latest backup in Settings.</string>
+</resources>
