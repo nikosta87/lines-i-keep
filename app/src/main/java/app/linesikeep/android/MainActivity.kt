@@ -737,7 +737,9 @@ fun PinButton(moment: Moment, enabled: Boolean, toggle: (Moment) -> Unit) {
     }
 }
 
-internal data class MomentSummary(val title: String, val preview: String, val contextLine: String, val mood: Mood?)
+internal data class MomentSummary(
+    val title: String, val preview: String, val contextLine: String, val mood: Mood?, val localTime: String?,
+)
 
 @Composable
 internal fun momentSummary(moment: Moment, snapshot: Snapshot, showDate: Boolean, model: JournalModel): MomentSummary {
@@ -770,7 +772,7 @@ internal fun momentSummary(moment: Moment, snapshot: Snapshot, showDate: Boolean
         time, moment.place.ifBlank { journal?.label.orEmpty() }.takeIf(String::isNotBlank),
         if (!snapshot.cached && model.loadFailure == null && moment.id in snapshot.sentIds && model.drafts.none { it.savedMoment?.id == moment.id }) tr(R.string.outbox_synced) else null,
     ).joinToString("  ·  ")
-    return MomentSummary(title, preview, contextLine, mood)
+    return MomentSummary(title, preview, contextLine, mood, time)
 }
 
 @Composable
