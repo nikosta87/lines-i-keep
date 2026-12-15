@@ -15,7 +15,7 @@
     <string name="backup_dav_user">Username</string>
     <string name="backup_dav_password">App password</string>
     <string name="backup_filename">File name including .lik</string>
-    <string name="backup_dav_note">Use the full WebDAV URL of an existing folder. Use a separate app password for Nextcloud.</string>
+    <string name="backup_dav_note">Enter the HTTPS address of your WebDAV starting folder and your login details. You can then browse its subfolders.</string>
     <string name="backup_last">Last successful copy · %1$s · %2$s</string>
     <string name="backup_bad">Backup failed. Check folder access and free space, then try again.</string>
     <string name="backup_saved">Encrypted backup saved</string>

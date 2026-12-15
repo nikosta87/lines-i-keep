@@ -46,6 +46,8 @@ private fun TargetForm(model: JournalModel, previous: BackupTarget?, provider: B
     val nextcloud = provider.setup == BackupSetup.Nextcloud
     var name by remember { mutableStateOf(previous?.name.orEmpty()) }
     var folder by remember { mutableStateOf(previous?.folder.orEmpty()) }
+    var manualAddress by remember { mutableStateOf(false) }
+    var picked by remember { mutableStateOf<FolderPath?>(null) }
     var server by remember { mutableStateOf(if (nextcloud) folder.substringBefore("/remote.php/") else "") }
     var user by remember { mutableStateOf(previous?.user.orEmpty()) }
     var password by remember { mutableStateOf("") }
@@ -66,7 +68,8 @@ private fun TargetForm(model: JournalModel, previous: BackupTarget?, provider: B
     val candidate = folder.trim().ifEmpty { suggestion.orEmpty() }
     val matching = (!nextcloud || nextcloudFolderMatches(server, candidate)) &&
         scanned?.permits(candidate, user.trim()) != false
-    val reuse = previous != null && previous.folder == candidate && previous.user == user.trim()
+    val input = TargetInput(provider, name, candidate, user.trim(), password, server, picked)
+    val reuse = input.canReuse(previous)
     val valid = !busy && !model.busy && candidate.isNotBlank() && (!provider.isDav ||
         (matching && candidate.startsWith("https://") && user.isNotBlank() && (reuse || password.isNotEmpty())))
     val route = model.overlay as? Overlay.Backups
@@ -75,7 +78,6 @@ private fun TargetForm(model: JournalModel, previous: BackupTarget?, provider: B
     }
     fun submit(save: Boolean) {
         if (!valid) return
-        val input = TargetInput(provider, name, candidate, user.trim(), password, server)
         busy = true
         feedback = 0
         scope.launch {
@@ -107,6 +109,12 @@ private fun TargetForm(model: JournalModel, previous: BackupTarget?, provider: B
         LinearProgressIndicator(Modifier.fillMaxWidth())
         return
     }
+    fun resetLogin() {
+        picked = null
+        password = ""
+        scanned = null
+        feedback = 0
+    }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(tr(provider.label), style = MaterialTheme.typography.titleLarge)
         if (previous != null && BackupCapability.WRITE !in previous.capabilities) Text(tr(R.string.dest_read_only))
@@ -119,30 +127,26 @@ private fun TargetForm(model: JournalModel, previous: BackupTarget?, provider: B
         if (provider.setup == BackupSetup.Folder) {
             if (folder.isNotEmpty()) Text(folder.toUri().lastPathSegment.orEmpty())
             OutlinedButton(onClick = {
-                try { picker.launch(null) }
+                try { picker.launch(folder.takeIf(String::isNotBlank)?.toUri()) }
                 catch (_: android.content.ActivityNotFoundException) { feedback = R.string.dest_failed }
-            }) { Text(tr(R.string.backup_choose_folder)) }
+            }, modifier = Modifier.fillMaxWidth()) {
+                Mark(Glyph.Folder, size = 18)
+                Spacer(Modifier.width(8.dp))
+                Text(tr(R.string.backup_choose_folder))
+            }
         } else {
             if (nextcloud) {
                 FilledTonalButton(onClick = { scanning = true }) { Text(tr(R.string.nextcloud_scanner_title)) }
-                BackupField(R.string.dest_server, server) { server = it; feedback = 0 }
+                BackupField(R.string.dest_server, server) { server = it; resetLogin() }
             }
-            BackupField(R.string.backup_dav_user, user) { user = it; feedback = 0 }
-            if (nextcloud) {
-                Text(tr(R.string.dest_folder_help), style = MaterialTheme.typography.bodySmall)
-                if (suggestion != null && folder.trim() != suggestion) {
-                    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.secondaryContainer) {
-                        Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                            Text(tr(R.string.dest_suggest), style = MaterialTheme.typography.labelLarge)
-                            Text(suggestion)
-                            TextButton({ folder = suggestion; feedback = 0 }) { Text(tr(R.string.dest_use)) }
-                        }
-                    }
+            BackupField(R.string.backup_dav_user, user) { user = it; resetLogin() }
+            if (!nextcloud) {
+                Text(tr(R.string.backup_dav_note))
+                BackupField(R.string.backup_dav_url, folder) {
+                    folder = it
+                    resetLogin()
                 }
-            } else Text(tr(R.string.backup_dav_note))
-            OutlinedTextField(folder, { folder = it; feedback = 0 }, Modifier.fillMaxWidth(),
-                label = { Text(tr(R.string.backup_dav_url)) },
-                placeholder = { if (suggestion != null) Text(suggestion) }, maxLines = 5)
+            }
             if (previous != null) Text(tr(R.string.dest_credential_same), style = MaterialTheme.typography.bodySmall)
             BackupField(R.string.backup_dav_password, password, true) {
                 if (scanned != null && it != password) {
@@ -156,6 +160,37 @@ private fun TargetForm(model: JournalModel, previous: BackupTarget?, provider: B
                 BackupWarning(if (scanned == null) R.string.dest_origin_mismatch else R.string.dest_qr_mismatch)
             }
             if (!lan) LocalNetworkPanel(!model.busy) { lan = true }
+            BackupFolderChooser(input, previous, valid) { path, address ->
+                picked = path
+                folder = address
+                manualAddress = false
+                feedback = 0
+            }
+            if (nextcloud) {
+                if (manualAddress || candidate.isNotBlank() && !matching) {
+                    Text(tr(R.string.dest_folder_help), style = MaterialTheme.typography.bodySmall)
+                    OutlinedTextField(folder, {
+                        picked = null
+                        folder = it
+                        feedback = 0
+                    }, Modifier.fillMaxWidth(), label = { Text(tr(R.string.backup_dav_url)) },
+                        placeholder = { if (suggestion != null) Text(suggestion) }, maxLines = 5)
+                    if (suggestion != null && suggestion != folder.trim()) {
+                        Text(tr(R.string.dest_suggest), style = MaterialTheme.typography.labelLarge)
+                        Text(suggestion, style = MaterialTheme.typography.bodySmall)
+                        TextButton(onClick = { folder = suggestion; picked = null; feedback = 0 }) {
+                            Text(tr(R.string.dest_use))
+                        }
+                    }
+                } else {
+                    if (candidate.isNotBlank()) {
+                        Text(tr(if (folder.isBlank()) R.string.dest_suggest else R.string.backup_dav_url),
+                            style = MaterialTheme.typography.labelLarge)
+                        Text(candidate, style = MaterialTheme.typography.bodySmall)
+                    }
+                    TextButton(onClick = { manualAddress = true }) { Text(tr(R.string.dest_edit_url)) }
+                }
+            }
         }
         Text(tr(if (previous?.owner == null) R.string.dest_storage else R.string.dest_private),
             style = MaterialTheme.typography.bodySmall)
@@ -181,6 +216,7 @@ private fun TargetForm(model: JournalModel, previous: BackupTarget?, provider: B
             R.string.text_apply, { pending = null }) {
             server = login.server
             user = login.user
+            picked = null
             if (folder.isBlank()) folder = nextcloudDavUrl(server, user).orEmpty()
             scanned = login
             password = login.password

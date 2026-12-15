@@ -19,13 +19,14 @@
     <string name="dest_nc_info">App-Passwort scannen oder Zugangsdaten eingeben</string>
     <string name="dest_name">Anzeigename (optional)</string>
     <string name="dest_server">Nextcloud-Serveradresse</string>
+    <string name="dest_edit_url">WebDAV-Adresse bearbeiten</string>
     <string name="dest_suggest">Vorgeschlagene WebDAV-Adresse</string>
     <string name="dest_use">Diese Adresse übernehmen</string>
-    <string name="dest_folder_help">Verwende einen vorhandenen Ordner. Ergänze seinen Namen in der vorgeschlagenen Adresse oder füge die WebDAV-Adresse aus den Dateieinstellungen von Nextcloud ein.</string>
+    <string name="dest_folder_help">Falls deine Benutzer-ID vom Anmeldenamen abweicht, füge die WebDAV-Adresse aus den Dateieinstellungen von Nextcloud ein.</string>
     <string name="dest_confirm_qr">Diese Nextcloud-Zugangsdaten verwenden?</string>
     <string name="dest_scan_hint">Prüfe Server und Benutzername, bevor du das gescannte App-Passwort übernimmst. Es ersetzt die Zugangsdaten in diesem Formular.</string>
     <string name="dest_qr_mismatch">Ordner oder Benutzername passt nicht zum Scan. Prüfe die Adresse oder gib das App-Passwort manuell ein.</string>
-    <string name="dest_credential_same">Lass das Passwort leer, um das gespeicherte zu behalten. Gib es erneut ein, wenn du Adresse oder Benutzername änderst.</string>
+    <string name="dest_credential_same">Bei der Ordnerauswahl kannst du das Passwortfeld leer lassen. Gib das Passwort erneut ein, wenn du Adresse oder Benutzername manuell änderst.</string>
     <string name="dest_storage">Dieses Gerät merkt sich das Ziel für Sicherung und Wiederherstellung, auch bei einem Kontowechsel. Zugangsdaten werden verschlüsselt gespeichert.</string>
     <string name="dest_private">Dieses Ziel gehört zum angemeldeten Journiv-Konto.</string>
     <string name="dest_save">Prüfen und speichern</string>
@@ -75,4 +76,11 @@
     <string name="archive_external_hint">Datei mit Android auswählen oder einen WebDAV-Dateinamen eingeben.</string>
     <string name="dest_origin_mismatch">Der Ordner muss zu diesem Nextcloud-Server gehören. Prüfe beide Adressen.</string>
     <string name="dest_read_only">Dieses Ziel erlaubt keine neuen Dateien. Du kannst Sicherungen ansehen und öffnen. Wähle für den Plan einen beschreibbaren Ordner.</string>
+    <string name="folder_my_files">Meine Dateien</string>
+    <string name="folder_start">Startordner</string>
+    <string name="folder_up">Übergeordneten Ordner öffnen</string>
+    <string name="folder_use">Ordner verwenden</string>
+    <string name="folder_loading">Ordner werden geladen</string>
+    <string name="folder_empty">Hier gibt es keine Unterordner. Du kannst diesen Ordner verwenden.</string>
+    <string name="folder_load_error">Die Ordner konnten nicht geladen werden. Prüfe Adresse, Zugangsdaten und Ordnerrechte. Du kannst die Ordneradresse auch manuell eingeben.</string>
 </resources>

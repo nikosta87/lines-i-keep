@@ -53,6 +53,7 @@ internal fun BackupDialog(
     var password by remember { mutableStateOf("") }
     var repeat by remember { mutableStateOf("") }
     var folder by remember { mutableStateOf("") }
+    var pickedFolder by remember { mutableStateOf<FolderPath?>(null) }
     var user by remember { mutableStateOf("") }
     var credential by remember { mutableStateOf("") }
     var name by remember { mutableStateOf("") }
@@ -195,9 +196,16 @@ internal fun BackupDialog(
                                 Text(tr(R.string.backup_lan))
                             }
                         }
-                        BackupField(R.string.backup_dav_url, folder) { folder = it }
-                        BackupField(R.string.backup_dav_user, user) { user = it }
+                        BackupField(R.string.backup_dav_url, folder) { folder = it; credential = ""; pickedFolder = null }
+                        BackupField(R.string.backup_dav_user, user) { user = it; credential = ""; pickedFolder = null }
                         BackupField(R.string.backup_dav_password, credential, true) { credential = it }
+                        val address = folder.trim()
+                        val input = TargetInput(BackupProviders.webDav, "", address, user.trim(), credential, picked = pickedFolder)
+                        BackupFolderChooser(input, null, !model.busy && address.startsWith("https://") &&
+                            user.isNotBlank() && credential.isNotEmpty()) { path, url ->
+                            pickedFolder = path
+                            folder = url
+                        }
                         if (restoring) BackupField(R.string.backup_filename, name) { name = it }
                     } else if (target != null) {
                         TargetChoice(available, target) { target = it }

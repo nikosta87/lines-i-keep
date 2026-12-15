@@ -18,7 +18,7 @@ private fun validLoginName(user: String) = user.isNotBlank() && user == user.tri
     user.none { it in ":/\\" } && !user.unsafeText() && !escapedTraversal.containsMatchIn(user)
 
 // Inspect the raw path before OkHttp resolves dot segments. Never parse credentials out of an address.
-private fun installationUrl(address: String): HttpUrl? {
+internal fun validatedDavUrl(address: String): HttpUrl? {
     if (!address.startsWith("https://", ignoreCase = true) || address.unsafeText() || '\\' in address) return null
     val uri = try { URI(address.replace(" ", "%20")) } catch (_: URISyntaxException) { return null }
     val host = uri.rawAuthority ?: return null
@@ -32,7 +32,7 @@ private fun installationUrl(address: String): HttpUrl? {
 /** Keep an existing DAV path and any chosen folder. Only complete a bare installation URL. */
 internal fun nextcloudDavUrl(server: String, user: String): String? {
     if (!validLoginName(user)) return null
-    val base = installationUrl(server.trim()) ?: return null
+    val base = validatedDavUrl(server.trim()) ?: return null
     val segments = base.pathSegments
     val remote = segments.indexOf("remote.php")
     if (remote >= 0) {
@@ -46,8 +46,8 @@ internal fun nextcloudDavUrl(server: String, user: String): String? {
 
 /** A custom folder may override the suggested path, but never the selected installation. */
 internal fun nextcloudFolderMatches(server: String, folder: String): Boolean {
-    val source = installationUrl(server.trim()) ?: return false
-    val target = installationUrl(folder.trim()) ?: return false
+    val source = validatedDavUrl(server.trim()) ?: return false
+    val target = validatedDavUrl(folder.trim()) ?: return false
     if (source.host != target.host || source.port != target.port) return false
     val installation = source.pathSegments.takeWhile { it != "remote.php" }.filter(String::isNotEmpty)
     if (target.pathSegments.take(installation.size) != installation) return false
@@ -59,8 +59,8 @@ internal fun nextcloudFolderMatches(server: String, folder: String): Boolean {
 internal class NextcloudLogin(val server: String, val user: String, val password: String) {
     fun permits(folder: String, user: String): Boolean {
         if (user != this.user) return false
-        val base = installationUrl(server) ?: return false
-        val target = installationUrl(folder) ?: return false
+        val base = validatedDavUrl(server) ?: return false
+        val target = validatedDavUrl(folder) ?: return false
         if (base.host != target.host || base.port != target.port) return false
         val prefix = base.pathSegments.filter(String::isNotEmpty) + dav
         // Files settings can use a different user ID from the login (for example an email address).
@@ -75,7 +75,7 @@ private val appPasswordQr = Regex("nc://login/user:([^&]+)&password:([A-Za-z0-9]
 internal fun parseNextcloudLogin(text: String): NextcloudLogin? {
     val (user, password, server) = appPasswordQr.matchEntire(text)?.destructured ?: return null
     if (!validLoginName(user) || server != server.trim()) return null
-    val url = installationUrl(server) ?: return null
+    val url = validatedDavUrl(server) ?: return null
     if ("remote.php" in url.pathSegments) return null
     return NextcloudLogin(url.toString().trimEnd('/'), user, password)
 }

@@ -51,6 +51,8 @@
 
 In the upcoming version, **Settings → Backup and restore** lets you save the device diary or selected Journiv journals as encrypted `.lik` files. Make a one-time copy or set up a manual or scheduled plan with an Android folder, Nextcloud or WebDAV. The [2.1.2 release](https://github.com/nikosta87/lines-i-keep/releases/tag/v2.1.2) offers encrypted backup in device mode only.
 
+Tap a destination and select **Choose folder**. Browse Nextcloud or WebDAV subfolders in the app, or select an Android folder with the system picker. **Check and save** applies the change to future copies. Earlier backups stay in their original folder.
+
 Moving to another phone? Add the same destination there and choose **Browse backup files**. The app lists the folder’s `.lik` files, including copies made on other devices. Enter the original backup password to verify a file or preview it before restoring to the device diary. [Backup and restore guide](docs/using-lines-i-keep.md#back-up-and-restore)
 
 Android Keystore protects the keys for diary text, drafts, saved media and cached reading data. You can enable **Journal lock** to require device authentication when you return. Files you explicitly export for reading are unencrypted. [What stays on your device](SECURITY.md)

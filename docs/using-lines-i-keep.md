@@ -60,15 +60,17 @@ For a single copy, choose **Create a one-time backup** or **One-time Journiv bac
 
 ### Save a destination
 
-Choose **Add destination** to reuse a folder for plans, one-time copies and recovery.
+Choose **Add destination** or tap a saved destination to change its folder. Select **Choose folder**.
 
-- **Android folder** → **Choose folder** opens Android’s folder picker. If your storage app only offers individual files, use **Files** for a one-time copy.
-- **Nextcloud** accepts manual login details. Alternatively, tap **Scan a Nextcloud app password** and scan the QR code from Nextcloud security settings. Check the server and username before applying it. Append your existing folder to the suggested WebDAV URL or paste its [full address](https://docs.nextcloud.com/server/latest/user_manual/en/files/access_webdav.html) from Nextcloud Files settings.
-- **WebDAV** needs the direct HTTPS URL of an existing folder, username and app password. Use a trusted certificate and avoid sign-in redirects. For a local server, allow local network access on Android 17 or later.
+- **Android folder** opens Android’s system picker. If the storage app only offers individual files, use **Files** for a one-time copy.
+- **Nextcloud** uses your server address, username and app password to suggest your files address. You can also scan the app-password QR code from Nextcloud security settings. Check the server and username before applying it. If the login and file user ID differ, tap **Edit WebDAV address** and paste the [WebDAV address](https://docs.nextcloud.com/server/latest/user_manual/en/files/access_webdav.html) from Files settings.
+- **WebDAV** needs the HTTPS address of a starting folder and your login details. Use a trusted certificate and avoid sign-in redirects. For a local server, allow local network access on Android 17 or later.
+
+In Nextcloud and WebDAV, tap a subfolder to open it. Use the back arrow to go up one level. You can go up to **My files** on Nextcloud or to the original starting folder on WebDAV. Choose **Use this folder**, even if it is empty. This returns to the form. If listing is unavailable, you can still enter the folder URL yourself.
 
 Use **Test connection** to check folder access, then **Check and save**. A successful backup confirms write access. If the server reports a read-only folder, you can still add it to browse files. Use a writable folder for a plan. The device keeps new destinations across account changes and encrypts saved login details.
 
-Tap a saved destination to edit it. Changing the address or username requires the app password again. Changes affect all linked plans. Earlier files stay in their original folder.
+For a saved destination, leave the password blank when choosing another folder. Manually changing the URL or username requires the app password again. Confirming a change affects future copies for all linked plans. Earlier files stay in their original folder.
 
 ### Set up a plan
 

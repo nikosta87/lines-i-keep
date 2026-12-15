@@ -17,25 +17,30 @@ import java.time.format.DateTimeFormatter
 import javax.xml.parsers.SAXParserFactory
 
 private const val MAX_DAV_BYTES = 2L * 1024 * 1024
-private val folderProperties = """
-    <d:propfind xmlns:d="DAV:"><d:prop>
-      <d:resourcetype/><d:current-user-privilege-set/>
-    </d:prop></d:propfind>
-""".trimIndent().toRequestBody("application/xml; charset=utf-8".toMediaType())
-private val properties = """
-    <d:propfind xmlns:d="DAV:"><d:prop>
-      <d:resourcetype/><d:getcontentlength/><d:getlastmodified/><d:getetag/>
-    </d:prop></d:propfind>
-""".trimIndent().toRequestBody("application/xml; charset=utf-8".toMediaType())
+private enum class DavQuery(val depth: Int, extraProperties: String = "") {
+    ACCESS(0, "<d:current-user-privilege-set/>"),
+    FILES(1, "<d:getcontentlength/><d:getlastmodified/><d:getetag/>"),
+    FOLDERS(1);
+
+    val body = """
+        <d:propfind xmlns:d="DAV:"><d:prop>
+          <d:resourcetype/>$extraProperties
+        </d:prop></d:propfind>
+    """.trimIndent().toRequestBody("application/xml; charset=utf-8".toMediaType())
+}
+
 private val strongTag = Regex("\"[!#-~]{1,256}\"")
 private val bareTag = Regex("[A-Za-z0-9._:+-]{1,256}")
 private val encodedEscape = Regex("%[0-9a-fA-F]{2}")
 private val okStatus = Regex("""HTTP/\d+(?:\.\d+)? +200(?: .*)?""")
 
 /** Read-only probe. Successful listing does not establish write access. */
-internal fun BackupDav.checkFolder(): FolderAccess = findFiles(depth = 0).access
+internal fun BackupDav.checkFolder(): FolderAccess = propfind(DavQuery.ACCESS).access
 
-internal fun BackupDav.listFiles(): List<BackupItem> = findFiles(depth = 1).items.values.toList()
+internal fun BackupDav.listFiles(): List<BackupItem> = propfind(DavQuery.FILES).items.values.toList()
+
+/** Only decoded direct child names. Rebuild the next request from the trusted parent URL. */
+internal fun BackupDav.childFolders(): List<String> = propfind(DavQuery.FOLDERS).folders
 
 internal fun BackupDav.deleteFile(item: BackupItem) {
     val tag = requireNotNull(item.etag)
@@ -54,17 +59,17 @@ internal fun BackupDav.deleteFile(item: BackupItem) {
     }
 }
 
-private fun BackupDav.findFiles(depth: Int): FolderListing {
+private fun BackupDav.propfind(query: DavQuery): FolderListing {
     val folderUrl = if (root.encodedPath.endsWith('/')) root else root.newBuilder().addPathSegment("").build()
-    val request = folderRequest().url(folderUrl).header("Depth", depth.toString())
-        .method("PROPFIND", if (depth == 0) folderProperties else properties).build()
+    val request = folderRequest().url(folderUrl).header("Depth", query.depth.toString())
+        .method("PROPFIND", query.body).build()
     return transport.newCall(request).execute().use { response ->
         check(response.code == 207)
         val source = response.body.source()
         // Limit the decoded stream even when the response is compressed or has no Content-Length.
         require(!source.request(MAX_DAV_BYTES + 1))
         val xml = source.readByteArray().decodeToString(throwOnInvalidSequence = true).removePrefix("\uFEFF")
-        val results = FolderListing(folderUrl, depth == 1)
+        val results = FolderListing(folderUrl, query)
         readResponses(xml, results::accept)
         check(results.foundFolder)
         results
@@ -72,16 +77,25 @@ private fun BackupDav.findFiles(depth: Int): FolderListing {
 }
 
 internal fun validBackupName(name: String): Boolean =
-    name.length in 5..200 && name.endsWith(".lik") && name.none {
-        it in "/\\\uFFFD" || it.isISOControl() || it in '\u202A'..'\u202E' || it in '\u2066'..'\u2069'
-    } && !encodedEscape.containsMatchIn(name)
+    name.length in 5..200 && name.endsWith(".lik") && safeSegment(name)
+
+internal fun validDavFolderName(name: String): Boolean =
+    name.isNotBlank() && name != "." && name != ".." && safeSegment(name) && name.none {
+        it.category == CharCategory.FORMAT || it.category == CharCategory.LINE_SEPARATOR ||
+            it.category == CharCategory.PARAGRAPH_SEPARATOR
+    }
+
+private fun safeSegment(name: String) = name.none {
+    it in "/\\\uFFFD" || it.isISOControl() || it in '\u202A'..'\u202E' || it in '\u2066'..'\u2069'
+} && !encodedEscape.containsMatchIn(name)
 
 /** Compare paths before any URL normalization. Never issue a request to an href supplied by XML. */
 private fun HttpUrl.responsePath(href: String): String? {
     val uri = try { URI(href) } catch (_: URISyntaxException) { return null }
     if (uri.rawQuery != null || uri.rawFragment != null || uri.rawUserInfo != null) return null
     if (uri.isAbsolute) {
-        if (uri.rawAuthority == null) return null
+        val authority = uri.rawAuthority ?: return null
+        if ('@' in authority || '%' in authority || authority.endsWith(':')) return null
         val target = href.toHttpUrlOrNull() ?: return null
         if (target.scheme != scheme || target.host != host || target.port != port) return null
     } else if (uri.rawAuthority != null || href.startsWith("//")) return null
@@ -93,8 +107,10 @@ private fun HttpUrl.responsePath(href: String): String? {
     return path
 }
 
-private class FolderListing(private val folder: HttpUrl, private val children: Boolean) {
+private class FolderListing(private val folder: HttpUrl, private val query: DavQuery) {
     private val prefix = checkNotNull(folder.responsePath(folder.encodedPath))
+    private val seen = hashSetOf<String>()
+    val folders = mutableListOf<String>()
     val items = linkedMapOf<String, BackupItem>()
     var access = FolderAccess()
         private set
@@ -118,9 +134,17 @@ private class FolderListing(private val folder: HttpUrl, private val children: B
             foundFolder = true
             return
         }
-        if (!children || !path.startsWith(prefix) || type.children.isNotEmpty() || type.text.isNotBlank()) return
+        if (query == DavQuery.ACCESS || !path.startsWith(prefix)) return
         val name = path.removePrefix(prefix)
-        if (!validBackupName(name)) return
+        if (query == DavQuery.FOLDERS) {
+            val child = name.removeSuffix("/")
+            if (!validDavFolderName(child)) return
+            // Ambiguous aliases include the same name advertised as both a file and a folder.
+            check(seen.add(child))
+            if (type.single("collection")?.value() == "" && type.text.isBlank()) folders.add(child)
+            return
+        }
+        if (type.children.isNotEmpty() || type.text.isNotBlank() || !validBackupName(name)) return
         fun property(key: String) = props.singleOrNull { it.tag == key }?.value()
         val tag = property("getetag")?.takeIf { strongTag.matches(it) || bareTag.matches(it) }
         val size = property("getcontentlength")?.toLongOrNull()?.takeIf { it >= 0 }

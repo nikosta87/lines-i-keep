@@ -23,6 +23,14 @@ Lines I Keep is a standalone Android diary. Core writing, local storage, reading
 - [x] Configure one plan per source. Back up manually, daily, weekly or every 30 days. Show the previous complete copy and earliest next scheduled run when available. Change the backup password for future files.
 - [x] [Browse the selected folder](docs/features/backup-management.md#files-in-a-folder) for direct `.lik` files, including files created elsewhere. Filter by name, verify, review a restore, download ciphertext or confirm deletion where supported.
 
+### Folder selection · implemented for review
+
+- [x] [Choose a folder](docs/features/backup-management.md#choosing-a-folder) when adding or editing a destination. Android opens the system document picker. Nextcloud and WebDAV use a shared folder browser. Generic WebDAV also offers the browser for one-time actions.
+- [x] Start at the current folder. Allow navigation within the Nextcloud files root or the configured WebDAV base. Reuse credentials for a validated choice and retain manual entry. Preserve the existing plan and earlier files.
+- **JVM and providers.** All 193 JVM tests passed, including folder navigation, encoded paths, credential boundaries and [directory listing checks](docs/verification/webdav-files.md#choosing-a-folder). Isolated WsgiDAV and rclone tests exercised read-only folder queries.
+- **Simulated Android.** An isolated Robolectric API 36 harness with a substitute key provider and a TLS fixture tested Nextcloud setup without typing the DAV path, editing saved targets in German and English, cancellation, nested folders and navigating up from a missing folder. The Android picker check used a simulated document result. Running a migrated weekly plan manually sent a single encrypted copy to the new folder. The old selection failed before sending a request. The original backup password still opened the new copy.
+- [ ] Repeat on a physical Android device with a live Nextcloud account, a restricted WebDAV share and a cloud document provider. Confirm the next scheduled copy lands in the newly selected folder.
+
 ### Backup management checks · 14 December 2026
 
 - **JVM.** All 180 tests passed. They cover provider permissions, URL and QR handling, stale jobs and picker requests. Debug, unsigned release and Android test APKs built. Distribution verification checked 15 notices. Lint passed with an update advisory for the test dependency `org.json` in both variants.
