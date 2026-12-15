@@ -64,6 +64,13 @@ internal data class BackupOverview(
     val deviceUnavailable: Boolean, val accountUnavailable: Boolean,
 )
 
+// AtomicFile can log a failed rename without throwing. Reopen under the plan lock before
+// dropping legacy credentials, releasing a grant or replacing a WorkManager job.
+internal fun EncryptedFile.writeBackupSettings(settings: JSONObject) {
+    write(settings)
+    check(read()?.toString() == settings.toString())
+}
+
 internal object BackupPlan {
     private val changes = MutableStateFlow(0L)
     val revision: StateFlow<Long> = changes
@@ -89,7 +96,7 @@ internal object BackupPlan {
             plan.put("target", target.id).put("days", 7)
             plan.remove("tree")
             plan.remove("dav")
-            config(context, server).write(plan)
+            config(context, server).writeBackupSettings(plan)
             changed()
         }
         return plan
@@ -177,7 +184,7 @@ internal object BackupPlan {
         if (plan.has("target")) BackupTargets.forPlan(context, plan)
         if (server && previous != null) require(previous.appliesTo(true, selected?.owner))
         val file = config(context, server)
-        file.write(plan.put("pending", true).put("oldTree", previous?.textOrNull("tree")))
+        file.writeBackupSettings(plan.put("pending", true).put("oldTree", previous?.textOrNull("tree")))
         try {
             register(context, server, plan)
         } catch (e: Exception) {
@@ -209,7 +216,7 @@ internal object BackupPlan {
             plan.textOrNull("oldTree")?.let { releaseUnused(context, it.toUri()) }
             plan.remove("oldTree")
             plan.remove("pending")
-            config(context, server).write(plan)
+            config(context, server).writeBackupSettings(plan)
             true
         } catch (_: Exception) { false }
         finally { changes.value++ }
