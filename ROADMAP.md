@@ -2,6 +2,8 @@
 
 Lines I Keep is a standalone Android diary. Core writing, local storage, reading and recovery must work without a server account. The optional Journiv integration follows the [reviewed upstream revision](https://github.com/journiv/journiv-app/tree/c5ea6b171db2b9cc5f97c353766adea5801f43d2).
 
+The [production channel](docs/releases/maintenance.md#production-channel) publishes stable releases. Maintainer beta testing happens privately. A merged candidate remains unreleased until the maintainer approves publication.
+
 ## Backup and restore · 2.1.3 candidate
 
 **Implemented for review, unreleased.** In [2.1.2](https://github.com/nikosta87/lines-i-keep/releases/tag/v2.1.2), signing in hides device backups and pauses the weekly job. The next version keeps [Backup and restore](docs/features/backups.md) available in both workspaces.
@@ -83,7 +85,7 @@ Lines I Keep is a standalone Android diary. Core writing, local storage, reading
 [Published release](https://github.com/nikosta87/lines-i-keep/releases/tag/v2.1.2) · [Android checks](https://github.com/nikosta87/lines-i-keep/actions/runs/49186331859) · [CodeQL](https://github.com/nikosta87/lines-i-keep/actions/runs/49186351092) · [Release verification](https://github.com/nikosta87/lines-i-keep/actions/runs/49187202390)
 
 - The project uses [GNU GPL version 3 only](LICENSE). The license browser provides the license, warranty notice and version-specific source location. The [runtime source guide](docs/licenses/runtime-sources.md) lists the published source archives and SHA-256 values for the 96 release coordinates. JSR 305 annotations are compile-only.
-- Release verification compares the source ZIP with the files in the release checkout. Manually requested test APKs include a source ZIP.
+- Release verification compares the source ZIP with the files in the release checkout. The 2.1.2 workflow included a source ZIP with manually requested test APKs.
 - The [release notes](docs/releases/2.1.2.md) cover 128 local writing prompts, the Ink blue theme, six icon groups, offline notices, media protection and backups. Standard and personal questions received from Journiv now keep their original wording.
 - The [third-party review](docs/licenses/README.md) records font, vector, sample photo and runtime sources. The build checks dependency changes, notice copies and the compiled Public Suffix List against its corresponding source.
 - 139 JVM tests and 39 instrumented tests per emulator passed on Android 10, 16 and 17. HTTPS WebDAV checks used a local TLS fixture. The catalog checks use synthetic server responses. No live personal server or cloud storage account is required for these tests.

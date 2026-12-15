@@ -2,6 +2,8 @@
 
 These instructions apply to Lines I Keep, a standalone Android diary with an optional Journiv integration. Start with the [development guide](docs/README.md). In a new AI session, read the [AI development guide](docs/ai-workflow.md) and check the [roadmap](ROADMAP.md) against the current checkout. The latest user request sets the scope. A plan is not permission to implement or release it.
 
+This public repository hosts production releases and welcomes contributions. The maintainer develops and tests new features in a separate private channel. Follow the [review process](docs/releases/maintenance.md#production-channel) when bringing approved changes here.
+
 Read the page for your task, then open the Kotlin files and tests it links to. For UI changes, also read the [design guide](docs/design.md). Before editing, check the repository, branch and existing changes. Preserve unrelated work and keep historical private content out of the public tree.
 
 Write repository documentation, code comments and default Android strings in English. Keep the German app translation in `values-de` and preserve legacy identifiers when reading existing user data.

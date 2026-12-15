@@ -1,10 +1,14 @@
 # Repository maintenance
 
+## Production channel
+
+Public contributions are welcome. The maintainer distributes beta builds privately. After approval, apply only the reviewed source changes to a fresh branch from public `main`. Keep private Git history, workflows, credentials and beta branding out of the public tree. Inspect the diff before pushing, then open a pull request and rerun the public checks. Publishing a signed release requires separate approval.
+
 ## Builds and retention
 
 [Android quality](../../.github/workflows/android.yml) builds pull requests and pushes to main. It cancels obsolete builds on the same ref. Release verification and manual requests run separately. The workflow has read-only repository permissions and uses actions pinned to full revisions.
 
-- A normal build keeps no APK. A maintainer can request a debug APK on a manual run. GitHub removes that artifact after seven days. The same artifact includes the matching source ZIP. The runner uses a disposable debug certificate, so those builds are unsuitable for upgrades. Use a separate test installation.
+- The workflow never uploads APKs. Leave `release_tag` empty for a manual build or supply a published tag to verify the release assets.
 - Keep the signed APK, matching SHA-256 file and corresponding source ZIP together in a [GitHub release](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases). Preserve stable release history and checksums. There is no workflow with permission to delete releases or tags.
 - Configure a short default retention for logs and future artifacts under repository Actions settings. Thirty days is a reasonable starting point. The per-artifact duration cannot exceed the repository or organization limit. See [artifact retention](https://docs.github.com/en/actions/using-workflows/storing-workflow-data-as-artifacts).
 - [Dependabot](../../.github/dependabot.yml) checks Gradle dependencies and actions weekly. Review changes and test upgrades before merging. Never supply release secrets to builds triggered by pull requests.
