@@ -74,7 +74,7 @@ internal fun AccountPreferenceEditor(original: AccountPreferences, model: Journa
             val initial = time?.let { runCatching { LocalTime.parse(it) }.getOrNull() } ?: LocalTime.of(20, 0)
             TimePickerDialog(context, { _, h, m -> time = String.format(Locale.ROOT, "%02d:%02d", h, m) },
                 initial.hour, initial.minute, DateFormat.is24HourFormat(context)).show()
-        }, enabled = enabled) { Text(time ?: tr(R.string.ins_time_choose)) }
+        }, enabled = enabled) { Text(time?.let { reminderLabel(it, DateFormat.is24HourFormat(context), appLocale()) } ?: tr(R.string.ins_time_choose)) }
         if (time != null) TextButton({ time = null }, enabled = enabled) { Text(tr(R.string.ins_time_clear)) }
     }
     Button({ save(current) }, enabled = enabled && goalValid && current != original) { Text(tr(R.string.ins_save_prefs)) }

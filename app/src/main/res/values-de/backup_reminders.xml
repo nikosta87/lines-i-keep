@@ -7,7 +7,10 @@
     <string name="backup_reminder_private">Alle lokalen Journale, Anhänge und privaten Entwürfe</string>
     <string name="backup_reminder_media">%1$s · Mit Anhängen</string>
     <string name="backup_reminder_text">%1$s · Anhänge optional</string>
-    <string name="backup_reminder_count">Ausgewählte Journale · %1$d</string>
+    <plurals name="backup_reminder_count">
+        <item quantity="one">%1$d Journal ausgewählt</item>
+        <item quantity="other">%1$d Journale ausgewählt</item>
+    </plurals>
     <string name="backup_reminder_last">Letzte passende Sicherung am %1$s</string>
     <string name="backup_reminder_until">Verschoben bis %1$s</string>
     <string name="backup_reminder_problem">Die Erinnerung pausiert bis zur nächsten erfolgreichen Sicherung.</string>

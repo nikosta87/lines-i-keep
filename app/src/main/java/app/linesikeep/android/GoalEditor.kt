@@ -102,7 +102,8 @@ internal fun GoalEdit(row: JSONObject, model: JournalModel, close: () -> Unit, s
             val categoryOptions = listOf(null to none) + categories.map { it.recordId to LibrarySection.GoalCategories.displayName(it) }
             CatalogChoice(tr(R.string.search_activity), activityOptions.toMap()[activity] ?: tr(R.string.m8_linked), activityOptions, ready) { activity = it }
             CatalogChoice(tr(R.string.m8_category), categoryOptions.toMap()[category] ?: row.optJSONObject("category")?.let(LibrarySection.GoalCategories::displayName) ?: tr(R.string.m8_linked), categoryOptions, ready) { category = it }
-            TextButton({ chooseTime = true }) { Text(tr(R.string.m8_choice, tr(R.string.m8_reminder), reminder ?: none)) }
+            TextButton({ chooseTime = true }) { Text(tr(R.string.m8_choice, tr(R.string.m8_reminder),
+                reminder?.let { reminderLabel(it, DateFormat.is24HourFormat(context), appLocale()) } ?: none)) }
             if (reminder != null) TextButton({ reminder = null }) { Text(tr(R.string.m8_remove_time)) }
             Text(tr(R.string.m8_reminder_hint), style = MaterialTheme.typography.bodySmall)
             EntityColorField(color, validColor, true) { color = it }

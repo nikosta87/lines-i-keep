@@ -110,7 +110,7 @@ fun ServerInsights(model: JournalModel) {
 @Composable
 private fun PeriodFilter(value: Int, change: (Int) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        listOf(7, 30, 90, 365).forEach { days -> FilterChip(days == value, { change(days) }, { Text(tr(R.string.text_days, days)) }) }
+        listOf(7, 30, 90, 365).forEach { days -> FilterChip(days == value, { change(days) }, { Text(pluralStringResource(R.plurals.text_days, days, days)) }) }
     }
 }
 

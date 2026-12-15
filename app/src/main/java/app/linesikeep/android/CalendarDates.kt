@@ -2,7 +2,7 @@ package app.linesikeep.android
 
 import java.time.LocalDate
 import java.time.YearMonth
-import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
@@ -43,8 +43,8 @@ internal val YearMonth.stripIndex: Int get() = (year - 1) * 13 + monthValue
 internal fun monthAtStripIndex(index: Int): YearMonth? =
     if (index % 13 == 0) null else YearMonth.of(index / 13 + 1, index % 13)
 
-internal fun monthAbbreviation(month: YearMonth, locale: Locale): String {
-    val short = month.format(DateTimeFormatter.ofPattern("LLL", locale)).filter(Char::isLetter)
-    return (if (short.length >= 3) short else month.format(DateTimeFormatter.ofPattern("LLLL", locale)))
-        .take(3).replaceFirstChar { it.titlecase(locale) }
-}
+internal fun monthAbbreviation(month: YearMonth, locale: Locale): String =
+    month.month.getDisplayName(TextStyle.SHORT_STANDALONE, locale)
+
+internal fun shortWeekday(date: LocalDate, locale: Locale): String =
+    date.dayOfWeek.getDisplayName(TextStyle.SHORT_STANDALONE, locale)

@@ -28,6 +28,7 @@
         <receiver android:name=".NewEntryWidget" android:exported="false" android:label="@string/text_new_entry">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/new_entry_widget" />
         </receiver>

@@ -56,7 +56,7 @@ import androidx.activity.viewModels
 import java.time.Instant
 import java.time.ZoneId
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 class MainActivity : AppCompatActivity() {
     private val model: JournalModel by viewModels()
@@ -99,7 +99,10 @@ class MainActivity : AppCompatActivity() {
         val navigationBar = SystemBarStyle.auto(0xE6FFFFFF.toInt(), 0x801B1B1B.toInt(), useDarkBars)
         enableEdgeToEdge(statusBar, navigationBar)
         setContent {
-            LaunchedEffect(Unit) { model.updateLanguage() }
+            LaunchedEffect(Unit) {
+                model.updateLanguage()
+                NewEntryWidget.refreshLanguage(this@MainActivity)
+            }
             LinesIKeepTheme(model.palette) {
                 LaunchedEffect(LocalReadingPrefs.current.appearance) { enableEdgeToEdge(statusBar, navigationBar) }
                 DeviceJournalGate {
@@ -250,7 +253,7 @@ private fun JournalApp(model: JournalModel) {
         }
     }
     val writeLabel = if (tab == Tab.Calendar) tr(R.string.calendar_write_date,
-        formatDate(LocalDate.parse(calendarDay), tr(R.string.text_mmmm_d_yyyy))) else tr(R.string.home_write)
+        dayLabel(LocalDate.parse(calendarDay), FormatStyle.LONG, appLocale())) else tr(R.string.home_write)
     JournalWindow { layout ->
         val rail = layout.rail
         val effectiveWidth = layout.width.value / LocalDensity.current.fontScale
@@ -764,11 +767,10 @@ internal fun momentSummary(moment: Moment, snapshot: Snapshot, showDate: Boolean
     val time = remember(moment.time, moment.zone, snapshot.zoneId, locale, use24) {
         val zone = sequenceOf(moment.zone, snapshot.zoneId)
             .mapNotNull { runCatching { ZoneId.of(it) }.getOrNull() }.firstOrNull() ?: ZoneId.systemDefault()
-        runCatching { Instant.parse(moment.time).atZone(zone)
-            .format(DateTimeFormatter.ofPattern(if (use24) "HH:mm" else "h:mm a", locale)) }.getOrNull()
+        runCatching { clockLabel(Instant.parse(moment.time).atZone(zone).toLocalTime(), use24, locale) }.getOrNull()
     }
     val contextLine = listOfNotNull(
-        if (showDate) formatDate(moment.date, tr(R.string.text_mmm_d)) else null,
+        if (showDate) monthDayLabel(moment.date, weekday = false, locale = locale) else null,
         time, moment.place.ifBlank { journal?.label.orEmpty() }.takeIf(String::isNotBlank),
         if (!snapshot.cached && model.loadFailure == null && moment.id in snapshot.sentIds && model.drafts.none { it.savedMoment?.id == moment.id }) tr(R.string.outbox_synced) else null,
     ).joinToString("  ·  ")
@@ -858,5 +860,3 @@ internal fun PageIntroduction(text: String) {
     Text(text, Modifier.padding(bottom = JournalLayout.CardPadding), style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
-
-fun formatDate(date: LocalDate, pattern: String): String = date.format(DateTimeFormatter.ofPattern(pattern, appLocale()))

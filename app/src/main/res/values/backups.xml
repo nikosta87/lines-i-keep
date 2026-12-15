@@ -29,9 +29,15 @@
     <string name="backup_csv">CSV with moods and activities</string>
     <string name="backup_media">Include attachments</string>
     <string name="backup_all">All journals</string>
-    <string name="backup_count">Entries selected · %1$d</string>
+    <plurals name="backup_count">
+        <item quantity="one">%1$d entry selected</item>
+        <item quantity="other">%1$d entries selected</item>
+    </plurals>
+    <string name="backup_date_range">%1$s – %2$s</string>
     <string name="backup_exported">Export saved</string>
     <string name="backup_single">Export text</string>
+    <string name="backup_pdf">PDF</string>
+    <string name="backup_markdown">Markdown</string>
     <string name="backup_text">Plain text</string>
     <string name="backup_single_info">Attachment names are included. Media files are available in the ZIP export.</string>
     <string name="backup_confirm">Choose file for preview</string>

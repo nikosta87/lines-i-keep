@@ -36,7 +36,8 @@ internal fun rememberBackupResume(): Int {
 private fun BackupScope.description(model: JournalModel): String {
     if (journals.isEmpty()) return tr(if (drafts) R.string.backup_reminder_private else R.string.backup_reminder_saved)
     val names = model.snapshot.journals.filter { it.id in journals }.map { it.name }
-    val selection = if (names.size == journals.size) names.joinToString(", ") else tr(R.string.backup_reminder_count, journals.size)
+    val selection = if (names.size == journals.size) names.joinToString(", ")
+        else trQuantity(R.plurals.backup_reminder_count, journals.size, journals.size)
     return tr(if (media) R.string.backup_reminder_media else R.string.backup_reminder_text, selection)
 }
 

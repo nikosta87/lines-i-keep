@@ -31,7 +31,7 @@ fun ImmichSettings(model: JournalModel) {
                     ErrorPanel(immichDiagnostic(message)?.message() ?: tr(R.string.diagnostic_immich_status))
                 }
                 status.synced?.substringBefore('T')?.let { date ->
-                    val label = runCatching { formatDate(java.time.LocalDate.parse(date), tr(R.string.text_mmmm_d_yyyy)) }.getOrDefault(date)
+                    val label = serverDayLabel(date, java.time.format.FormatStyle.LONG, appLocale())
                     Text(tr(R.string.text_last_synced_on, label))
                 }
                 Spacer(Modifier.height(14.dp))

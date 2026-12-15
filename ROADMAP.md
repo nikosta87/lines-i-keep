@@ -65,6 +65,13 @@ Lines I Keep is a standalone Android diary. Core writing, local storage, reading
 - **Verification.** All 206 JVM tests passed. A Robolectric API 36 harness with a substitute key provider exercised the six reminder storage cases, German and English controls, resuming after backgrounding, postponing and opening backups. A migrated weekly plan sent an encrypted copy to a local TLS fixture and reset a matching reminder.
 - [ ] Check the lock screen, large text, TalkBack and real scheduled transfers on a physical device. Test a provider failure and recovery under Android battery restrictions.
 
+## Internationalization · implemented for review
+
+- [x] Keep English and German enabled through [one language list](app/supported-locales.txt). Preserve regional selections, existing diary titles and custom labels. The New entry widget follows the app language.
+- [x] Use [localized calendar and clock formats](app/src/main/java/app/linesikeep/android/LocalizedFormats.kt) in the calendar, reader, editor, backup screens and transfer history. Preserve account clock overrides and device time zones. Give weekdays and counts full accessibility labels.
+- **Verification.** All 210 JVM tests passed. An isolated Robolectric API 36 harness with a substitute key provider exercised the German and English calendar and insight labels, widgets in a host with another language, starter titles, plural forms, daylight saving changes and transfer times. A separate Android resource build verified regional and script tags using temporary fixtures.
+- [ ] Try a physical launcher, large text, narrow calendar columns and TalkBack on Android 8–12 and 13 or later. Switch languages while a draft is open and verify the writing and its linked IDs after reopening.
+
 ## Android 2.1.2 · Released 14 December 2026
 
 [Published release](https://github.com/nikosta87/lines-i-keep/releases/tag/v2.1.2) · [Android checks](https://github.com/nikosta87/lines-i-keep/actions/runs/49186331859) · [CodeQL](https://github.com/nikosta87/lines-i-keep/actions/runs/49186351092) · [Release verification](https://github.com/nikosta87/lines-i-keep/actions/runs/49187202390)

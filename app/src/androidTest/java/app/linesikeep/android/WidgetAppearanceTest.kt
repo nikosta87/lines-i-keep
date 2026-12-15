@@ -9,12 +9,42 @@ import android.widget.TextView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.Locale
 
 @RunWith(AndroidJUnit4::class)
 class WidgetAppearanceTest {
+    @Test fun widgetAndTalkBackUseTheAppLanguageEvenWhenTheLauncherUsesAnother() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val base = instrumentation.targetContext
+        fun localized(locale: Locale) = base.createConfigurationContext(Configuration(base.resources.configuration).apply {
+            setLocale(locale)
+        })
+        instrumentation.runOnMainSync {
+            val launcher = localized(Locale.ENGLISH)
+            val app = localized(Locale.GERMAN)
+            val english = launcher.getString(R.string.text_new_entry)
+            val german = app.getString(R.string.text_new_entry)
+            assertNotEquals(english, german)
+            for (wide in listOf(false, true)) {
+                val view = widgetButton(app, wide).apply(launcher, FrameLayout(launcher))
+                fun checkLabels(expected: String) {
+                    assertEquals(expected, view.contentDescription.toString())
+                    if (wide) {
+                        val label = checkNotNull(view.findViewById<TextView>(R.id.widget_write_label))
+                        assertEquals(expected, label.text.toString())
+                    }
+                }
+                checkLabels(german)
+                widgetButton(launcher, wide).reapply(launcher, view)
+                checkLabels(english)
+            }
+        }
+    }
+
     @Test fun widgetTracksSystemColorsAndBothLayoutsInflateInLightAndDark() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val base = instrumentation.targetContext
@@ -37,7 +67,7 @@ class WidgetAppearanceTest {
                     val view = RemoteViews(context.packageName, layout).apply(context, FrameLayout(context))
                     assertEquals(context.getString(R.string.text_new_entry), view.contentDescription.toString())
                     if (layout == R.layout.widget_new_entry_wide) {
-                        val label = (view as android.view.ViewGroup).getChildAt(1) as TextView
+                        val label = checkNotNull(view.findViewById<TextView>(R.id.widget_write_label))
                         assertEquals(context.getString(R.string.text_new_entry), label.text.toString())
                     }
                 }

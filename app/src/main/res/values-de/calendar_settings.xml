@@ -17,7 +17,6 @@
         <item quantity="one">%d Tag Schreibserie</item>
         <item quantity="other">%d Tage Schreibserie</item>
     </plurals>
-    <string name="calendar_selected_date">EEEE, d. MMMM</string>
     <string name="calendar_jump">Monat und Jahr wählen</string>
     <string name="lock_title">Tagebuchsperre</string>
     <string name="lock_unlock">Tagebuch entsperren</string>

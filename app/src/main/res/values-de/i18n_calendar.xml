@@ -1,0 +1,6 @@
+<resources>
+    <plurals name="insights_weekday_moments">
+        <item quantity="one">%1$s, %2$d Moment</item>
+        <item quantity="other">%1$s, %2$d Momente</item>
+    </plurals>
+</resources>

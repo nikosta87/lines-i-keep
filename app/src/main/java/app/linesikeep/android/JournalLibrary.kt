@@ -452,7 +452,7 @@ fun LibraryPage(model: JournalModel, screen: Overlay.Library, back: () -> Unit) 
             dismissButton = { TextButton({ deleting = null }) { Text(tr(R.string.text_cancel)) } })
     }
     history?.let { logs -> AlertDialog(onDismissRequest = { history = null }, title = { Text(tr(R.string.text_goal_history)) },
-        text = { LazyColumn { if (logs.isEmpty()) item { Text(tr(R.string.text_no_completions_yet)) }; items(logs) { Text(it.optString("logged_date") + " · " + goalLogLabel(it.optString("status"))) } } },
+        text = { LazyColumn { if (logs.isEmpty()) item { Text(tr(R.string.text_no_completions_yet)) }; items(logs) { Text(serverDayLabel(it.optString("logged_date"), java.time.format.FormatStyle.MEDIUM, appLocale()) + " · " + goalLogLabel(it.optString("status"))) } } },
         confirmButton = { TextButton({ history = null }) { Text(tr(R.string.text_close)) } }) }
 }
 

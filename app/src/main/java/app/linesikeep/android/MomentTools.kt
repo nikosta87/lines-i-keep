@@ -33,7 +33,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.*
-import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import kotlin.coroutines.resume
 
 private fun WritingSession.editorTimestamp(prefs: Snapshot): ZonedDateTime {
@@ -56,7 +56,7 @@ internal fun EntryBar(
     status: String? = null, showWeekday: Boolean = false, success: Boolean = false, alert: Boolean = false,
     actions: @Composable RowScope.() -> Unit,
 ) {
-    val fullDate = formatDate(date, tr(R.string.text_eeee_mmmm_d_yyyy))
+    val fullDate = dayLabel(date, FormatStyle.FULL, appLocale())
     val layout = entryBarLayout()
     val largeText = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.4f
     var quiet by remember(status, success) { mutableStateOf(false) }
@@ -66,8 +66,7 @@ internal fun EntryBar(
             quiet = true
         }
     }
-    val label = if (showWeekday && layout == EntryBarLayout.Full) fullDate else date.format(DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)
-        .withLocale(appLocale()))
+    val label = if (showWeekday && layout == EntryBarLayout.Full) fullDate else dayLabel(date, FormatStyle.MEDIUM, appLocale())
     TopAppBar(
         navigationIcon = { IconButton(back) { Mark(Glyph.Back, description = tr(R.string.text_back)) } },
         title = {
@@ -128,7 +127,7 @@ internal fun EntryTimeButton(input: WritingSession, enabled: Boolean, prefs: Sna
     val context = LocalContext.current
     val time = input.editorTimestamp(prefs)
     val use24 = prefs.clock == "twenty_four_hour" || (prefs.clock == "system" && android.text.format.DateFormat.is24HourFormat(context))
-    val label = time.format(DateTimeFormatter.ofPattern(if (use24) "HH:mm" else "h:mm a", appLocale()))
+    val label = clockLabel(time.toLocalTime(), use24, appLocale())
     TextButton({ TimePickerDialog(context, { _, h, m ->
         if (time.hour != h || time.minute != m) {
             val changed = ZonedDateTime.ofLocal(input.date.atTime(h, m), time.zone, time.offset)

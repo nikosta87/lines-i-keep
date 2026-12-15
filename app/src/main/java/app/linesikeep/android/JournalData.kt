@@ -162,11 +162,12 @@ private var checkedColdStartPhotos = false
 private val readCacheLock = Any()
 
 private val fallbackPrompt: Prompt get() = Prompt(tr(R.string.text_what_made_you_feel_good_today))
-private val deviceMoods: List<Mood> get() = listOf(
-    Mood("great", tr(R.string.text_very_good), 4), Mood("good", tr(R.string.text_good), 3), Mood("okay", tr(R.string.text_okay), 2),
-    Mood("low", tr(R.string.text_low), 1), Mood("hard", tr(R.string.text_struggling), 0),
+// Starter journal titles are persisted and transfer matches moods by name. Localize only their labels.
+private val deviceMoods = listOf(
+    Mood("great", "Very good", 4), Mood("good", "Good", 3), Mood("okay", "Okay", 2),
+    Mood("low", "Low", 1), Mood("hard", "Struggling", 0),
 )
-private val deviceJournals: List<Journal> get() = listOf(Journal("personal", tr(R.string.text_personal)), Journal("gratitude", tr(R.string.text_gratitude)))
+private val deviceJournals = listOf(Journal("personal", "Personal"), Journal("gratitude", "Gratitude"))
 
 class JournalData(context: Context) {
     internal val wifi = WifiRouting(context)
@@ -1229,10 +1230,11 @@ class JournalData(context: Context) {
         if (server == null) return@sessionIO synchronized(photoStorageLock) {
             val value = readDiary()
             val journals = value.getJSONArray("journals")
-            require(journals.objects().none { it.getString("title").equals(title.trim(), true) }) {
+            val name = title.trim()
+            require(journals.objects().none { it.toJournal().matchesLocalTitle(name) }) {
                 tr(R.string.local_journal_exists)
             }
-            val journal = Journal(UUID.randomUUID().toString(), title.trim(), icon)
+            val journal = Journal(UUID.randomUUID().toString(), name, icon)
             journals.put(journal.localJson())
             diary.write(value)
             journal

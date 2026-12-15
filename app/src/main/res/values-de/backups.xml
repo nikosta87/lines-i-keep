@@ -29,9 +29,15 @@
     <string name="backup_csv">CSV mit Stimmungen und Aktivitäten</string>
     <string name="backup_media">Anhänge einschließen</string>
     <string name="backup_all">Alle Tagebücher</string>
-    <string name="backup_count">Ausgewählte Einträge · %1$d</string>
+    <plurals name="backup_count">
+        <item quantity="one">%1$d Eintrag ausgewählt</item>
+        <item quantity="other">%1$d Einträge ausgewählt</item>
+    </plurals>
+    <string name="backup_date_range">%1$s – %2$s</string>
     <string name="backup_exported">Export gespeichert</string>
     <string name="backup_single">Text exportieren</string>
+    <string name="backup_pdf">PDF</string>
+    <string name="backup_markdown">Markdown</string>
     <string name="backup_text">Nur Text</string>
     <string name="backup_single_info">Enthält die Namen der Anhänge. Mediendateien sind im ZIP-Export verfügbar.</string>
     <string name="backup_confirm">Datei für Vorschau auswählen</string>

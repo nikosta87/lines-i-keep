@@ -32,8 +32,6 @@ import kotlinx.coroutines.CancellationException
 import org.json.JSONObject
 import java.util.Locale
 import java.time.LocalTime
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 private fun Locale.displayNameInOwnLanguage() = getDisplayName(this).replaceFirstChar { it.titlecase(this) }
 
@@ -59,7 +57,9 @@ fun SettingsPage(model: JournalModel, insights: () -> Unit, login: () -> Unit) {
     var dialog by rememberSaveable { mutableStateOf<SettingsDialog?>(null) }
     val inputLocale = AppCompatDelegate.getApplicationLocales()[0]
     val languageSummary = inputLocale?.displayNameInOwnLanguage() ?: tr(R.string.system_language)
-    val languages = listOf("" to tr(R.string.system_language)) + BuildConfig.SUPPORTED_LANGUAGE_TAGS.split(',').map { tag ->
+    val supported = remember { BuildConfig.SUPPORTED_LANGUAGE_TAGS.split(',') }
+    val selectedLanguage = selectedLanguageTag(inputLocale, supported)
+    val languages = listOf("" to tr(R.string.system_language)) + supported.map { tag ->
         tag to Locale.forLanguageTag(tag).displayNameInOwnLanguage()
     }
     val modes = listOf("system" to tr(R.string.theme_system), "light" to tr(R.string.theme_light), "dark" to tr(R.string.theme_dark))
@@ -153,7 +153,8 @@ fun SettingsPage(model: JournalModel, insights: () -> Unit, login: () -> Unit) {
             SettingsSwitch(Glyph.Spark, tr(R.string.settings_daily_prompt), prefs.showPrompt) { store.edit { putBoolean("prompt", it) } }
             SettingsSwitch(Glyph.Calendar, tr(R.string.reminder_title), prefs.reminder) { if (it) enableReminder() else reminder(false) }
             if (prefs.reminder) {
-                SettingsLink(Glyph.Calendar, tr(R.string.reminder_time), time.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(appLocale()))) { timePicker() }
+                SettingsLink(Glyph.Calendar, tr(R.string.reminder_time),
+                    clockLabel(time, android.text.format.DateFormat.is24HourFormat(activity), appLocale())) { timePicker() }
                 if (!canNotify) SettingsLink(Glyph.Settings, tr(R.string.reminder_blocked)) { dialog = SettingsDialog.Notifications }
             }
         }
@@ -258,7 +259,7 @@ fun SettingsPage(model: JournalModel, insights: () -> Unit, login: () -> Unit) {
                                     SettingsOption(tr(palette.label), palette == model.palette) { model.selectPalette(palette) }
                                 }
                             }
-                            else -> languages.forEach { (tag, label) -> SettingsOption(label, inputLocale?.language.orEmpty() == tag) { close(); selectLanguage(tag) } }
+                            else -> languages.forEach { (tag, label) -> SettingsOption(label, selectedLanguage == tag) { close(); selectLanguage(tag) } }
                         }
                     }
                 }, confirmButton = { TextButton(close) { Text(tr(R.string.settings_done)) } })

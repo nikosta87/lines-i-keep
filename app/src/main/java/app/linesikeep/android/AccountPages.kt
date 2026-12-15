@@ -11,6 +11,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import java.time.DayOfWeek
+import java.time.format.TextStyle
 import org.json.JSONObject
 
 @Composable
@@ -95,7 +97,14 @@ fun AccountPage(model: JournalModel, initialTab: AccountTab) {
                 message = ""
             }
             Text(tr(R.string.text_start_of_the_week))
-            FlowRow { listOf(tr(R.string.text_mon),tr(R.string.text_tue),tr(R.string.text_wed),tr(R.string.text_thu),tr(R.string.text_fri),tr(R.string.text_sat),tr(R.string.text_sun)).forEachIndexed { i, text -> FilterChip(week == i, { week = i }, { Text(text) }) } }
+            FlowRow {
+                DayOfWeek.values().forEach { day ->
+                    val index = day.value - 1
+                    FilterChip(week == index, { week = index }, {
+                        Text(day.getDisplayName(TextStyle.SHORT_STANDALONE, appLocale()))
+                    })
+                }
+            }
             FlowRow { listOf("system" to tr(R.string.text_system_time), "twelve_hour" to tr(R.string.text_12_hour), "twenty_four_hour" to tr(R.string.text_24_hour)).forEach { (value, text) ->
                 FilterChip(clock == value, { clock = value }, { Text(text) })
             } }

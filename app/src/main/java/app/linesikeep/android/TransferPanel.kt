@@ -23,8 +23,8 @@ import java.time.DateTimeException
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
+import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.time.temporal.TemporalQueries
 import java.util.Locale
 
@@ -34,18 +34,17 @@ internal fun exportRequest(all: Boolean, ids: List<String>, media: Boolean): JSO
         .apply { if (!all) put("journal_ids", JSONArray(ids.distinct())) }
 }
 
-internal class TransferTime(private val zone: ZoneId, locale: Locale, use24Hour: Boolean) {
-    private val date = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)
-    private val time = DateTimeFormatter.ofPattern(if (use24Hour) "HH:mm" else "h:mm a", locale)
+internal fun transferTimeInZone(value: String, zone: ZoneId): ZonedDateTime? = try {
+    val parsed = DateTimeFormatter.ISO_DATE_TIME.parse(value.replace(' ', 'T'))
+    val instant = LocalDateTime.from(parsed).toInstant(parsed.query(TemporalQueries.offset()) ?: ZoneOffset.UTC)
+    instant.atZone(zone)
+} catch (_: DateTimeException) {
+    null
+}
 
-    fun format(value: String): String = try {
-        val parsed = DateTimeFormatter.ISO_DATE_TIME.parse(value.replace(' ', 'T'))
-        val instant = LocalDateTime.from(parsed).toInstant(parsed.query(TemporalQueries.offset()) ?: ZoneOffset.UTC)
-        val local = instant.atZone(zone)
-        "${date.format(local)} · ${time.format(local)}"
-    } catch (_: DateTimeException) {
-        value
-    }
+internal class TransferTime(private val zone: ZoneId, private val locale: Locale, private val use24Hour: Boolean) {
+    fun format(value: String): String =
+        transferTimeInZone(value, zone)?.let { timestampLabel(it, use24Hour, locale) } ?: value
 }
 
 private val JSONObject.activeJob get() = optString("status") in setOf("pending", "running")
