@@ -68,7 +68,7 @@ internal object BackupTargets {
     }
 
     private fun write(context: Context, rows: List<JSONObject>) {
-        file(context).write(JSONObject().put("version", 1).put("targets", JSONArray(rows)))
+        file(context).writeBackupSettings(JSONObject().put("version", 1).put("targets", JSONArray(rows)))
         BackupPlan.changed()
     }
 
