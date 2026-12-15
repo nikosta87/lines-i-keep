@@ -32,6 +32,24 @@ class LocalTrashTest {
     private fun diary(vararg rows: JSONObject) =
         JSONObject().put("moments", JSONArray(rows.toList())).put("journals", JSONArray())
 
+    @Test fun untitledTrashLabelsIdentifyWritingAndCheckInsOnTheSameDay() {
+        val entry = row("one").toMoment().copy(entryId = "one", body = "\n $EMBED_MARKER \n  By the lake \nSecond line")
+        val day = "Oct 25, 2026"
+        assertEquals("By the lake · $day · 2:15 AM", entry.trashLabel(day, "2:15 AM", "Untitled"))
+        val other = entry.copy(id = "two", entryId = "two", body = "At home")
+        assertNotEquals(entry.trashLabel(day, "2:15 AM", "Untitled"), other.trashLabel(day, "2:15 AM", "Untitled"))
+        val checkIn = row("three").toMoment().copy(note = "  First snow\nLater")
+        assertEquals("First snow · $day · 14:30", checkIn.trashLabel(day, "14:30", "Good"))
+        assertEquals("Good · $day", checkIn.copy(note = "").trashLabel(day, null, "Good"))
+        assertEquals("Window · $day", entry.copy(title = "Window").trashLabel(day, "14:30", "Untitled"))
+    }
+
+    @Test fun longTrashPreviewsKeepWholeUnicodeCharactersAndTheTime() {
+        val start = "A".repeat(47) + "🌿"
+        val entry = row("one").toMoment().copy(body = start + " and more")
+        assertEquals("$start… · 25.10.2026 · 14:30", entry.trashLabel("25.10.2026", "14:30", "Gut"))
+    }
+
     @Test fun anOlderCheckInRetainsUnknownFieldsAndItsOriginalTimeAcrossReopen() {
         val original = row("check-in").put("other", JSONObject().put("values", JSONArray().put("🌿")))
         val diary = diary(original)

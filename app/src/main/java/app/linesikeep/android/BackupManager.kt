@@ -30,8 +30,8 @@ internal fun BackupManager(model: JournalModel, route: Overlay.Backups) {
     val context = LocalContext.current
     val owner = model.backupOwner
     val revision by BackupPlan.revision.collectAsState()
-    var dashboard by remember { mutableStateOf<BackupDashboard?>(null) }
-    var failed by remember { mutableStateOf(false) }
+    var dashboard by remember(owner) { mutableStateOf<BackupDashboard?>(null) }
+    var failed by remember(owner) { mutableStateOf(false) }
     val window = LocalActivity.current?.window
     DisposableEffect(window) {
         val secure = WindowManager.LayoutParams.FLAG_SECURE
@@ -92,12 +92,12 @@ private fun BackupHome(model: JournalModel, data: BackupDashboard) {
             if (status.pausedPlan != null) {
                 Text(tr(R.string.plan_paused), Modifier.padding(16.dp))
                 RemovePlan(model, true, status.pausedPlan)
-                // One-time account copies still have their own history while another plan is paused.
+                // Only the signed-in account's history is available while another plan is paused.
                 status.account?.let { active ->
-                    if (active.failed || active.skipped > 0 || active.linked > 0) {
-                        Column(Modifier.padding(horizontal = 16.dp)) {
+                    if (active.last > 0 || active.unavailable || active.failed || active.skipped > 0 || active.linked > 0) {
+                        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(tr(R.string.plan_account), style = MaterialTheme.typography.titleSmall)
-                            BackupAttemptWarning(active, server = true)
+                            ProvideTextStyle(MaterialTheme.typography.bodySmall) { BackupHistory(active, server = true) }
                         }
                     }
                 }
@@ -144,7 +144,13 @@ private fun OneTimeActions(model: JournalModel, targets: List<BackupTarget>, ext
 internal fun dateText(time: Long) = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, appLocale()).format(Date(time))
 
 @Composable
-private fun BackupAttemptWarning(status: BackupStatus, server: Boolean) {
+private fun BackupHistory(status: BackupStatus, server: Boolean) {
+    if (status.unavailable) BackupWarning(R.string.backup_status_unavailable)
+    if (status.last > 0) {
+        val target = status.destination.ifBlank { tr(if (status.web) R.string.dest_dav else R.string.backup_files) }
+        Text(tr(R.string.backup_last, dateText(status.last), target))
+        Text(tr(if (status.web) R.string.backup_dav_received else R.string.backup_provider_note))
+    }
     if (status.failed) BackupWarning(if (server) R.string.backup_server_failed else R.string.backup_bad)
     if (status.skipped > 0 || status.linked > 0) Text(tr(R.string.backup_incomplete, status.skipped, status.linked),
         color = MaterialTheme.colorScheme.error)
@@ -161,13 +167,7 @@ private fun PlanRow(model: JournalModel, server: Boolean, status: BackupStatus, 
     Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         ProvideTextStyle(MaterialTheme.typography.bodySmall) {
             if (unavailable) BackupWarning(R.string.backup_plan_unavailable)
-            if (status.unavailable) BackupWarning(R.string.backup_status_unavailable)
-            if (status.last > 0) {
-                val target = status.destination.ifBlank { if (status.web) "WebDAV" else tr(R.string.backup_files) }
-                Text(tr(R.string.backup_last, dateText(status.last), target))
-                Text(tr(if (status.web) R.string.backup_dav_received else R.string.backup_provider_note))
-            }
-            BackupAttemptWarning(status, server)
+            BackupHistory(status, server)
             plan?.next?.let { Text(tr(R.string.plan_next, dateText(it))) }
             if (!available) Text(tr(R.string.backup_need_connection))
         }
