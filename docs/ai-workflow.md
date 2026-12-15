@@ -23,7 +23,7 @@ git diff --stat
 git diff --cached --stat
 ```
 
-Inspect the fetch and push targets locally. Do not paste credentials from remote URLs. The public project is [nikosta87/lines-i-keep](https://github.com/nikosta87/lines-i-keep). Distinguish an intentional fork from a historical private checkout. Keep their histories separate. Work on a focused branch, preserve existing edits and stage only the intended files. Never use a release tag as a moving branch.
+Inspect the fetch and push targets locally. Do not paste credentials from remote URLs. [nikosta87/lines-i-keep](https://github.com/nikosta87/lines-i-keep) is the public production repository. For maintainer feature work and beta builds, use the separate private checkout. Follow the [production review process](releases/maintenance.md#production-channel) before transferring approved changes. Work on a focused branch, preserve existing edits and stage only the intended files. Never use a release tag as a moving branch.
 
 Check the installed version, source revision and release tag before diagnosing an older build. A local branch, a merged change and a published APK can contain different behavior. If asked to resume, reconcile the last handoff with the actual diff and tests. Continue the agreed task. When only a proposal exists, say so.
 
